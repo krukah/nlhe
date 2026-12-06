@@ -146,9 +146,9 @@ theorem
     · exact game_hand cards.1 cards.2
     · exact (game_paid 0).trans (congrArg (fun amount => Game.leaf (Example.Kuhn.paid amount)) Rat.cast_zero)
 
-/-- What `lake exe kuhn` computes is the library's CFR on Kuhn poker: the rational memory after any number of
-epochs, cast to the reals, is `Example.Kuhn.extensive.solve`, in regret and in weight, at every action of every
-infoset. -/
+/-- What `lake exe kuhn` computes is the library's CFR [Zinkevich et al. 2007] on Kuhn poker [Kuhn 1950]: the
+rational memory after any number of epochs, cast to the reals, is `Example.Kuhn.extensive.solve`, in regret and in
+weight, at every action of every infoset. -/
 theorem
   cast_solve
     (epochs : ℕ)
