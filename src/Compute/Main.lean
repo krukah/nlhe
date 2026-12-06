@@ -25,7 +25,8 @@ def bound : Nat := 2
 def arity : Nat := 2
 
 /-- The bound of `Extensive.isNash_average` is `(Σ player, Σ info of player, 2 * bound * √(arity * epochs)) / epochs`,
-which here is `scale * √(arity * epochs) / epochs`, with one `2 * bound` for each of the twelve infosets. -/
+which here is `scale * √(arity * epochs) / epochs`, with one `2 * bound` for each of the twelve infosets:
+`Example.Kuhn.isNash_average` proves it as `48 * √(2 * epochs) / epochs`. -/
 def scale : Nat := 2 * bound * Kuhn.rules.infos.length
 
 /-- Whether `exploit ≤ scale * √(arity * epochs) / epochs`, decided in exact arithmetic: both sides of
@@ -37,7 +38,9 @@ def within (exploit : Rat) (epochs : Nat) : Bool :=
 def limit (epochs : Nat) : Rat :=
   (scale * Nat.sqrt (arity * epochs * 1000000000000) : Nat) / (1000000 * epochs : Nat)
 
-/-- Run vanilla CFR on Kuhn poker for `epochs` epochs and report on its average strategy. -/
+/-- Run vanilla CFR on Kuhn poker for `epochs` epochs and report on its average strategy. The memory, the average
+strategy and its value are the library's, cast: `Compute.Kuhn.cast_solve`, `cast_average` and `cast_value`. The
+exploitability is the best pure deviation's gain, which no theorem yet ties to `Extensive.exploit`. -/
 def report (epochs : Nat) (exact : Bool) : IO Bool := do
   let memory  := solve Kuhn.rules Kuhn.tree epochs
   let average := memory.average Kuhn.rules
