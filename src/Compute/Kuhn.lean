@@ -38,14 +38,8 @@ def tree : Tree Spot Edge (Fin 2) :=
 
 /-- Kuhn poker's infosets, edges and players, listed. -/
 def rules : Rules Spot Edge (Fin 2) where
-  infos   := [
-    ⟨0, 0, false⟩, ⟨0, 0, true⟩, ⟨0, 1, false⟩, ⟨0, 1, true⟩, ⟨0, 2, false⟩, ⟨0, 2, true⟩,
-    ⟨1, 0, false⟩, ⟨1, 0, true⟩, ⟨1, 1, false⟩, ⟨1, 1, true⟩, ⟨1, 2, false⟩, ⟨1, 2, true⟩]
-  edges   := [
-    .inl (0, 0), .inl (0, 1), .inl (0, 2),
-    .inl (1, 0), .inl (1, 1), .inl (1, 2),
-    .inl (2, 0), .inl (2, 1), .inl (2, 2),
-    .inr false, .inr true]
+  infos   := [0, 1].flatMap fun player => [0, 1, 2].flatMap fun card => [⟨player, card, false⟩, ⟨player, card, true⟩]
+  edges   := ([0, 1, 2].flatMap fun mine => [0, 1, 2].map fun hers => .inl (mine, hers)) ++ [.inr false, .inr true]
   players := [0, 1]
   menu    := fun _ => [.inr false, .inr true]
   player  := Spot.player
