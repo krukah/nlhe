@@ -24,12 +24,7 @@ theorem
     by
     induction history with
     | nil =>
-      rw [
-        List.map_nil,
-        reach,
-        Rat.cast_one,
-        Strategy.reach_nil
-      ]
+      exact Rat.cast_one
     | cons choice rest previous =>
       rw [
         List.map_cons,
