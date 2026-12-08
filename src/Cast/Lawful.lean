@@ -27,6 +27,22 @@ structure
     player : ∀ info, rules.player info = Info.player info
     past   : ∀ info, rules.past info = (past info).map fun choice => (choice.1, choice.2.1)
 
+/-- A lawful table reads back what was stored in it, at every legal edge. -/
+theorem
+  Rules.Lawful.get_tabulate
+    [DecidableEq I]
+    [DecidableEq E]
+    {rules  : Rules I E P}
+    {past   : Past I}
+    (lawful : rules.Lawful past)
+    (entry  : I → E → Rat)
+    (info   : I)
+    (edge   : Menu info)
+  :
+    (rules.tabulate entry).get info edge.1 = entry info edge.1
+  :=
+    Compute.get_tabulate rules entry (lawful.infos info) (mem_of_lists (lawful.menus info) edge)
+
 /-- A rational table, cast, is a real one, at every legal edge. -/
 def
   Casts

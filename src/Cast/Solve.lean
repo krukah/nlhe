@@ -37,7 +37,7 @@ theorem
     intro info edge
     rw [
       flow,
-      get_tabulate rules _ (lawful.infos info) (mem_of_lists (lawful.menus info) edge),
+      lawful.get_tabulate _ info edge,
       lawful.player info,
       walks lawful plays info (Info.player info) tree 1 edge,
       Rat.cast_one
@@ -55,7 +55,7 @@ theorem
     (step rules tree memory).Casts (extensive.step real)
   :=
     by
-    have plays := casts_matching lawful casts.regret
+    have plays := casts_current lawful casts.regret
     have worth := casts_flow lawful tree plays
     rw [same] at worth
     exact casts_update lawful casts plays worth
@@ -87,7 +87,7 @@ theorem
       ((solve rules tree epochs).average rules).get
       fun info => ((extensive.solve epochs).average info).density
   :=
-    casts_matching lawful (casts_solve lawful same epochs).weight
+    casts_current lawful (casts_solve lawful same epochs).weight
 
 /-- The rational value of the rational average strategy, cast, is the game's value under the library's. -/
 theorem

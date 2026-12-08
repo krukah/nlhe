@@ -10,11 +10,11 @@ structure Memory (I E : Type) where
 
 /-- The strategy CFR plays: regret matching on the regret at every infoset. -/
 def Memory.current (rules : Rules I E P) (memory : Memory I E) : Table I E :=
-  rules.tabulate fun info => matching (rules.menu info) (memory.regret.get info)
+  memory.regret.current rules
 
 /-- The average strategy: the accumulated weight at every infoset, normalized. -/
 def Memory.average (rules : Rules I E P) (memory : Memory I E) : Table I E :=
-  rules.tabulate fun info => matching (rules.menu info) (memory.weight.get info)
+  memory.weight.current rules
 
 /-- The values CFR feeds each infoset: its counterfactual values for the player who acts there, from the root. -/
 def flow (rules : Rules I E P) (tree : Tree I E P) (policy : Table I E) : Table I E :=

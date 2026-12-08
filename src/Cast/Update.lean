@@ -30,7 +30,7 @@ structure
 
 /-- Rational regret matching at every infoset, cast, is regret matching on the cast table. -/
 theorem
-  casts_matching
+  casts_current
     {past   : Past I}
     (lawful : rules.Lawful past)
     {table  : Compute.Table I E}
@@ -38,13 +38,14 @@ theorem
     (casts  : Casts table.get real)
   :
     Casts
-      (rules.tabulate fun info => matching (rules.menu info) (table.get info)).get
+      (table.current rules).get
       fun info => (Regret.current (real info)).density
   :=
     by
     intro info edge
     rw [
-      get_tabulate rules _ (lawful.infos info) (mem_of_lists (lawful.menus info) edge),
+      Table.current,
+      lawful.get_tabulate _ info edge,
       cast_matching (lawful.menus info) (table.get info) edge
     ]
     exact congrArg (fun regret => (Regret.current regret).density edge) (funext (casts info))
@@ -68,7 +69,7 @@ theorem
     regret := fun info edge => by
       simp only [Memory.update]
       rw [
-        get_tabulate rules _ (lawful.infos info) (mem_of_lists (lawful.menus info) edge),
+        lawful.get_tabulate _ info edge,
         Rat.cast_add,
         casts.regret info edge,
         cast_gain (lawful.menus info) (real.current info) _ _ (flow info) (plays info) (worth info) edge
@@ -77,7 +78,7 @@ theorem
     weight := fun info edge => by
       simp only [Memory.update]
       rw [
-        get_tabulate rules _ (lawful.infos info) (mem_of_lists (lawful.menus info) edge),
+        lawful.get_tabulate _ info edge,
         Rat.cast_add,
         Rat.cast_mul,
         casts.weight info edge,

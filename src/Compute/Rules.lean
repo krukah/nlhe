@@ -46,6 +46,10 @@ def matching (menu : List E) (regret : E → Rat) (edge : E) : Rat :=
   then 1 / menu.length
   else positive (regret edge) / sum menu (fun e => positive (regret e))
 
+/-- Regret matching at every infoset of a table. -/
+def Table.current (rules : Rules I E P) (table : Table I E) : Table I E :=
+  rules.tabulate fun info => matching (rules.menu info) (table.get info)
+
 /-- An edge's gain: its value over the policy's expected value. -/
 def gain (menu : List E) (policy : E → Rat) (values : E → Rat) (edge : E) : Rat :=
   values edge - sum menu fun e => policy e * values e
