@@ -31,67 +31,15 @@ theorem
       ]
       rfl
 
-/-- A rational payment, cast, is the payment of the cast amount. -/
+/-- Normalizing the odds of the deal changes nothing: they are odds already. -/
 theorem
-  game_paid
-    (amount : Rat)
+  current_odds
   :
-    (Tree.leaf (paid amount) : Tree Example.Kuhn.Spot Example.Kuhn.Edge (Fin 2)).game =
-    Game.leaf (Game.paid 0 (amount : ℝ))
-  :=
-    congrArg Game.leaf (funext fun _ => (apply_ite Rat.cast _ _ _).trans (congrArg _ (Rat.cast_neg amount)))
-
-/-- A rational showdown, cast, is the showdown for the cast stake. -/
-theorem
-  game_showdown
-    (stake : Rat)
-    (mine  : Fin 3)
-    (hers  : Fin 3)
-  :
-    (showdown stake mine hers).game = Example.Kuhn.showdown (stake : ℝ) mine hers
-  :=
-    (game_paid _).trans (congrArg _ (congrArg _ ((apply_ite Rat.cast _ _ _).trans (congrArg _ (Rat.cast_neg stake)))))
-
-/-- A rational decision, cast, is the decision between the cast subtrees. -/
-theorem
-  game_branch
-    (spot   : Example.Kuhn.Spot)
-    (passed : Tree Example.Kuhn.Spot Example.Kuhn.Edge (Fin 2))
-    (betted : Tree Example.Kuhn.Spot Example.Kuhn.Edge (Fin 2))
-  :
-    (branch spot passed betted).game = Example.Kuhn.branch spot passed.game betted.game
-  :=
-    congrArg (Game.move spot) (funext fun _ => apply_ite Tree.game _ _ _)
-
-/-- A rational deal, played out and cast, is the library's. -/
-theorem
-  game_hand
-    (mine : Fin 3)
-    (hers : Fin 3)
-  :
-    (hand mine hers).game = Example.Kuhn.hand mine hers
+    Regret.current (fun edge => (odds edge : ℝ)) = Example.Kuhn.deal
   :=
     by
-    simp only [
-      hand,
-      Example.Kuhn.hand,
-      game_branch,
-      game_showdown,
-      game_paid,
-      Rat.cast_neg,
-      Rat.cast_one,
-      Rat.cast_ofNat
-    ]
-
-/-- The rational odds of the deal, cast, are the library's. -/
-theorem
-  cast_odds
-    (edge : Example.Kuhn.Edge)
-  :
-    (odds edge : ℝ) = Example.Kuhn.deal.density edge
-  :=
-    by
-    obtain cards | action := edge
+    rw [← Regret.current_density Example.Kuhn.deal]
+    refine congrArg Regret.current (funext (Sum.rec (fun cards => ?_) fun action => ?_))
     · simp [
         odds,
         Example.Kuhn.deal,
@@ -101,16 +49,6 @@ theorem
         odds,
         Example.Kuhn.deal
       ]
-
-/-- Normalizing the odds of the deal changes nothing: they are odds already. -/
-theorem
-  current_odds
-  :
-    Regret.current (fun edge => (odds edge : ℝ)) = Example.Kuhn.deal
-  :=
-    by
-    rw [funext cast_odds]
-    exact Regret.current_density Example.Kuhn.deal
 
 /-- The rational tree of Kuhn poker, cast, is the library's Kuhn poker. -/
 theorem
@@ -124,10 +62,21 @@ theorem
       Tree.game,
       current_odds
     ]
-    refine congrArg (Game.roll Example.Kuhn.deal) (funext fun edge => ?_)
-    obtain cards | action := edge
-    · exact game_hand cards.1 cards.2
-    · exact (game_paid 0).trans (congrArg (fun amount => Game.leaf (Game.paid 0 amount)) Rat.cast_zero)
+    refine congrArg (Game.roll Example.Kuhn.deal) (funext (Sum.rec (fun cards => ?_) fun action => ?_))
+    · simp [
+        hand,
+        Example.Kuhn.hand,
+        branch,
+        Example.Kuhn.branch,
+        showdown,
+        Example.Kuhn.showdown,
+        paid,
+        Tree.game,
+        apply_ite Tree.game,
+        apply_ite Rat.cast
+      ]
+      rfl
+    · exact congrArg Game.leaf (funext fun player => by simp [paid, Game.paid])
 
 /-- What `lake exe kuhn` computes is the library's CFR [Zinkevich et al. 2007] on Kuhn poker [Kuhn 1950]: the
 rational memory after any number of epochs, cast to the reals, is `Example.Kuhn.extensive.solve`, in regret and in
