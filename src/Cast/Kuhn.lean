@@ -37,14 +37,8 @@ theorem
   :
     Regret.current (fun edge => (odds edge : ℝ)) = Example.Kuhn.deal
   :=
-    by
-    rw [← Regret.current_density Example.Kuhn.deal]
-    refine congrArg Regret.current (funext (Sum.rec (fun cards => ?_) fun action => by simp [odds, Example.Kuhn.deal]))
-    simp [
-      odds,
-      Example.Kuhn.deal,
-      apply_ite Rat.cast
-    ]
+    (congrArg Regret.current (funext (Sum.rec (fun _ => by simp [odds, Example.Kuhn.deal, apply_ite Rat.cast])
+      fun _ => by simp [odds, Example.Kuhn.deal]))).trans (Regret.current_density _)
 
 /-- The rational tree of Kuhn poker, cast, is the library's Kuhn poker. -/
 theorem
