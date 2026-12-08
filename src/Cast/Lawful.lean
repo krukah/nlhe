@@ -42,13 +42,11 @@ theorem
     (rules.tabulate entry).get info edge.1 = entry info edge.1
   :=
     by
-    rw [
+    simp [
       Table.get,
       Rules.tabulate,
       List.lookup_graph _ (lawful.infos info),
-      Option.getD_some,
-      List.lookup_graph _ (mem_of_lists (lawful.menus info) edge),
-      Option.getD_some
+      List.lookup_graph _ (mem_of_lists (lawful.menus info) edge)
     ]
 
 /-- A rational table, cast, is a real one, at every legal edge. -/
