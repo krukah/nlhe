@@ -91,17 +91,16 @@ theorem
     (odds edge : ℝ) = Example.Kuhn.deal.density edge
   :=
     by
-    rw [
-      Example.Kuhn.deal,
-      Simplex.density_mk
-    ]
     obtain cards | action := edge
-    · rw [odds]
-      simp only [Sum.elim_inl]
-      split_ifs
-      · exact Rat.cast_zero
-      · simp
-    · exact Rat.cast_zero
+    · simp [
+        odds,
+        Example.Kuhn.deal,
+        apply_ite Rat.cast
+      ]
+    · simp [
+        odds,
+        Example.Kuhn.deal
+      ]
 
 /-- Normalizing the odds of the deal changes nothing: they are odds already. -/
 theorem
