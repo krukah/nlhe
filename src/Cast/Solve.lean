@@ -69,12 +69,7 @@ theorem
   :
     (solve rules tree epochs).Casts (extensive.solve epochs)
   :=
-    by
-    induction epochs with
-    | zero =>
-      exact ⟨fun _ _ => Rat.cast_zero, fun _ _ => Rat.cast_zero⟩
-    | succ t previous =>
-      exact casts_step lawful same previous
+    Nat.rec ⟨fun _ _ => Rat.cast_zero, fun _ _ => Rat.cast_zero⟩ (fun _ => casts_step lawful same) epochs
 
 /-- The rational average strategy, cast, is the library's average strategy. -/
 theorem
