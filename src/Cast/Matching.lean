@@ -9,36 +9,15 @@ variable
   {list : List E}
   {code : X → E}
 
-/-- The rational positive part, cast, is the real one. -/
-theorem
-  cast_positive
-    (value : Rat)
-  :
-    ((positive value : Rat) : ℝ) = (value : ℝ)⁺
-  :=
-    by
-    rw [positive]
-    split_ifs with semipos
-    · exact (posPart_eq_self.mpr (Rat.cast_nonneg.mpr semipos)).symm
-    · rw [
-        posPart_eq_zero.mpr (Rat.cast_nonpos.mpr (le_of_not_ge semipos)),
-        Rat.cast_zero
-      ]
-
 /-- Total positive regret, cast, is the total positive part of the cast regret. -/
 theorem
   cast_sum_positive
     (lists  : Lists list code)
     (regret : E → Rat)
   :
-    ((sum list fun e => positive (regret e) : Rat) : ℝ) = ∑ x, (fun x => (regret (code x) : ℝ))⁺ x
+    ((sum list fun e => max (regret e) 0 : Rat) : ℝ) = ∑ x, (fun x => (regret (code x) : ℝ))⁺ x
   :=
-    by
-    rw [cast_sum lists]
-    simp only [
-      cast_positive,
-      Pi.posPart_apply
-    ]
+    cast_sum lists _
 
 /-- Total positive regret vanishes exactly when the cast regret has no positive part. -/
 theorem
@@ -46,7 +25,7 @@ theorem
     (lists  : Lists list code)
     (regret : E → Rat)
   :
-    sum list (fun e => positive (regret e)) = 0 ↔ (fun x => (regret (code x) : ℝ))⁺ = 0
+    sum list (fun e => max (regret e) 0) = 0 ↔ (fun x => (regret (code x) : ℝ))⁺ = 0
   :=
     by
     rw [
@@ -78,7 +57,8 @@ theorem
         ite_eq_right (dies.not.mpr nonzero),
         Rat.cast_div,
         cast_sum_positive lists,
-        cast_positive,
+        Rat.cast_max,
+        Rat.cast_zero,
         Simplex.normalize,
         Simplex.density_mk,
         Pi.posPart_apply

@@ -36,15 +36,11 @@ def Table.get (table : Table I E) (info : I) (edge : E) : Rat :=
 def Rules.tabulate (rules : Rules I E P) (entry : I → E → Rat) : Table I E :=
   rules.infos.map fun info => (info, (rules.menu info).map fun edge => (edge, entry info edge))
 
-/-- The positive part. -/
-def positive (value : Rat) : Rat :=
-  if 0 ≤ value then value else 0
-
 /-- Regret matching over a list of edges: in proportion to positive regret, or uniform when there is none. -/
 def matching (menu : List E) (regret : E → Rat) (edge : E) : Rat :=
-  if sum menu (fun e => positive (regret e)) = 0
+  if sum menu (fun e => max (regret e) 0) = 0
   then 1 / menu.length
-  else positive (regret edge) / sum menu (fun e => positive (regret e))
+  else max (regret edge) 0 / sum menu (fun e => max (regret e) 0)
 
 /-- Regret matching at every infoset of a table. -/
 def Table.current (rules : Rules I E P) (table : Table I E) : Table I E :=
