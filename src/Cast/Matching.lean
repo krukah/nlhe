@@ -13,9 +13,9 @@ variable
 theorem
   cast_sum_positive
     (lists  : Lists list code)
-    (regret : E → Rat)
+    (regret : E → ℚ)
   :
-    ((sum list fun e => max (regret e) 0 : Rat) : ℝ) = ∑ x, (fun x => (regret (code x) : ℝ))⁺ x
+    ((sum list fun e => max (regret e) 0 : ℚ) : ℝ) = ∑ x, (fun x => (regret (code x) : ℝ))⁺ x
   :=
     cast_sum lists _
 
@@ -23,7 +23,7 @@ theorem
 theorem
   sum_positive_eq_zero_iff
     (lists  : Lists list code)
-    (regret : E → Rat)
+    (regret : E → ℚ)
   :
     sum list (fun e => max (regret e) 0) = 0 ↔ (fun x => (regret (code x) : ℝ))⁺ = 0
   :=
@@ -39,10 +39,10 @@ theorem
   cast_matching
     [Nonempty X]
     (lists  : Lists list code)
-    (regret : E → Rat)
+    (regret : E → ℚ)
     (x      : X)
   :
-    ((matching list regret (code x) : Rat) : ℝ) =
+    ((matching list regret (code x) : ℚ) : ℝ) =
     (Regret.current fun x => (regret (code x) : ℝ)).density x
   :=
     by

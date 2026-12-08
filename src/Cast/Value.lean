@@ -18,14 +18,14 @@ theorem
   cast_value
     {rules    : Rules I E P}
     {past     : Past I}
-    {policy   : I → E → Rat}
+    {policy   : I → E → ℚ}
     {strategy : Strategy I}
     (lawful   : rules.Lawful past)
     (plays    : Casts policy fun info => (strategy info).density)
     (player   : P)
     (tree     : Tree I E P)
   :
-    ((tree.value rules policy player : Rat) : ℝ) = tree.game.value strategy player
+    ((tree.value rules policy player : ℚ) : ℝ) = tree.game.value strategy player
   :=
     by
     induction tree with

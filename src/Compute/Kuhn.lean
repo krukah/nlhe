@@ -2,14 +2,16 @@ import Compute.Exploit
 import Mccfr.Example.Kuhn.Spot
 namespace Compute.Kuhn
 
+local notation "ℚ" => Rat
+
 open Example.Kuhn (Spot Edge)
 
 /-- Player 0 is paid `amount`, player 1 pays it. -/
-def paid (amount : Rat) (player : Fin 2) : Rat :=
+def paid (amount : ℚ) (player : Fin 2) : ℚ :=
   if player = 0 then amount else -amount
 
 /-- The higher card wins `stake` from the lower. -/
-def showdown (stake : Rat) (mine hers : Fin 3) : Tree Spot Edge (Fin 2) :=
+def showdown (stake : ℚ) (mine hers : Fin 3) : Tree Spot Edge (Fin 2) :=
   .leaf (paid (if hers < mine then stake else -stake))
 
 /-- A decision at `spot`: one subtree after a pass, another after a bet. -/
@@ -29,7 +31,7 @@ def hand (mine hers : Fin 3) : Tree Spot Edge (Fin 2) :=
       (showdown 2 mine hers))
 
 /-- The six deals of two distinct cards, equally likely. -/
-def odds : Edge → Rat :=
+def odds : Edge → ℚ :=
   Sum.elim (fun cards => if cards.1 = cards.2 then 0 else 1 / 6) (fun _ => 0)
 
 /-- Kuhn poker: chance deals the cards, then the hand is played. -/

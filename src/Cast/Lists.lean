@@ -23,9 +23,9 @@ def
 theorem
   cast_sum
     (lists : Lists list code)
-    (term  : E → Rat)
+    (term  : E → ℚ)
   :
-    ((sum list term : Rat) : ℝ) = ∑ x, (term (code x) : ℝ)
+    ((sum list term : ℚ) : ℝ) = ∑ x, (term (code x) : ℝ)
   :=
     by
     rw [

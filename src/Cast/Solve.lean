@@ -92,7 +92,7 @@ theorem
     (epochs : ℕ)
     (player : P)
   :
-    ((tree.value rules ((solve rules tree epochs).average rules).get player : Rat) : ℝ) =
+    ((tree.value rules ((solve rules tree epochs).average rules).get player : ℚ) : ℝ) =
     extensive.game.value (extensive.solve epochs).average player
   :=
     by

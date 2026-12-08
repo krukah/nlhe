@@ -77,9 +77,9 @@ theorem
     (spot   : Example.Kuhn.Spot)
     (edge   : Menu spot)
   :
-    (((solve rules tree epochs).regret.get spot edge.1 : Rat) : ℝ) =
+    (((solve rules tree epochs).regret.get spot edge.1 : ℚ) : ℝ) =
     (Example.Kuhn.extensive.solve epochs).regret spot edge ∧
-    (((solve rules tree epochs).weight.get spot edge.1 : Rat) : ℝ) =
+    (((solve rules tree epochs).weight.get spot edge.1 : ℚ) : ℝ) =
     (Example.Kuhn.extensive.solve epochs).weight spot edge
   :=
     ⟨(casts_solve lawful game_tree epochs).regret spot edge, (casts_solve lawful game_tree epochs).weight spot edge⟩
@@ -91,7 +91,7 @@ theorem
     (spot   : Example.Kuhn.Spot)
     (edge   : Menu spot)
   :
-    ((((solve rules tree epochs).average rules).get spot edge.1 : Rat) : ℝ) =
+    ((((solve rules tree epochs).average rules).get spot edge.1 : ℚ) : ℝ) =
     ((Example.Kuhn.extensive.solve epochs).average spot).density edge
   :=
     casts_average_solve lawful game_tree epochs spot edge
@@ -102,7 +102,7 @@ theorem
     (epochs : ℕ)
     (player : Fin 2)
   :
-    ((tree.value rules ((solve rules tree epochs).average rules).get player : Rat) : ℝ) =
+    ((tree.value rules ((solve rules tree epochs).average rules).get player : ℚ) : ℝ) =
     Example.Kuhn.extensive.game.value (Example.Kuhn.extensive.solve epochs).average player
   :=
     cast_value_average lawful game_tree epochs player

@@ -2,8 +2,10 @@ import Compute.Kuhn
 
 open Compute
 
+local notation "ℚ" => Rat
+
 /-- A rational to six decimal places, rounded toward zero. -/
-def decimal (value : Rat) : String :=
+def decimal (value : ℚ) : String :=
   let scaled := (value * 1000000).num.natAbs / (value * 1000000).den
   let whole  := toString (scaled / 1000000)
   let digits := toString (scaled % 1000000)
@@ -11,7 +13,7 @@ def decimal (value : Rat) : String :=
   sign ++ whole ++ "." ++ "".pushn '0' (6 - digits.length) ++ digits
 
 /-- A rational in full, or with the middle of a long numerator and denominator left out. -/
-def fraction (value : Rat) (exact : Bool) : String :=
+def fraction (value : ℚ) (exact : Bool) : String :=
   let short := fun (digits : String) =>
     if exact || digits.length ≤ 60
     then digits
@@ -31,11 +33,11 @@ def scale : Nat := 2 * bound * Kuhn.rules.infos.length
 
 /-- Whether `exploit ≤ scale * √(arity * epochs) / epochs`, decided in exact arithmetic: both sides of
 `exploit * epochs ≤ scale * √(arity * epochs)` are squared, unless the left is negative. -/
-def within (exploit : Rat) (epochs : Nat) : Bool :=
+def within (exploit : ℚ) (epochs : Nat) : Bool :=
   exploit ≤ 0 || (exploit * epochs) * (exploit * epochs) ≤ (scale * scale * (arity * epochs) : Nat)
 
 /-- The bound to six decimal places, from an integer square root. -/
-def limit (epochs : Nat) : Rat :=
+def limit (epochs : Nat) : ℚ :=
   (scale * Nat.sqrt (arity * epochs * 1000000000000) : Nat) / (1000000 * epochs : Nat)
 
 /-- Run vanilla CFR on Kuhn poker for `epochs` epochs and report on its average strategy. The memory, the average

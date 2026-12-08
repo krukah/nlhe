@@ -14,7 +14,7 @@ variable
   [DecidableEq I]
   {rules    : Rules I E P}
   {past     : Past I}
-  {policy   : I → E → Rat}
+  {policy   : I → E → ℚ}
   {strategy : Strategy I}
   {info     : I}
 
@@ -22,7 +22,7 @@ variable
 abbrev
   Tree.Walks
     (rules    : Rules I E P)
-    (policy   : I → E → Rat)
+    (policy   : I → E → ℚ)
     (strategy : Strategy I)
     (info     : I)
     (player   : P)
@@ -30,8 +30,8 @@ abbrev
   :
     Prop
   :=
-    ∀ (reach : Rat) (edge : Menu info),
-    ((tree.counterfactual rules policy player info edge.1 reach : Rat) : ℝ) =
+    ∀ (reach : ℚ) (edge : Menu info),
+    ((tree.counterfactual rules policy player info edge.1 reach : ℚ) : ℝ) =
     tree.game.counterfactual strategy player (reach : ℝ) info edge
 
 /-- The rational counterfactual walk, cast, is the game's. -/

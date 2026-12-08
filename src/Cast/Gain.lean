@@ -14,14 +14,14 @@ theorem
   cast_gain
     (lists   : Lists list code)
     (policy  : Simplex X)
-    (plan    : E → Rat)
-    (values  : E → Rat)
+    (plan    : E → ℚ)
+    (values  : E → ℚ)
     (weights : Weights X)
     (plays   : ∀ x, (plan   (code x) : ℝ) = policy.density x)
     (worth   : ∀ x, (values (code x) : ℝ) = weights x)
     (x       : X)
   :
-    ((gain list plan values (code x) : Rat) : ℝ) = Regret.gain policy weights x
+    ((gain list plan values (code x) : ℚ) : ℝ) = Regret.gain policy weights x
   :=
     by
     simp [

@@ -35,7 +35,7 @@ theorem
     {rules  : Rules I E P}
     {past   : Past I}
     (lawful : rules.Lawful past)
-    (entry  : I → E → Rat)
+    (entry  : I → E → ℚ)
     (info   : I)
     (edge   : Menu info)
   :
@@ -52,7 +52,7 @@ theorem
 /-- A rational table, cast, is a real one, at every legal edge. -/
 def
   Casts
-    (entry : I → E → Rat)
+    (entry : I → E → ℚ)
     (real  : _root_.Table I)
   :
     Prop
