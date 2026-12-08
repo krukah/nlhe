@@ -24,16 +24,11 @@ theorem
     ((gain list plan values (code x) : Rat) : ℝ) = Regret.gain policy weights x
   :=
     by
-    rw [
+    simp [
       gain,
       Regret.gain_apply,
-      Rat.cast_sub,
       cast_sum lists,
-      worth,
-      dotProduct
-    ]
-    simp only [
-      Rat.cast_mul,
+      dotProduct,
       plays,
       worth
     ]

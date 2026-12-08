@@ -21,18 +21,7 @@ theorem
   :
     ((reach policy (history.map fun choice => (choice.1, choice.2.1)) : Rat) : ℝ) = strategy.reach history
   :=
-    by
-    induction history with
-    | nil =>
-      exact Rat.cast_one
-    | cons choice rest previous =>
-      rw [
-        List.map_cons,
-        reach,
-        Rat.cast_mul,
-        previous,
-        Strategy.reach_cons,
-        plays choice.1 choice.2
-      ]
+    List.rec Rat.cast_one (fun choice _ previous => by simp [reach, previous, Strategy.reach_cons, plays _ choice.2])
+      history
 
 end Compute
