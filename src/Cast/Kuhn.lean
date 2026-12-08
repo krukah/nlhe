@@ -39,16 +39,12 @@ theorem
   :=
     by
     rw [← Regret.current_density Example.Kuhn.deal]
-    refine congrArg Regret.current (funext (Sum.rec (fun cards => ?_) fun action => ?_))
-    · simp [
-        odds,
-        Example.Kuhn.deal,
-        apply_ite Rat.cast
-      ]
-    · simp [
-        odds,
-        Example.Kuhn.deal
-      ]
+    refine congrArg Regret.current (funext (Sum.rec (fun cards => ?_) fun action => by simp [odds, Example.Kuhn.deal]))
+    simp [
+      odds,
+      Example.Kuhn.deal,
+      apply_ite Rat.cast
+    ]
 
 /-- The rational tree of Kuhn poker, cast, is the library's Kuhn poker. -/
 theorem
@@ -62,21 +58,21 @@ theorem
       Tree.game,
       current_odds
     ]
-    refine congrArg (Game.roll Example.Kuhn.deal) (funext (Sum.rec (fun cards => ?_) fun action => ?_))
-    · simp [
-        hand,
-        Example.Kuhn.hand,
-        branch,
-        Example.Kuhn.branch,
-        showdown,
-        Example.Kuhn.showdown,
-        paid,
-        Tree.game,
-        apply_ite Tree.game,
-        apply_ite Rat.cast
-      ]
-      rfl
-    · exact congrArg Game.leaf (funext fun player => by simp [paid, Game.paid])
+    refine congrArg (Game.roll Example.Kuhn.deal) (funext (Sum.rec (fun cards => ?_) fun action =>
+      congrArg Game.leaf (funext fun player => by simp [paid, Game.paid])))
+    simp [
+      hand,
+      Example.Kuhn.hand,
+      branch,
+      Example.Kuhn.branch,
+      showdown,
+      Example.Kuhn.showdown,
+      paid,
+      Tree.game,
+      apply_ite Tree.game,
+      apply_ite Rat.cast
+    ]
+    rfl
 
 /-- What `lake exe kuhn` computes is the library's CFR [Zinkevich et al. 2007] on Kuhn poker [Kuhn 1950]: the
 rational memory after any number of epochs, cast to the reals, is `Example.Kuhn.extensive.solve`, in regret and in
