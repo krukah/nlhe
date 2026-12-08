@@ -24,12 +24,12 @@ theorem
       simp [rules]
       rfl
     player := fun _ => rfl
-    past   := fun spot => by
-      rw [Example.Kuhn.past]
-      simp only [rules]
-      split_ifs
-      · rfl
-      · rfl
+    past   := fun _ => by
+      rw [
+        Example.Kuhn.past,
+        apply_ite (List.map _)
+      ]
+      rfl
 
 /-- A rational payment, cast, is the payment of the cast amount. -/
 theorem
@@ -39,15 +39,7 @@ theorem
     (Tree.leaf (paid amount) : Tree Example.Kuhn.Spot Example.Kuhn.Edge (Fin 2)).game =
     Game.leaf (Game.paid 0 (amount : ℝ))
   :=
-    by
-    refine congrArg Game.leaf (funext fun player => ?_)
-    rw [
-      paid,
-      Game.paid
-    ]
-    split_ifs
-    · rfl
-    · exact Rat.cast_neg amount
+    congrArg Game.leaf (funext fun _ => (apply_ite Rat.cast _ _ _).trans (congrArg _ (Rat.cast_neg amount)))
 
 /-- A rational showdown, cast, is the showdown for the cast stake. -/
 theorem
@@ -58,15 +50,7 @@ theorem
   :
     (showdown stake mine hers).game = Example.Kuhn.showdown (stake : ℝ) mine hers
   :=
-    by
-    rw [
-      showdown,
-      Example.Kuhn.showdown,
-      game_paid
-    ]
-    split_ifs
-    · rfl
-    · rw [Rat.cast_neg]
+    (game_paid _).trans (congrArg _ (congrArg _ ((apply_ite Rat.cast _ _ _).trans (congrArg _ (Rat.cast_neg stake)))))
 
 /-- A rational decision, cast, is the decision between the cast subtrees. -/
 theorem
