@@ -1,4 +1,4 @@
-import Mccfr.Compute.Find
+import Mccfr.Compute.Lists
 import Mccfr.Past
 import Mccfr.Table
 namespace Compute
@@ -41,7 +41,15 @@ theorem
   :
     (rules.tabulate entry).get info edge.1 = entry info edge.1
   :=
-    Compute.get_tabulate rules entry (lawful.infos info) (mem_of_lists (lawful.menus info) edge)
+    by
+    rw [
+      Table.get,
+      Rules.tabulate,
+      List.lookup_graph _ (lawful.infos info),
+      Option.getD_some,
+      List.lookup_graph _ (mem_of_lists (lawful.menus info) edge),
+      Option.getD_some
+    ]
 
 /-- A rational table, cast, is a real one, at every legal edge. -/
 def
