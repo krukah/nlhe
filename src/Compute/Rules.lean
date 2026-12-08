@@ -23,11 +23,6 @@ structure Rules (I E P : Type) where
 def sum {A : Type} (list : List A) (term : A → Rat) : Rat :=
   (list.map term).sum
 
-/-- The value stored under `key`, or `none` when there is none. -/
-def find {K V : Type} [DecidableEq K] (none : V) (key : K) : List (K × V) → V
-  | []                => none
-  | (k, value) :: rest => if key = k then value else find none key rest
-
 /-- A rational per edge of every infoset, stored: regrets, weights, a strategy's probabilities. -/
 abbrev Table (I E : Type) := List (I × List (E × Rat))
 
@@ -35,7 +30,7 @@ variable {I E P : Type} [DecidableEq I] [DecidableEq E] [DecidableEq P]
 
 /-- The entry at an infoset's edge; zero where nothing is stored. -/
 def Table.get (table : Table I E) (info : I) (edge : E) : Rat :=
-  find 0 edge (find [] info table)
+  ((List.lookup edge ((List.lookup info table).getD [])).getD 0)
 
 /-- Store `entry` at every edge of every infoset's menu. -/
 def Rules.tabulate (rules : Rules I E P) (entry : I → E → Rat) : Table I E :=

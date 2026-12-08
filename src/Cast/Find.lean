@@ -1,33 +1,6 @@
 import Mccfr.Compute.Lists
 namespace Compute
 
-/-- Looking a key up among stored entries finds its entry. -/
-theorem
-  find_map
-    {K      : Type}
-    {V      : Type}
-    [DecidableEq K]
-    (none   : V)
-    (entry  : K → V)
-    {key    : K}
-    {keys   : List K}
-    (inside : key ∈ keys)
-  :
-    find none key (keys.map fun k => (k, entry k)) = entry key
-  :=
-    by
-    induction keys with
-    | nil =>
-      exact absurd inside List.not_mem_nil
-    | cons head rest previous =>
-      rw [
-        List.map_cons,
-        find
-      ]
-      split_ifs with same
-      · rw [same]
-      · exact previous ((List.mem_cons.mp inside).resolve_left same)
-
 variable
   {I : Type}
   {E : Type}
@@ -51,8 +24,10 @@ theorem
     rw [
       Table.get,
       Rules.tabulate,
-      find_map [] (fun info => (rules.menu info).map fun edge => (edge, entry info edge)) known,
-      find_map 0 (entry info) legal
+      List.lookup_graph _ known,
+      Option.getD_some,
+      List.lookup_graph _ legal,
+      Option.getD_some
     ]
 
 end Compute
