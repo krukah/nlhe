@@ -38,12 +38,7 @@ theorem
         Game.value,
         cast_sum lawful.edges
       ]
-      refine Finset.sum_congr rfl fun e _ => ?_
-      rw [
-        Rat.cast_mul,
-        previous e,
-        cast_matching lawful.edges odds e
-      ]
+      exact Finset.sum_congr rfl fun e _ => by rw [Rat.cast_mul, previous e, cast_matching lawful.edges odds e]
     | move info child previous =>
       rw [
         Tree.value,
@@ -51,11 +46,6 @@ theorem
         Game.value,
         cast_sum (lawful.menus info)
       ]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      rw [
-        Rat.cast_mul,
-        previous a.1,
-        plays info a
-      ]
+      exact Finset.sum_congr rfl fun a _ => by rw [Rat.cast_mul, previous a.1, plays info a]
 
 end Compute

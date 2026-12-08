@@ -61,12 +61,7 @@ theorem
       Game.counterfactual_roll,
       cast_sum lawful.edges
     ]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [
-      previous e,
-      Rat.cast_mul,
-      cast_matching lawful.edges odds e
-    ]
+    exact Finset.sum_congr rfl fun e _ => by rw [previous e, Rat.cast_mul, cast_matching lawful.edges odds e]
 
 theorem
   walks_self
@@ -136,12 +131,7 @@ theorem
       Game.counterfactual_them strategy (reach : ℝ) info edge _ distinct,
       cast_sum (lawful.menus node)
     ]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [
-      previous a.1,
-      Rat.cast_mul,
-      plays node a
-    ]
+    exact Finset.sum_congr rfl fun a _ => by rw [previous a.1, Rat.cast_mul, plays node a]
 
 /-- The rational counterfactual walk, cast, is the game's. -/
 theorem
