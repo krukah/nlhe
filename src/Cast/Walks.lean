@@ -35,15 +35,6 @@ def
     tree.game.counterfactual strategy player (reach : ℝ) info edge
 
 theorem
-  walks_leaf
-    {player : P}
-    (reward : P → Rat)
-  :
-    (Tree.leaf reward).Walks rules policy strategy info player
-  :=
-    fun _ _ => Rat.cast_zero
-
-theorem
   walks_roll
     {player   : P}
     (lawful   : rules.Lawful past)
@@ -147,7 +138,7 @@ theorem
     by
     induction tree with
     | leaf reward =>
-      exact walks_leaf reward
+      exact fun _ _ => Rat.cast_zero
     | roll odds child previous =>
       exact walks_roll lawful odds child previous
     | move node child previous =>
