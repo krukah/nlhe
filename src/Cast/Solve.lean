@@ -78,7 +78,7 @@ theorem
 
 /-- The rational average strategy, cast, is the library's average strategy. -/
 theorem
-  cast_average_solve
+  casts_average_solve
     (lawful : rules.Lawful extensive.past)
     (same   : tree.game = extensive.game)
     (epochs : ℕ)
@@ -102,6 +102,6 @@ theorem
   :=
     by
     rw [← same]
-    exact cast_value lawful (cast_average_solve lawful same epochs) player tree
+    exact cast_value lawful (casts_average_solve lawful same epochs) player tree
 
 end Compute

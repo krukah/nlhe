@@ -172,7 +172,7 @@ theorem
     ((((solve rules tree epochs).average rules).get spot edge.1 : Rat) : ℝ) =
     ((Example.Kuhn.extensive.solve epochs).average spot).density edge
   :=
-    cast_average_solve lawful game_tree epochs spot edge
+    casts_average_solve lawful game_tree epochs spot edge
 
 /-- The value `lake exe kuhn` prints is Kuhn poker's value under the library's average strategy. -/
 theorem
