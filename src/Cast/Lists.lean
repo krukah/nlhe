@@ -55,18 +55,12 @@ theorem
   :=
     by
     classical
-    by_cases inside : code x ∈ list
-    · exact inside
-    · have total  := lists fun e => if e = code x then 1 else 0
-      have absent : (list.map fun e => if e = code x then (1 : ℝ) else 0).sum = 0 := by
-        refine List.sum_eq_zero fun value held => ?_
-        obtain ⟨e, found, rfl⟩ := List.mem_map.mp held
-        exact ite_eq_right fun same : e = code x => inside (same ▸ found)
-      have single := Finset.single_le_sum
-        (f := fun y => if code y = code x then (1 : ℝ) else 0)
-        (fun _ _ => by positivity)
-        (Finset.mem_univ x)
-      simp only [↓reduceIte] at single
-      linarith
+    have total := lists fun e => if e ∈ list then (0 : ℝ) else 1
+    rw [
+      List.sum_eq_zero (by simp),
+      eq_comm,
+      Fintype.sum_eq_zero_iff_of_nonneg fun _ => by positivity
+    ] at total
+    simpa using congrFun total x
 
 end Compute
