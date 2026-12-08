@@ -22,7 +22,8 @@ def Tree.counterfactual (rules : Rules I E P) (policy : I → E → Rat) (player
     Rat → Tree I E P → Rat
   | _,     leaf _          => 0
   | reach, roll odds child =>
-    sum rules.edges fun e => (child e).counterfactual rules policy player info edge (reach * matching rules.edges odds e)
+    sum rules.edges fun e =>
+      (child e).counterfactual rules policy player info edge (reach * matching rules.edges odds e)
   | reach, move node child =>
     if rules.player node = player
     then
