@@ -19,7 +19,7 @@ variable
   {info     : I}
 
 /-- Below `tree`, the rational counterfactual walk at `info`, cast, is its game's, whatever the others' reach. -/
-def
+abbrev
   Tree.Walks
     (rules    : Rules I E P)
     (policy   : I → E → Rat)
@@ -34,96 +34,6 @@ def
     ((tree.counterfactual rules policy player info edge.1 reach : Rat) : ℝ) =
     tree.game.counterfactual strategy player (reach : ℝ) info edge
 
-theorem
-  walks_roll
-    {player   : P}
-    (lawful   : rules.Lawful past)
-    (odds     : E → Rat)
-    (child    : E → Tree I E P)
-    (previous : ∀ e, (child e).Walks rules policy strategy info player)
-  :
-    (Tree.roll odds child).Walks rules policy strategy info player
-  :=
-    by
-    intro reach edge
-    rw [
-      Tree.counterfactual,
-      Tree.game,
-      Game.counterfactual_roll,
-      cast_sum lawful.edges
-    ]
-    exact Finset.sum_congr rfl fun e _ => by rw [previous e, Rat.cast_mul, cast_matching lawful.edges odds e]
-
-theorem
-  walks_self
-    (lawful   : rules.Lawful past)
-    (plays    : Casts policy fun info => (strategy info).density)
-    (child    : E → Tree I E P)
-    (previous : ∀ e, (child e).Walks rules policy strategy info (Info.player info))
-  :
-    (Tree.move info child).Walks rules policy strategy info (Info.player info)
-  :=
-    by
-    intro reach edge
-    rw [
-      Tree.counterfactual,
-      ite_eq_left (lawful.player info),
-      ite_eq_left rfl,
-      Tree.game,
-      Game.counterfactual_self,
-      Rat.cast_add,
-      Rat.cast_mul,
-      cast_value lawful plays,
-      cast_sum (lawful.menus info)
-    ]
-    exact congrArg _ (Finset.sum_congr rfl fun a _ => previous a.1 reach edge)
-
-theorem
-  walks_mine
-    (lawful   : rules.Lawful past)
-    {node     : I}
-    (child    : E → Tree I E P)
-    (moved    : info ≠ node)
-    (previous : ∀ e, (child e).Walks rules policy strategy info (Info.player node))
-  :
-    (Tree.move node child).Walks rules policy strategy info (Info.player node)
-  :=
-    by
-    intro reach edge
-    rw [
-      Tree.counterfactual,
-      ite_eq_left (lawful.player node),
-      ite_eq_right moved,
-      zero_add,
-      Tree.game,
-      Game.counterfactual_mine strategy (reach : ℝ) info edge _ moved,
-      cast_sum (lawful.menus node)
-    ]
-    exact Finset.sum_congr rfl fun a _ => previous a.1 reach edge
-
-theorem
-  walks_them
-    {player   : P}
-    (lawful   : rules.Lawful past)
-    (plays    : Casts policy fun info => (strategy info).density)
-    {node     : I}
-    (child    : E → Tree I E P)
-    (distinct : Info.player node ≠ player)
-    (previous : ∀ e, (child e).Walks rules policy strategy info player)
-  :
-    (Tree.move node child).Walks rules policy strategy info player
-  :=
-    by
-    intro reach edge
-    rw [
-      Tree.counterfactual,
-      ite_eq_right ((lawful.player node).trans_ne distinct),
-      Tree.game,
-      Game.counterfactual_them strategy (reach : ℝ) info edge _ distinct,
-      cast_sum (lawful.menus node)
-    ]
-    exact Finset.sum_congr rfl fun a _ => by rw [previous a.1, Rat.cast_mul, plays node a]
-
 /-- The rational counterfactual walk, cast, is the game's. -/
 theorem
   walks
@@ -135,19 +45,50 @@ theorem
   :
     tree.Walks rules policy strategy info player
   :=
-    by
-    induction tree with
-    | leaf reward =>
-      exact fun _ _ => Rat.cast_zero
-    | roll odds child previous =>
-      exact walks_roll lawful odds child previous
-    | move node child previous =>
-      by_cases myturn : Info.player node = player
-      · obtain rfl := myturn
-        by_cases same : info = node
-        · obtain rfl := same
-          exact walks_self lawful plays child previous
-        · exact walks_mine lawful child same previous
-      · exact walks_them lawful plays child myturn previous
+    Tree.rec
+      (fun _ _ _ => Rat.cast_zero)
+      (fun _ _ previous _ _ => by
+        simp [
+          Tree.counterfactual,
+          Tree.game,
+          Game.counterfactual_roll,
+          cast_sum lawful.edges,
+          previous,
+          cast_matching lawful.edges
+        ])
+      (fun node _ previous _ _ => by
+        by_cases myturn : Info.player node = player
+        · obtain rfl := myturn
+          by_cases same : info = node
+          · obtain rfl := same
+            simp [
+              Tree.counterfactual,
+              lawful.player,
+              Tree.game,
+              Game.counterfactual_self,
+              cast_sum (lawful.menus _),
+              previous,
+              cast_value lawful plays
+            ]
+          · simp [
+              Tree.counterfactual,
+              lawful.player,
+              same,
+              Tree.game,
+              Game.counterfactual_mine,
+              cast_sum (lawful.menus _),
+              previous
+            ]
+        · simp [
+            Tree.counterfactual,
+            lawful.player,
+            myturn,
+            Tree.game,
+            Game.counterfactual_them,
+            cast_sum (lawful.menus _),
+            previous,
+            plays node
+          ])
+      tree
 
 end Compute

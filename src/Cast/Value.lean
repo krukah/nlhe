@@ -32,20 +32,8 @@ theorem
     | leaf reward =>
       rfl
     | roll odds child previous =>
-      rw [
-        Tree.value,
-        Tree.game,
-        Game.value,
-        cast_sum lawful.edges
-      ]
-      exact Finset.sum_congr rfl fun e _ => by rw [Rat.cast_mul, previous e, cast_matching lawful.edges odds e]
+      simp [Tree.value, Tree.game, Game.value, cast_sum lawful.edges, previous, cast_matching lawful.edges odds]
     | move info child previous =>
-      rw [
-        Tree.value,
-        Tree.game,
-        Game.value,
-        cast_sum (lawful.menus info)
-      ]
-      exact Finset.sum_congr rfl fun a _ => by rw [Rat.cast_mul, previous a.1, plays info a]
+      simp [Tree.value, Tree.game, Game.value, cast_sum (lawful.menus info), previous, plays info]
 
 end Compute
