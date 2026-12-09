@@ -8,7 +8,7 @@ seven chips (`Example.Leduc.bounded`), 120 infosets. `Example.Leduc.isNash_avera
 `1680 * √(2 * epochs) / epochs`; the memory, average strategy and value are the library's, cast:
 `Compute.Leduc.cast_solve`, `cast_average`, `cast_value`. No closed form of this game's value is known; floating-point
 CFR+ puts it near `-0.078` to player 0. The `-0.0856` often quoted is for the original game. Exact CFR's numbers grow
-fast here: the default four epochs run in about seven seconds, eight in about fourteen, with ε's numerator past 3900
+fast here: the default four epochs run in under a second, eight in under two, with ε's numerator past 3900
 digits. -/
 def leduc : Spec Example.Leduc.Spot Example.Leduc.Edge (Fin 2) where
   name   := "Leduc hold'em"
