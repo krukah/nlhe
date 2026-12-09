@@ -29,25 +29,17 @@ structure Spec (I E P : Type) where
   first  : P
   /-- Every reward lies within `bound` of zero. -/
   bound  : Nat
-  /-- Every infoset has `arity` actions. -/
-  arity  : Nat
   /-- The game's value to `first`, known in closed form. -/
   worth  : ℚ
 
 variable {I E P : Type} [DecidableEq I] [DecidableEq E] [DecidableEq P]
 
-/-- The bound of `Extensive.isNash_average` is `(Σ player, Σ info of player, 2 * bound * √(arity * epochs)) / epochs`,
-which is `scale * √(arity * epochs) / epochs` when every infoset has `arity` actions. -/
-def Spec.scale (spec : Spec I E P) : Nat := 2 * spec.bound * spec.rules.infos.length
-
-/-- Whether `exploit ≤ scale * √(arity * epochs) / epochs`, decided in exact arithmetic: both sides of
-`exploit * epochs ≤ scale * √(arity * epochs)` are squared, unless the left is negative. -/
-def Spec.within (spec : Spec I E P) (exploit : ℚ) (epochs : Nat) : Bool :=
-  exploit ≤ 0 || (exploit * epochs) * (exploit * epochs) ≤ (spec.scale * spec.scale * (spec.arity * epochs) : Nat)
-
-/-- The bound to six decimal places, from an integer square root. -/
+/-- The bound of `Extensive.isNash_average`, `regretBound / epochs`: every infoset's `2 * bound * √(|menu| * epochs)`,
+summed and divided by `epochs`. Each root is taken to six decimal places from below, so this is at most the bound. -/
 def Spec.limit (spec : Spec I E P) (epochs : Nat) : ℚ :=
-  (spec.scale * Nat.sqrt (spec.arity * epochs * 1000000000000) : Nat) / (1000000 * epochs : Nat)
+  (sum spec.rules.infos fun info =>
+    (2 * spec.bound * Nat.sqrt ((spec.rules.menu info).length * epochs * 1000000000000) : Nat)) /
+  (1000000 * epochs : Nat)
 
 /-- Run vanilla CFR for `epochs` epochs and report on its average strategy. The exploitability is the best pure
 deviation's gain, which no theorem yet ties to `Extensive.exploit`. -/
@@ -56,13 +48,14 @@ def Spec.report (spec : Spec I E P) (epochs : Nat) (exact : Bool) : IO Bool := d
   let average := memory.average spec.rules
   let exploit := exploit spec.rules spec.tree average.get
   let value   := spec.tree.value spec.rules average.get spec.first
-  let holds   := spec.within exploit epochs
+  let limit   := spec.limit epochs
+  let holds   := decide (exploit ≤ limit)
   IO.println s!"epochs         T = {epochs}"
   IO.println s!"exploitability ε = {decimal exploit} = {fraction exploit exact}"
-  IO.println s!"bound            = {decimal (spec.limit epochs)}   ({spec.scale} √({spec.arity} T) / T)"
+  IO.println s!"bound            = {decimal limit}   (Σ info, 2 · {spec.bound} · √(|menu info| T) / T)"
   IO.println s!"value to player 0 = {decimal value} = {fraction value exact}"
   IO.println s!"                    ({spec.name} is worth {spec.worth} = {decimal spec.worth})"
-  IO.println s!"(ε T)² ≤ {spec.scale}² · {spec.arity} T : {holds}"
+  IO.println s!"ε ≤ bound : {holds}"
   return holds
 
 /-- `lake exe <game> [epochs] [exact]`: exit code 0 when the exploitability after every reported number of epochs is
