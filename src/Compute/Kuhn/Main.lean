@@ -12,7 +12,7 @@ def kuhn : Spec Example.Kuhn.Spot Example.Kuhn.Edge (Fin 2) where
   tree  := Kuhn.tree
   first := 0
   bound := 2
-  worth := -1 / 18
+  worth := some (-1 / 18)
 
 def main (args : List String) : IO UInt32 :=
   kuhn.main args
