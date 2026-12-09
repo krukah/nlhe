@@ -46,8 +46,10 @@ structure Spec (I E P : Type) where
   first  : P
   /-- Every reward lies within `bound` of zero. -/
   bound  : Nat
-  /-- The game's value to `first`, known in closed form. -/
-  worth  : ℚ
+  /-- The game's value to `first`, where it is known in closed form. -/
+  worth  : Option ℚ
+  /-- How many epochs to run when none are asked for: exact CFR's numbers grow, so a large game wants fewer. -/
+  epochs : Nat := 32
 
 variable {I E P : Type} [DecidableEq I] [DecidableEq E] [DecidableEq P]
 
@@ -71,15 +73,16 @@ def Spec.report (spec : Spec I E P) (epochs : Nat) (exact : Bool) : IO Bool := d
   IO.println s!"exploitability ε = {decimal exploit} = {fraction exploit exact}"
   IO.println s!"bound            = {decimal limit}   (Σ info, 2 · {spec.bound} · √(|menu info| T) / T)"
   IO.println s!"value to player 0 = {decimal value} = {fraction value exact}"
-  IO.println s!"                    ({spec.name} is worth {spec.worth} = {decimal spec.worth})"
+  if let some worth := spec.worth then
+    IO.println s!"                    ({spec.name} is worth {worth} = {decimal worth})"
   IO.println s!"ε ≤ bound : {holds}"
   return holds
 
 /-- `lake exe <game> [epochs] [exact]`: exit code 0 when the exploitability after every reported number of epochs is
 within the proved bound. Exact vanilla CFR can roughly double the digits of its regrets every few epochs, so the
-default stops at 32. -/
+default stops at the spec's `epochs`. -/
 def Spec.main (spec : Spec I E P) (args : List String) : IO UInt32 := do
-  let epochs := (args.head?.bind String.toNat?).getD 32
+  let epochs := (args.head?.bind String.toNat?).getD spec.epochs
   let exact  := args.contains "exact"
   let mut holds := true
   for t in [1, 2, 4, 8, 16] do

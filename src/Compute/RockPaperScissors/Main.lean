@@ -11,7 +11,7 @@ def rockPaperScissors : Spec (Normal.Turn (Fin 3) (Fin 3)) (Fin 3 ⊕ Fin 3) (No
   tree  := RockPaperScissors.tree RockPaperScissors.beats
   first := Normal.Turn.row
   bound := 1
-  worth := 0
+  worth := some 0
 
 /-- Weighted rock-paper-scissors: a win involving scissors pays two, so rewards lie within two; worth `0`. Its only
 Nash equilibrium is rock and paper two times in five each, scissors one time in five
@@ -23,7 +23,7 @@ def weightedRockPaperScissors : Spec (Normal.Turn (Fin 3) (Fin 3)) (Fin 3 ⊕ Fi
   tree  := RockPaperScissors.tree RockPaperScissors.weighted
   first := Normal.Turn.row
   bound := 2
-  worth := 0
+  worth := some 0
 
 /-- `lake exe rps [epochs] [exact] [symmetric]`: weighted rock-paper-scissors, or with `symmetric` the plain game. -/
 def main (args : List String) : IO UInt32 :=
