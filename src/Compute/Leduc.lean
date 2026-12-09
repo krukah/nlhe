@@ -18,23 +18,37 @@ def showdown (stake : ℚ) (mine hers board : Fin 3) : Tree Spot Edge (Fin 2) :=
      else if strength mine board < strength hers board then -stake
      else 0))
 
-/-- A decision at `spot`: one subtree after a pass, another after a bet. -/
-def branch (spot : Spot) (passed betted : Tree Spot Edge (Fin 2)) : Tree Spot Edge (Fin 2) :=
-  .move spot fun edge => if Sum.elim (fun _ => false) id edge then betted else passed
+/-- A decision at `spot`: what follows each action. -/
+def branch (spot : Spot) (next : Fin 3 → Tree Spot Edge (Fin 2)) : Tree Spot Edge (Fin 2) :=
+  .move spot fun edge => next (Sum.elim (fun _ => 1) id edge)
 
-/-- One betting round, each player in for `stake`: it closes `checked`, `raised` or `checkRaised`, or a fold loses the
-stake. -/
-def round (mine hers : Fin 3) (board : Option (Option Bool × Fin 3)) (stake : ℚ)
-    (checked raised checkRaised : Tree Spot Edge (Fin 2)) : Tree Spot Edge (Fin 2) :=
-  branch ⟨0, false, mine, board⟩
-    (branch ⟨1, false, hers, board⟩
-      checked
-      (branch ⟨0, true, mine, board⟩
-        (.leaf (paid (-stake)))
-        checkRaised))
-    (branch ⟨1, true, hers, board⟩
-      (.leaf (paid stake))
-      raised)
+/-- One betting round of bets of `size`, each player in for `stake`: player 0 checks or bets, a bet may be raised
+once, a fold loses what the folder put in, and a close hands what each is in for, and how the round closed, to
+`closed`. -/
+def round (mine hers : Fin 3) (board : Option (Option (Bool × Bool) × Fin 3)) (stake size : Nat)
+    (closed : Nat → Option (Bool × Bool) → Tree Spot Edge (Fin 2)) : Tree Spot Edge (Fin 2) :=
+  branch ⟨0, 0, mine, board⟩ fun opened =>
+    if opened = 1
+    then
+      branch ⟨1, 0, hers, board⟩ fun checked =>
+        if checked = 1
+        then closed stake none
+        else
+          branch ⟨0, 1, mine, board⟩ fun faced =>
+            if faced = 0 then .leaf (paid (-stake))
+            else if faced = 1 then closed (stake + size) (some (true, false))
+            else
+              branch ⟨1, 2, hers, board⟩ fun capped =>
+                if capped = 0 then .leaf (paid (stake + size : Nat))
+                else closed (stake + 2 * size) (some (true, true))
+    else
+      branch ⟨1, 1, hers, board⟩ fun faced =>
+        if faced = 0 then .leaf (paid stake)
+        else if faced = 1 then closed (stake + size) (some (false, false))
+        else
+          branch ⟨0, 2, mine, board⟩ fun capped =>
+            if capped = 0 then .leaf (paid (-(stake + size : Nat)))
+            else closed (stake + 2 * size) (some (false, true))
 
 /-- The six cards: three ranks in two suits. -/
 def cards : List Card :=
@@ -53,26 +67,22 @@ def deal (mine hers : Card) : Edge → ℚ :=
       else 0)
     (fun _ => 0)
 
-/-- The second round, after the first closed as `line`: chance deals the board, and a raise lifts the stake to
-`raised`. -/
-def river (mine hers : Card) (line : Option Bool) (stake raised : ℚ) : Tree Spot Edge (Fin 2) :=
+/-- The second round, after the first closed as `line` with each player in for `stake`: chance deals the board, and
+bets are four. -/
+def river (mine hers : Card) (line : Option (Bool × Bool)) (stake : Nat) : Tree Spot Edge (Fin 2) :=
   .roll (deal mine hers) (Sum.elim
     (fun board =>
       if board ≠ mine ∧ board ≠ hers
       then
-        round mine.1 hers.1 (some (line, board.1)) stake
-          (showdown stake  mine.1 hers.1 board.1)
-          (showdown raised mine.1 hers.1 board.1)
-          (showdown raised mine.1 hers.1 board.1)
+        round mine.1 hers.1 (some (line, board.1)) stake 4 fun total _ =>
+          showdown total mine.1 hers.1 board.1
       else .leaf (paid 0))
     (fun _ => .leaf (paid 0)))
 
-/-- One deal of the hole cards, played out: an ante of one, raises of two and then four. -/
+/-- One deal of the hole cards, played out: an ante of one, bets of two and then four. -/
 def hand (mine hers : Card) : Tree Spot Edge (Fin 2) :=
-  round mine.1 hers.1 none 1
-    (river mine hers none         1 5)
-    (river mine hers (some false) 3 7)
-    (river mine hers (some true)  3 7)
+  round mine.1 hers.1 none 1 2 fun total line =>
+    river mine hers line total
 
 /-- Leduc hold'em: chance deals each player a hole card, then the hand is played. -/
 def tree : Tree Spot Edge (Fin 2) :=
@@ -83,33 +93,46 @@ def tree : Tree Spot Edge (Fin 2) :=
     (fun _ => .leaf (paid 0)))
 
 /-- What a player holding `rank` did in the first round, as the board reports how it closed, most recent first. -/
-def opening (player : Fin 2) (rank : Fin 3) : Option (Option Bool × Fin 3) → List (Spot × Edge)
-  | none                 => []
-  | some (none,       _) => [(⟨player, false, rank, none⟩, .inr false)]
-  | some (some false, _) =>
+def opening (player : Fin 2) (rank : Fin 3) : Option (Option (Bool × Bool) × Fin 3) → List (Spot × Edge)
+  | none                         => []
+  | some (none,                _) => [(⟨player, 0, rank, none⟩, .inr 1)]
+  | some (some (false, false), _) =>
     if player = 0
-    then [(⟨0, false, rank, none⟩, .inr true)]
-    else [(⟨1, true,  rank, none⟩, .inr true)]
-  | some (some true,  _) =>
+    then [(⟨0, 0, rank, none⟩, .inr 2)]
+    else [(⟨1, 1, rank, none⟩, .inr 1)]
+  | some (some (true,  false), _) =>
     if player = 0
-    then [(⟨0, true, rank, none⟩, .inr true), (⟨0, false, rank, none⟩, .inr false)]
-    else [(⟨1, false, rank, none⟩, .inr true)]
+    then [(⟨0, 1, rank, none⟩, .inr 1), (⟨0, 0, rank, none⟩, .inr 1)]
+    else [(⟨1, 0, rank, none⟩, .inr 2)]
+  | some (some (false, true),  _) =>
+    if player = 0
+    then [(⟨0, 2, rank, none⟩, .inr 1), (⟨0, 0, rank, none⟩, .inr 2)]
+    else [(⟨1, 1, rank, none⟩, .inr 2)]
+  | some (some (true,  true),  _) =>
+    if player = 0
+    then [(⟨0, 1, rank, none⟩, .inr 2), (⟨0, 0, rank, none⟩, .inr 1)]
+    else [(⟨1, 2, rank, none⟩, .inr 1), (⟨1, 0, rank, none⟩, .inr 2)]
+
+/-- What `spot`'s player did earlier in its round, before the `earlier` rounds. -/
+def within (spot : Spot) (earlier : List (Spot × Edge)) : List (Spot × Edge) :=
+  if spot.player = 0 ∧ spot.bets = 1 then (⟨0, 0, spot.rank, spot.board⟩, .inr 1) :: earlier
+  else if spot.player = 0 ∧ spot.bets = 2 then (⟨0, 0, spot.rank, spot.board⟩, .inr 2) :: earlier
+  else if spot.player = 1 ∧ spot.bets = 2 then (⟨1, 0, spot.rank, spot.board⟩, .inr 2) :: earlier
+  else earlier
 
 /-- Every way the board can stand: not yet dealt, or how the first round closed and the board's rank. -/
-def boards : List (Option (Option Bool × Fin 3)) :=
-  none :: ([none, some false, some true].flatMap fun line => [0, 1, 2].map fun rank => some (line, rank))
+def boards : List (Option (Option (Bool × Bool) × Fin 3)) :=
+  none :: ([none, some (false, false), some (true, false), some (false, true), some (true, true)].flatMap fun line =>
+    [0, 1, 2].map fun rank => some (line, rank))
 
 /-- Leduc hold'em's infosets, edges and players, listed. -/
 def rules : Rules Spot Edge (Fin 2) where
-  infos   := [0, 1].flatMap fun player => [false, true].flatMap fun facing => [0, 1, 2].flatMap fun rank =>
-    boards.map fun board => ⟨player, facing, rank, board⟩
-  edges   := cards.map .inl ++ [.inr false, .inr true]
+  infos   := [0, 1].flatMap fun player => [0, 1, 2].flatMap fun bets => [0, 1, 2].flatMap fun rank =>
+    boards.map fun board => ⟨player, bets, rank, board⟩
+  edges   := cards.map .inl ++ [.inr 0, .inr 1, .inr 2]
   players := [0, 1]
-  menu    := fun _ => [.inr false, .inr true]
+  menu    := fun spot => ([0, 1, 2].filter fun action => decide (Example.Leduc.Legal spot.bets action)).map .inr
   player  := Spot.player
-  past    := fun spot =>
-    if spot.player = 0 ∧ spot.facing = true
-    then (⟨0, false, spot.rank, spot.board⟩, .inr false) :: opening 0 spot.rank spot.board
-    else opening spot.player spot.rank spot.board
+  past    := fun spot => within spot (opening spot.player spot.rank spot.board)
 
 end Compute.Leduc

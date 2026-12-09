@@ -7,6 +7,7 @@ variable
   {E : Type}
   {P : Type}
   [DecidableEq P]
+  [DecidableEq I]
 
 /-- A walk's value is its tree's, whatever the others' reach. -/
 theorem
@@ -31,7 +32,6 @@ theorem
       · simp [Tree.walk, Tree.value, sum, Function.comp_def, mine, previous]
 
 variable
-  [DecidableEq I]
   [DecidableEq E]
   {rules  : Rules I E P}
   {policy : I → E → ℚ}
@@ -39,6 +39,79 @@ variable
   {reach  : ℚ}
   {info   : I}
   {edge   : E}
+
+/-- No terms tally to nothing. -/
+theorem
+  tally_nil
+  :
+    tally ([] : Terms I E) info edge = 0
+  :=
+    rfl
+
+/-- Gathering a row at `node` adds the row's terms at `node`'s edges to the tally. -/
+theorem
+  tally_gather
+    (node  : I)
+    (row   : List (E × ℚ))
+    (terms : Terms I E)
+  :
+    tally (gather node row terms) info edge =
+    (if node = info then sum row fun term => if term.1 = edge then term.2 else 0 else 0) + tally terms info edge
+  :=
+    by
+    induction terms with
+    | nil =>
+      simp [gather, tally, sum]
+    | cons entry rest previous =>
+      by_cases same : entry.1 = node
+      · simp only [gather, same, tally, sum, List.map_cons, List.sum_cons, List.map_append, List.sum_append, ite_true]
+        split_ifs
+        · ring
+        · ring
+      · simp only [gather, same, tally, sum, List.map_cons, List.sum_cons, ite_false] at previous ⊢
+        rw [previous]
+        ring
+
+/-- Merging terms adds their tallies. -/
+theorem
+  tally_merge
+    (terms : Terms I E)
+    (more  : Terms I E)
+  :
+    tally (merge terms more) info edge = tally terms info edge + tally more info edge
+  :=
+    by
+    induction more generalizing terms with
+    | nil =>
+      simp [merge, tally, sum]
+    | cons entry rest previous =>
+      have step := previous (gather entry.1 entry.2 terms)
+      simp only [merge, List.foldl_cons] at step ⊢
+      rw [
+        step,
+        tally_gather
+      ]
+      simp only [tally, sum, List.map_cons, List.sum_cons]
+      ring
+
+/-- The children's terms, merged, tally to the children's tallies, summed. -/
+theorem
+  tally_foldl
+    {B     : Type}
+    (below : List B)
+    (part  : B → Terms I E)
+    (terms : Terms I E)
+  :
+    tally (below.foldl (fun gathered b => merge gathered (part b)) terms) info edge =
+    tally terms info edge + sum below fun b => tally (part b) info edge
+  :=
+    by
+    induction below generalizing terms with
+    | nil =>
+      simp [sum]
+    | cons head rest previous =>
+      simp only [List.foldl_cons, previous, tally_merge, sum, List.map_cons, List.sum_cons]
+      ring
 
 /-- At a leaf, a walk has no counterfactual values. -/
 theorem
@@ -60,7 +133,14 @@ theorem
       ((child e).walk rules policy player (reach * matching rules.edges odds e)).counterfactual info edge
   :=
     by
-    simp [Tree.walk, Walk.counterfactual, sum, List.flatMap, List.map_flatten, List.sum_flatten, Function.comp_def]
+    simp [
+      Tree.walk,
+      Walk.counterfactual,
+      tally_foldl,
+      tally_nil,
+      sum,
+      Function.comp_def
+    ]
 
 /-- At a node the player owns, a walk's counterfactual values: the others' reach times what each edge leads to, at
 the node's infoset, plus its children's. -/
@@ -75,17 +155,30 @@ theorem
     sum (rules.menu node) fun e => ((child e).walk rules policy player reach).counterfactual info edge
   :=
     by
-    simp [
-      Tree.walk,
-      Walk.counterfactual,
-      sum,
-      List.flatMap,
-      List.map_flatten,
-      List.sum_flatten,
-      Function.comp_def,
-      mine,
-      walk_value
-    ]
+    by_cases same : node = info
+    · obtain rfl := same
+      simp [
+        Tree.walk,
+        Walk.counterfactual,
+        sum,
+        tally_foldl,
+        tally_gather,
+        tally_nil,
+        Function.comp_def,
+        mine,
+        walk_value
+      ]
+    · simp [
+        Tree.walk,
+        Walk.counterfactual,
+        sum,
+        tally_foldl,
+        tally_gather,
+        tally_nil,
+        Function.comp_def,
+        mine,
+        same
+      ]
 
 /-- At a node the player does not own, a walk's counterfactual values are its children's, scaled by the strategy. -/
 theorem
@@ -102,9 +195,8 @@ theorem
       Tree.walk,
       Walk.counterfactual,
       sum,
-      List.flatMap,
-      List.map_flatten,
-      List.sum_flatten,
+      tally_foldl,
+      tally_nil,
       Function.comp_def,
       distinct
     ]

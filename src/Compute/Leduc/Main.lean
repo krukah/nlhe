@@ -15,7 +15,7 @@ def leduc : Spec Example.Leduc.Spot Example.Leduc.Edge (Fin 2) where
   rules  := Leduc.rules
   tree   := Leduc.tree
   first  := 0
-  bound  := 7
+  bound  := 13
   worth  := none
   epochs := 4
 

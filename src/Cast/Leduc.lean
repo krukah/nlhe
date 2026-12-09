@@ -11,15 +11,103 @@ theorem
     rules.past spot = (Example.Leduc.past spot).map fun choice => (choice.1, choice.2.1)
   :=
     by
-    obtain ⟨player, facing, rank, _ | ⟨_ | _ | _, board⟩⟩ := spot
-    · simp [rules, opening, Example.Leduc.past, Example.Leduc.opening, apply_ite (List.map _)]
-      rfl
-    · simp [rules, opening, Example.Leduc.past, Example.Leduc.opening, apply_ite (List.map _)]
-      rfl
-    · simp [rules, opening, Example.Leduc.past, Example.Leduc.opening, apply_ite (List.map _)]
-      rfl
-    · simp [rules, opening, Example.Leduc.past, Example.Leduc.opening, apply_ite (List.map _)]
-      rfl
+    obtain ⟨player, bets, rank, _ | ⟨_ | ⟨_ | _, _ | _⟩, board⟩⟩ := spot
+    · simp [
+        rules,
+        within,
+        opening,
+        Example.Leduc.past,
+        Example.Leduc.within,
+        Example.Leduc.opening,
+        Example.Leduc.act_val,
+        Example.Leduc.Legal,
+        apply_ite (List.map _)
+      ]
+    · simp [
+        rules,
+        within,
+        opening,
+        Example.Leduc.past,
+        Example.Leduc.within,
+        Example.Leduc.opening,
+        Example.Leduc.act_val,
+        Example.Leduc.Legal,
+        apply_ite (List.map _)
+      ]
+    · simp [
+        rules,
+        within,
+        opening,
+        Example.Leduc.past,
+        Example.Leduc.within,
+        Example.Leduc.opening,
+        Example.Leduc.act_val,
+        Example.Leduc.Legal,
+        apply_ite (List.map _)
+      ]
+    · simp [
+        rules,
+        within,
+        opening,
+        Example.Leduc.past,
+        Example.Leduc.within,
+        Example.Leduc.opening,
+        Example.Leduc.act_val,
+        Example.Leduc.Legal,
+        apply_ite (List.map _)
+      ]
+    · simp [
+        rules,
+        within,
+        opening,
+        Example.Leduc.past,
+        Example.Leduc.within,
+        Example.Leduc.opening,
+        Example.Leduc.act_val,
+        Example.Leduc.Legal,
+        apply_ite (List.map _)
+      ]
+    · simp [
+        rules,
+        within,
+        opening,
+        Example.Leduc.past,
+        Example.Leduc.within,
+        Example.Leduc.opening,
+        Example.Leduc.act_val,
+        Example.Leduc.Legal,
+        apply_ite (List.map _)
+      ]
+
+/-- The actions a round allows, listed, sum as the library's. -/
+theorem
+  sum_legal
+    (term : Fin 3 → ℝ)
+  :
+    ∀ bets : Fin 3, (([0, 1, 2].filter fun action => decide (Example.Leduc.Legal bets action)).map term).sum =
+    ∑ action ∈ Example.Leduc.legal bets, term action
+  :=
+    by
+    simp [
+      Fin.forall_fin_succ,
+      Example.Leduc.legal,
+      Example.Leduc.Legal,
+      Finset.sum_filter,
+      Fin.sum_univ_three,
+      add_assoc
+    ]
+
+/-- The rational rules list each menu as the library's. -/
+theorem
+  menu_eq
+    (spot : Example.Leduc.Spot)
+    (term : Example.Leduc.Edge → ℝ)
+  :
+    ((rules.menu spot).map term).sum = ∑ edge : Menu spot, term edge.1
+  :=
+    by
+    rw [Example.Leduc.sum_menu]
+    simpa [rules, Function.comp_def] using sum_legal (fun action => term (.inr action)) spot.bets
 
 /-- The rational rules of Leduc hold'em list the library's Leduc hold'em. -/
 theorem
@@ -29,7 +117,7 @@ theorem
   where
     infos  := fun spot =>
       List.mem_flatMap.mpr ⟨spot.player, (by decide : ∀ player : Fin 2, player ∈ [0, 1]) _,
-        List.mem_flatMap.mpr ⟨spot.facing, (by decide : ∀ facing : Bool, facing ∈ [false, true]) _,
+        List.mem_flatMap.mpr ⟨spot.bets, (by decide : ∀ bets : Fin 3, bets ∈ [0, 1, 2]) _,
           List.mem_flatMap.mpr ⟨spot.rank, (by decide : ∀ rank : Fin 3, rank ∈ [0, 1, 2]) _,
             List.mem_map.mpr ⟨spot.board, (by decide : ∀ board, board ∈ boards) _, rfl⟩⟩⟩⟩
     edges  := fun term => by
@@ -41,10 +129,7 @@ theorem
         Fin.sum_univ_three
       ]
       ring
-    menus  := fun spot term => by
-      rw [Example.Leduc.sum_menu]
-      simp [rules]
-      rfl
+    menus  := menu_eq
     player := fun _ => rfl
     past   := past_eq
 
@@ -87,7 +172,7 @@ theorem
 theorem
   game_elim
     {dealt : Example.Leduc.Card → Tree Example.Leduc.Spot Example.Leduc.Edge (Fin 2)}
-    {acted : Bool → Tree Example.Leduc.Spot Example.Leduc.Edge (Fin 2)}
+    {acted : Fin 3 → Tree Example.Leduc.Spot Example.Leduc.Edge (Fin 2)}
     (edge  : Example.Leduc.Edge)
   :
     (Sum.elim dealt acted edge).game = Sum.elim (fun card => (dealt card).game) (fun bets => (acted bets).game) edge
@@ -96,6 +181,30 @@ theorem
     obtain _ | _ := edge
     · rfl
     · rfl
+
+/-- A rational betting round, cast, is the library's, when what follows its closes is. -/
+theorem
+  game_round
+    (mine   : Fin 3)
+    (hers   : Fin 3)
+    (board  : Option (Option (Bool × Bool) × Fin 3))
+    (stake  : ℕ)
+    (size   : ℕ)
+    (closed : ℕ → Option (Bool × Bool) → Tree Example.Leduc.Spot Example.Leduc.Edge (Fin 2))
+  :
+    (round mine hers board stake size closed).game =
+    Example.Leduc.round mine hers board stake size fun total line => (closed total line).game
+  :=
+    by
+    simp [
+      round,
+      branch,
+      cast_paid,
+      Tree.game,
+      Example.Leduc.round,
+      Example.Leduc.branch,
+      apply_ite Tree.game
+    ]
 
 /-- The rational tree of Leduc hold'em, cast, is the library's Leduc hold'em. -/
 theorem
@@ -108,8 +217,7 @@ theorem
       tree,
       hand,
       river,
-      round,
-      branch,
+      game_round,
       showdown,
       cast_paid,
       Tree.game,
@@ -120,13 +228,10 @@ theorem
       Example.Leduc.game,
       Example.Leduc.hand,
       Example.Leduc.river,
-      Example.Leduc.round,
-      Example.Leduc.branch,
       Example.Leduc.showdown,
       apply_ite Tree.game,
       apply_ite Rat.cast
     ]
-    rfl
 
 /-- What `lake exe leduc` computes is the library's CFR [Zinkevich et al. 2007] on Leduc hold'em
 [Southey et al. 2005]: the rational memory after any number of epochs, cast to the reals, is
