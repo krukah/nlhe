@@ -1,4 +1,5 @@
 import Mccfr.Compute.Value
+import Mccfr.Compute.Walk
 import Mccfr.Game.Counterfactual
 namespace Compute
 
@@ -12,13 +13,15 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  [DecidableEq E]
   {rules    : Rules I E P}
   {past     : Past I}
   {policy   : I → E → ℚ}
   {strategy : Strategy I}
   {info     : I}
 
-/-- Below `tree`, the rational counterfactual walk at `info`, cast, is its game's, whatever the others' reach. -/
+/-- Below `tree`, the rational walk's counterfactual values at `info`, cast, are its game's, whatever the others'
+reach. -/
 abbrev
   Tree.Walks
     (rules    : Rules I E P)
@@ -31,10 +34,10 @@ abbrev
     Prop
   :=
     ∀ (reach : ℚ) (edge : Menu info),
-    ((tree.counterfactual rules policy player info edge.1 reach : ℚ) : ℝ) =
+    (((tree.walk rules policy player reach).counterfactual info edge.1 : ℚ) : ℝ) =
     tree.game.counterfactual strategy player (reach : ℝ) info edge
 
-/-- The rational counterfactual walk, cast, is the game's. -/
+/-- The rational walk's counterfactual values, cast, are the game's. -/
 theorem
   walks
     (lawful : rules.Lawful past)
@@ -49,7 +52,7 @@ theorem
       (fun _ _ _ => Rat.cast_zero)
       (fun _ _ previous _ _ => by
         simp [
-          Tree.counterfactual,
+          counterfactual_walk_roll,
           Tree.game,
           Game.counterfactual_roll,
           cast_sum lawful.edges,
@@ -61,30 +64,28 @@ theorem
         · obtain rfl := myturn
           by_cases same : info = node
           · obtain rfl := same
+            rw [counterfactual_walk_mine _ (lawful.player info)]
             simp [
-              Tree.counterfactual,
-              lawful.player,
               Tree.game,
               Game.counterfactual_self,
               cast_sum (lawful.menus _),
               previous,
+              apply_ite,
+              Finset.sum_ite_eq',
               cast_value lawful plays
             ]
           · simp [
-              Tree.counterfactual,
-              lawful.player,
-              same,
+              counterfactual_walk_mine _ (lawful.player _),
+              Ne.symm same,
               Tree.game,
-              Game.counterfactual_mine,
+              Game.counterfactual_mine _ _ _ _ _ same,
               cast_sum (lawful.menus _),
               previous
             ]
         · simp [
-            Tree.counterfactual,
-            lawful.player,
-            myturn,
+            counterfactual_walk_them _ ((lawful.player node).trans_ne myturn),
             Tree.game,
-            Game.counterfactual_them,
+            Game.counterfactual_them _ _ _ _ _ myturn,
             cast_sum (lawful.menus _),
             previous,
             plays node

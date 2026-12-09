@@ -19,19 +19,31 @@ def Tree.value (rules : Rules I E P) (policy : I → E → ℚ) (player : P) : T
   | roll odds child => sum rules.edges       fun e => matching rules.edges odds e * (child e).value rules policy player
   | move info child => sum (rules.menu info) fun e => policy info e               * (child e).value rules policy player
 
-/-- At `player`'s infosets: each edge's value, weighted by the others' reach; here at one `edge` of one `info`. -/
-def Tree.counterfactual (rules : Rules I E P) (policy : I → E → ℚ) (player : P) (info : I) (edge : E) :
-    ℚ → Tree I E P → ℚ
-  | _,     leaf _          => 0
+/-- One walk's harvest for a player: the value of the tree walked, and a term per edge of each of the player's nodes,
+the others' reach times what the edge leads to. -/
+structure Walk (I E : Type) where
+  value : ℚ
+  terms : List (I × E × ℚ)
+
+/-- An infoset's counterfactual value at an edge: the walk's terms there, summed. -/
+def Walk.counterfactual (walk : Walk I E) (info : I) (edge : E) : ℚ :=
+  sum walk.terms fun term => if term.1 = info ∧ term.2.1 = edge then term.2.2 else 0
+
+/-- One pass for `player`, weighting each node by the others' reach: the value below, and every counterfactual
+term of `player`'s nodes below. -/
+def Tree.walk (rules : Rules I E P) (policy : I → E → ℚ) (player : P) : ℚ → Tree I E P → Walk I E
+  | _,     leaf reward     => ⟨reward player, []⟩
   | reach, roll odds child =>
-    sum rules.edges fun e =>
-      (child e).counterfactual rules policy player info edge (reach * matching rules.edges odds e)
+    let below := rules.edges.map fun e => (e, (child e).walk rules policy player (reach * matching rules.edges odds e))
+    ⟨sum below fun b => matching rules.edges odds b.1 * b.2.value, below.flatMap fun b => b.2.terms⟩
   | reach, move node child =>
     if rules.player node = player
     then
-      (if info = node then reach * (child edge).value rules policy player else 0) +
-      sum (rules.menu node) fun e => (child e).counterfactual rules policy player info edge reach
+      let below := (rules.menu node).map fun e => (e, (child e).walk rules policy player reach)
+      ⟨sum below fun b => policy node b.1 * b.2.value,
+        (below.map fun b => (node, b.1, reach * b.2.value)) ++ below.flatMap fun b => b.2.terms⟩
     else
-      sum (rules.menu node) fun e => (child e).counterfactual rules policy player info edge (reach * policy node e)
+      let below := (rules.menu node).map fun e => (e, (child e).walk rules policy player (reach * policy node e))
+      ⟨sum below fun b => policy node b.1 * b.2.value, below.flatMap fun b => b.2.terms⟩
 
 end Compute

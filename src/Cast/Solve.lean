@@ -38,6 +38,7 @@ theorem
     rw [
       flow,
       lawful.get_tabulate _ info edge,
+      pick_walks,
       lawful.player info,
       walks lawful plays info (Info.player info) tree 1 edge,
       Rat.cast_one

@@ -16,9 +16,18 @@ def Memory.current (rules : Rules I E P) (memory : Memory I E) : Table I E :=
 def Memory.average (rules : Rules I E P) (memory : Memory I E) : Table I E :=
   memory.weight.current rules
 
-/-- The values CFR feeds each infoset: its counterfactual values for the player who acts there, from the root. -/
+/-- The walk for the player who acts at an infoset, from the list walked once per player, walked afresh if missing. -/
+def pick (rules : Rules I E P) (tree : Tree I E P) (policy : Table I E) (walks : List (P × Walk I E)) (player : P) :
+    Walk I E :=
+  match walks.lookup player with
+  | some walk => walk
+  | none      => tree.walk rules policy.get player 1
+
+/-- The values CFR feeds each infoset: its counterfactual values for the player who acts there, from the root, one
+walk per player. -/
 def flow (rules : Rules I E P) (tree : Tree I E P) (policy : Table I E) : Table I E :=
-  rules.tabulate fun info edge => tree.counterfactual rules policy.get (rules.player info) info edge 1
+  let walks := rules.players.map fun player => (player, tree.walk rules policy.get player 1)
+  rules.tabulate fun info edge => (pick rules tree policy walks (rules.player info)).counterfactual info edge
 
 /-- Add each infoset's gain to its regret, and its policy weighted by its own reach to its weight. -/
 def Memory.update (rules : Rules I E P) (memory : Memory I E) (policy : Table I E) (values : Table I E) :
