@@ -61,7 +61,8 @@ theorem
     rw [same] at worth
     exact casts_update lawful casts plays worth
 
-/-- The rational iterate, cast, is the library's: exact vanilla CFR over the rationals computes `Extensive.solve`. -/
+/-- The rational iterate, cast, is the library's: exact vanilla CFR [Zinkevich et al. 2007] over the rationals
+computes `Extensive.solve`, on any game whose rational rules are lawful and whose rational tree stands for it. -/
 theorem
   casts_solve
     (lawful : rules.Lawful extensive.past)
