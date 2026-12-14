@@ -1,0 +1,70 @@
+import Nlhe.Cfr.Gridded
+import Nlhe.Table.Snap
+import Nlhe.Table.Termination
+
+/-! The bet-grid game ends: every edge on a menu is a legal action of the exact game, which
+lowers `Game.rank`. -/
+
+namespace Nlhe
+namespace Node
+
+variable {r : Regime} {n : Nat}
+
+private theorem dealOut_idle (g : Game n) (idle : g.mustDeal = false) : ∀ fuel, g.dealOut fuel = g
+  | 0 => rfl
+  | _ + 1 => by simp [Game.dealOut, idle]
+
+private theorem actionize_some (g : Game n) {e : Edge} (chance : e.isChance = false) :
+    ∃ a, g.actionize e = some a ∧ (∀ c, a ≠ .draw c) ∧ ∀ c, a ≠ .blind c := by
+  cases e <;> simp_all [Game.actionize, Edge.isChance]
+
+/-- What a choice menu offers: no deal, and nothing while a blind is owed. -/
+private theorem mem_choices {g : Game n} {depth : Nat} {e : Edge} (stop : g.mustStop = false)
+    (deal : g.mustDeal = false) (mem : e ∈ g.choices r depth) : e.isChance = false ∧ g.mustPost = false := by
+  unfold Game.choices Game.options at mem
+  simp only [stop, deal, Bool.false_eq_true, ↓reduceIte] at mem
+  cases post : g.mustPost
+  · refine ⟨?_, rfl⟩
+    simp only [post, Bool.false_eq_true, ↓reduceIte] at mem
+    obtain ⟨a, offered, from_a⟩ := List.mem_flatMap.mp mem
+    cases a with
+    | draw cards => simp at offered
+    | raise chips =>
+      obtain ⟨size, -, rfl⟩ := List.mem_map.mp from_a
+      cases size <;> rfl
+    | blind chips => simp [Edge.ofAction?] at from_a
+    | _ => simp only [Edge.ofAction?, Option.toList_some, List.mem_singleton] at from_a; subst from_a; rfl
+  · simp [post, Edge.ofAction?] at mem
+
+theorem follow_before (x : Node r n) {e : Edge} (mem : e ∈ x.menu) : Game.Before (x.follow e).game x.game := by
+  unfold menu at mem
+  change Game.Before (x.game.follow e) x.game
+  split at mem
+  · simp at mem
+  · rename_i stop
+    simp only [Bool.not_eq_true] at stop
+    split at mem
+    · rename_i deal
+      split at mem
+      · rename_i allowed
+        obtain rfl : e = .draw := by simpa using mem
+        simp only [Game.follow, stop, Bool.false_eq_true, ↓reduceIte, Edge.isChance, deal]
+        exact Game.act_before allowed
+      · simp at mem
+    · rename_i deal
+      simp only [Bool.not_eq_true] at deal
+      obtain ⟨chance, posted⟩ := mem_choices stop deal mem
+      have choice : x.game.isChoice = true := by simp [Game.isChoice, stop, deal]
+      obtain ⟨a, some, dealt, owed⟩ := actionize_some x.game chance
+      simp only [Game.follow, stop, chance, dealOut_idle x.game deal, Bool.false_eq_true, ↓reduceIte, some]
+      exact Game.act_before (Game.legal_snap choice posted a dealt owed)
+
+/-- The bet-grid game terminates: from any node, every line through the menus is finite. -/
+instance terminating : Terminating (Node r n) where
+  wf :=
+    Subrelation.wf (r := InvImage Game.order.rel fun x : Node r n => x.game.rank)
+      (fun {_ x} ⟨m, eq⟩ => eq ▸ follow_before x m.property)
+      (InvImage.wf _ Game.order.wf)
+
+end Node
+end Nlhe

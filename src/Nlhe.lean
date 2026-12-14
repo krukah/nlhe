@@ -31,6 +31,7 @@ import Nlhe.Table.Act
 import Nlhe.Table.Conservation
 import Nlhe.Table.Payout
 import Nlhe.Table.Abstraction
+import Nlhe.Table.Snap
 import Nlhe.Settle.Settlement
 import Nlhe.Settle.Showdown
 import Nlhe.Settle.ZeroSum
@@ -42,3 +43,4 @@ import Nlhe.Cfr.Exact
 import Nlhe.Cfr.Gridded
 import Nlhe.Cfr.Keyspace
 import Nlhe.Table.Termination
+import Nlhe.Cfr.Gridded.Termination

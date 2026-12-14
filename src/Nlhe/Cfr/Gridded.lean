@@ -17,9 +17,12 @@ variable {r : Regime} {n : Nat}
 def info (x : Node r n) : Public := Public.observe r x.game x.past
 
 /-- The edges out of this node: none at a terminal, the deal at a chance node, the menu at a
-choice. -/
+choice. A chance node whose deck cannot supply the deal has no edge: the engine would panic
+there, and replaying a deal that changes nothing would never end. -/
 def menu (x : Node r n) : List Edge :=
-  if x.game.mustStop then [] else if x.game.mustDeal then [.draw] else x.info.menu
+  if x.game.mustStop then []
+  else if x.game.mustDeal then (if x.game.isAllowed (.draw x.game.runout) then [.draw] else [])
+  else x.info.menu
 
 def follow (x : Node r n) (e : Edge) : Node r n := ⟨x.game.follow e, e :: x.past⟩
 
