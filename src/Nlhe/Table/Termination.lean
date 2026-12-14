@@ -267,6 +267,26 @@ theorem toRaise_pos (g : Game n) : 0 < g.toRaise := by
   unfold bigBlind at this ⊢
   chips
 
+
+private theorem contains_foldl (seats : List Seat) (init : Hand) (c : Card) (held : init.contains c = true) :
+    (seats.foldl (fun h s => h.union s.cards.toHand) init).contains c = true := by
+  induction seats generalizing init with
+  | nil => exact held
+  | cons s rest ih => exact ih _ (by simp [held])
+
+/-- Cards dealt from the deck are not on the board. -/
+theorem overlaps_board {g : Game n} {cards : Hand} (sub : cards.subset g.deck.toHand = true) :
+    g.board.toHand.overlaps cards = false := by
+  rw [Hand.subset_iff] at sub
+  cases h : g.board.toHand.overlaps cards
+  · rfl
+  · obtain ⟨c, onBoard, dealt⟩ := Finset.not_disjoint_iff.mp ((Hand.overlaps_iff _ _).mp h)
+    have := sub dealt
+    rw [Hand.mem_toFinset] at onBoard
+    rw [deck, Deck.toHand_ofHand, Hand.mem_toFinset, Hand.contains_complement,
+      contains_foldl _ _ c onBoard] at this
+    exact absurd this (by decide)
+
 /-- Every legal action lowers the rank. -/
 theorem act_before {g : Game n} {a : Action} (legal : g.Legal a) : Before (g.act a) g := by
   have afford := legal.afford
@@ -312,7 +332,7 @@ theorem act_before {g : Game n} {a : Action} (legal : g.Legal a) : Before (g.act
     · exact bet_before g g.toPost afford (Nat.pos_of_ne_zero zero)
   | draw cards =>
     simp only [Legal, isAllowed, Bool.and_eq_true] at legal
-    obtain ⟨board, dealt, next⟩ := Board.advance?_some legal.2
+    obtain ⟨board, dealt, next⟩ := Board.advance?_some legal.2 (overlaps_board legal.1.2)
     have run : g.act (.draw cards) = (g.reveal' board).nextPlayer.nextStreet := by simp only [act, dealt]
     rw [run]
     apply before_street

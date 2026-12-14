@@ -437,7 +437,13 @@ theorem Sound.post {g : Game n} (sound : g.Sound) (bets : g.actor.state = .betti
 /-- The heads-up root, whatever the cards, is sound. -/
 theorem sound_rootWith (holes : Vector Hole 2) : (rootWith holes).Sound := by
   have first := (sound_preblind 0 #v[buyin, buyin] holes).post (by rw [actor_eq_seat, seat_preblind]; rfl)
-  exact first.post (first.actor rfl)
+  have tick : (preblind 0 #v[buyin, buyin] holes).post.ticker = 1 := rfl
+  have untouched : (preblind 0 #v[buyin, buyin] holes).post.isEveryoneTouched = false := by
+    simp only [isEveryoneTouched, tick]; split <;> decide
+  refine first.post (first.actor ?_)
+  unfold isEveryoneAlright isEveryoneCalling
+  rw [untouched]
+  rfl
 
 /-- Every hand reached from the heads-up root by legal play is zero-sum, unconditionally. -/
 theorem settlements_zero_sum_of_reachable {holes : Vector Hole 2} {g : Game 2}
