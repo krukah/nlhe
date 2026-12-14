@@ -25,3 +25,20 @@ def hand (s : String) : Hand := (Hand.parse? s).getD .empty
 #guard Street.all.map Street.nObserved = [2, 5, 6, 7]
 #guard Deck.full.size = 52 ∧ (Deck.full.lowest 3).map toString = ["2c", "2d", "2h"]
 #guard ((Deck.full.deal (mkStdGen 7) 5).1).length = 5 ∧ ((Deck.full.deal (mkStdGen 7) 5).2.1).size = 47
+#guard ((Deck.full.hole (mkStdGen 3)).1.map (·.1.toHand.size)) = some 2
+#guard Deck.full.toHand = Hand.full ∧ (Deck.ofHand (hand "2c 7d Th As")).size = 4
+#guard let (cs, d, _) := Deck.full.deal (mkStdGen 5) 52; cs.eraseDups.length = 52 ∧ d.size = 0
+
+-- `hand_iter.rs`
+#guard (HandIterator.of 0 .empty).toList.length = 0
+#guard (HandIterator.of 1 .empty).toList.length = 52
+#guard (HandIterator.of 2 .empty).toList.length = 1326
+#guard (HandIterator.of 0 (Hand.ofBits 0xF)).toList.length = 0
+#guard (HandIterator.of 1 (Hand.ofBits 0xF)).toList.length = 48
+#guard (HandIterator.of 2 (Hand.ofBits 0xF)).toList.length = 1128
+#guard (HandIterator.of 3 .empty).toList.take 10 =
+  [0b00111, 0b01011, 0b01101, 0b01110, 0b10011, 0b10101, 0b10110, 0b11001, 0b11010, 0b11100].map Hand.ofBits
+#guard (HandIterator.of 3 (Hand.ofBits 0b1111001).complement).toList =
+  [0b0011001, 0b0101001, 0b0110001, 0b0111000, 0b1001001, 0b1010001, 0b1011000, 0b1100001, 0b1101000,
+    0b1110000].map Hand.ofBits
+#guard HandIterator.combinations 2 (Hand.ofBits 0xF) = 1128

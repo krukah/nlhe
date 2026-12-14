@@ -114,7 +114,7 @@ def passive (g : Game n) : Action := if g.mayCheck then .check else .fold
 
 /-- Every card not in a hole or on the board. -/
 def deck (g : Game n) : Deck :=
-  ⟨(g.seats.toList.foldl (fun h s => h.union s.cards.toHand) g.board.toHand).complement⟩
+  .ofHand (g.seats.toList.foldl (fun h s => h.union s.cards.toHand) g.board.toHand).complement
 
 /-- The lowest cards left for the next street: a deal for walks that never read the cards. -/
 def runout (g : Game n) : Hand :=
@@ -148,7 +148,7 @@ deal by the deck and the street; every other action must be the canonical one. -
 def isAllowed (g : Game n) : Action → Bool
   | .raise chips => g.mayRaise && decide (g.toRaise ≤ chips) && decide (chips < g.toShove)
   | .draw cards =>
-    g.mustDeal && !g.mustStop && cards.subset g.deck.hand
+    g.mustDeal && !g.mustStop && cards.subset g.deck.toHand
       && (g.street.next?.any fun s => cards.size == s.nRevealed)
   | .blind chips => g.isChoice && g.mustPost && chips == g.toPost
   | .shove chips => g.isChoice && !g.mustPost && g.mayShove && chips == g.toShove
