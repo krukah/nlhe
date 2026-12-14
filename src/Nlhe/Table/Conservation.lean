@@ -60,7 +60,7 @@ theorem bet_total (g : Game n) (chips : Chips) (afford : chips ≤ g.actor.stack
   have moved : (g.setActor (·.bet chips)).behind + g.actor.stack = g.behind + (g.actor.stack - chips) :=
     setActor_behind g (·.bet chips)
   rw [bet, allIn_total]
-  show (g.setActor (·.bet chips)).pot + chips + (g.setActor (·.bet chips)).behind = g.pot + g.behind
+  change (g.setActor (·.bet chips)).pot + chips + (g.setActor (·.bet chips)).behind = g.pot + g.behind
   rw [setActor_pot]
   chips
 

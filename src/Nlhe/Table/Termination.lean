@@ -108,7 +108,7 @@ theorem setActor_tally (g : Game n) (f : Seat → Seat) (φ : Seat → Nat) :
 theorem setActor_id (g : Game n) (f : Seat → Seat) (same : f g.actor = g.actor) : g.setActor f = g := by
   unfold setActor
   rw [same]
-  show ({ g with seats := g.seats.set g.actorIdx.val (g.seats[g.actorIdx.val]'g.actorIdx.isLt) g.actorIdx.isLt } :
+  change ({ g with seats := g.seats.set g.actorIdx.val (g.seats[g.actorIdx.val]'g.actorIdx.isLt) g.actorIdx.isLt } :
       Game n) = g
   rw [Vector.set_getElem_self]
 
@@ -148,7 +148,7 @@ theorem seek_spec : ∀ (fuel : Nat) (g : Game n),
     · exact ⟨1, Nat.one_pos, rfl, fun i lo hi => absurd hi (by omega)⟩
     · next idle =>
       obtain ⟨t, pos, tick, clear⟩ := seek_spec fuel { g with ticker := g.ticker + 1 }
-      refine ⟨t + 1, by omega, by rw [tick]; show g.ticker + 1 + t = _; omega, fun i lo hi => ?_⟩
+      refine ⟨t + 1, by omega, by rw [tick]; change g.ticker + 1 + t = _; omega, fun i lo hi => ?_⟩
       by_cases one : i = 1
       · subst one; exact idle
       · have := clear (i - 1) (by omega) (by omega)
@@ -262,7 +262,8 @@ theorem restate_before (g : Game n) (state third : State) (live : g.isEveryoneAl
 theorem toRaise_pos (g : Game n) : 0 < g.toRaise := by
   unfold toRaise
   dsimp only
-  have := Nat.le_max_right (((g.live.map Seat.stake).foldl podium (0, 0)).1 - ((g.live.map Seat.stake).foldl podium (0, 0)).2) bigBlind
+  have := Nat.le_max_right
+    (((g.live.map Seat.stake).foldl podium (0, 0)).1 - ((g.live.map Seat.stake).foldl podium (0, 0)).2) bigBlind
   unfold bigBlind at this ⊢
   chips
 
@@ -299,10 +300,10 @@ theorem act_before {g : Game n} {a : Action} (legal : g.Legal a) : Before (g.act
         have fixed : g.actor.bet 0 = g.actor := rfl
         unfold bet
         rw [setActor_id g _ fixed]
-        show g.allIn = _
+        change g.allIn = _
         unfold allIn
         simp only [broke, ↓reduceIte]
-      show Before (g.bet g.toPost).nextPlayer g
+      change Before (g.bet g.toPost).nextPlayer g
       rw [zero, shoves]
       refine restate_before g .shoving .folding (not_alright choice) (by decide) (by decide) (by decide) ?_
       intro g' pot board
@@ -315,11 +316,11 @@ theorem act_before {g : Game n} {a : Action} (legal : g.Legal a) : Before (g.act
     have run : g.act (.draw cards) = (g.reveal' board).nextPlayer.nextStreet := by simp only [act, dealt]
     rw [run]
     apply before_street
-    show 3 - (g.reveal' board).nextPlayer.board.street.toNat < 3 - g.board.street.toNat
+    change 3 - (g.reveal' board).nextPlayer.board.street.toNat < 3 - g.board.street.toNat
     rw [nextPlayer_board]
     have := Street.toNat_next next
     have := Street.toNat_le board.street
-    show 3 - board.street.toNat < 3 - g.board.street.toNat
+    change 3 - board.street.toNat < 3 - g.board.street.toNat
     omega
 
 /-- No-Limit Hold'em terminates: from any state, every line of legal play is finite. -/

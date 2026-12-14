@@ -37,7 +37,9 @@ theorem advance?_some {b : Board} {cards : Hand}
   · next s hs =>
     split
     · exact ⟨_, rfl, hs⟩
-    · next wrong => simp [hs, Hand.size] at fits; exact absurd fits wrong
+    · next wrong =>
+      rw [hs, Option.any_some, beq_iff_eq, ← Hand.length_cards] at fits
+      exact absurd fits wrong
 
 instance : ToString Board := ⟨fun b => String.join (b.cards.toList.map toString)⟩
 

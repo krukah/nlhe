@@ -2,35 +2,61 @@ import Nlhe.Cards.Hand
 
 namespace Nlhe
 
-/-- A player's two private cards: two distinct cards, held low then high, so a hole of one card
-or of the same card twice does not exist. -/
+/-- A player's two private cards, laid out as in the engine: one `Hand` word holding exactly two
+cards. The layout is private; outside this file a hole is its `toHand`, a hand of size two
+(`equivHand`). -/
 structure Hole where
-  lo : Card
-  hi : Card
-  lt : lo.index < hi.index
-  deriving DecidableEq
+  private ofHand ::
+  private hand : Hand
+  private two : hand.size = 2
 
 namespace Hole
 
-def ofCards? (a b : Card) : Option Hole :=
-  if h : a.index < b.index then some ⟨a, b, h⟩
-  else if h : b.index < a.index then some ⟨b, a, h⟩
-  else none
+/-- The engine's `Hand::from(hole)`. -/
+def toHand (h : Hole) : Hand := h.hand
+
+theorem size_toHand (h : Hole) : h.toHand.size = 2 := h.two
+
+theorem toHand_injective : Function.Injective toHand := fun a b same => by
+  cases a; cases b; simp_all [toHand]
+
+@[ext] theorem ext {a b : Hole} (same : a.toHand = b.toHand) : a = b := toHand_injective same
+
+instance : DecidableEq Hole := fun a b =>
+  if same : a.toHand = b.toHand then isTrue (ext same) else isFalse fun eq => same (eq ▸ rfl)
+
+/-- The engine's `Hole::from(hand)`, which asserts the size. -/
+def ofHand? (h : Hand) : Option Hole := if two : h.size = 2 then some ⟨h, two⟩ else none
+
+/-- Holes are the hands of two cards. -/
+def equivHand : Hole ≃ {h : Hand // h.size = 2} where
+  toFun h := ⟨h.toHand, h.two⟩
+  invFun h := ⟨h.1, h.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- For proofs only. -/
+noncomputable instance : Fintype Hole := Fintype.ofEquiv _ equivHand.symm
+
+theorem ofHand?_toHand (h : Hole) : ofHand? h.toHand = some h := by
+  simp [ofHand?, size_toHand]; rfl
+
+/-- The engine's `Hole::from((a, b))`, for two different cards. -/
+def ofCards? (a b : Card) : Option Hole := ofHand? ((Hand.ofCard a).union (Hand.ofCard b))
 
 /-- The `i`-th pair off the top of a sorted deck: a placeholder deal for walks that never read
 the cards. -/
 def placeholder (i : Fin 26) : Hole :=
-  ⟨Card.ofIndex ⟨2 * i.val, by omega⟩, Card.ofIndex ⟨2 * i.val + 1, by omega⟩, by
-    rw [Card.index_ofIndex, Card.index_ofIndex]
-    show 2 * i.val < 2 * i.val + 1
-    omega⟩
+  ⟨(Hand.ofCard (Card.ofIndex ⟨2 * i.val, by omega⟩)).union (Hand.ofCard (Card.ofIndex ⟨2 * i.val + 1, by omega⟩)), by
+    have ne : Card.ofIndex ⟨2 * i.val, by omega⟩ ≠ Card.ofIndex ⟨2 * i.val + 1, by omega⟩ := fun eq => by
+      have := congrArg (·.index.val) eq
+      simp at this
+    simp [Hand.size, Finset.card_pair ne]⟩
 
-def toHand (h : Hole) : Hand := (Hand.ofCard h.lo).union (Hand.ofCard h.hi)
+def parse? (s : String) : Option Hole := (Hand.parse? s).bind ofHand?
 
-def parse? (s : String) : Option Hole :=
-  match Card.parseAll? s with
-  | some [a, b] => ofCards? a b
-  | _ => none
+/-- The cards low to high. -/
+instance {m : Type → Type} [Monad m] : ForIn m Hole Card := ⟨fun h init f => ForIn.forIn h.toHand init f⟩
 
 instance : ToString Hole := ⟨fun h => toString h.toHand⟩
 

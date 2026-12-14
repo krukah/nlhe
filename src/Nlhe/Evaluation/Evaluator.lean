@@ -15,7 +15,7 @@ def oak (h : Hand) (n : Nat) (skip : Option Rank := none) : Option Rank :=
   Rank.all.toList.reverse.find? fun r => some r != skip && h.count r ≥ n
 
 /-- The suit holding five or more cards. -/
-def flushSuit (h : Hand) : Option Suit := Suit.all.toList.find? fun suit => (h.suited suit).size ≥ 5
+def flushSuit (h : Hand) : Option Suit := Suit.all.toList.find? fun suit => (h.of suit).size ≥ 5
 
 /-- Top rank of the best five-card run in a rank mask; the wheel tops out at the five. -/
 def run (ranks : Nat) : Option Rank :=
@@ -26,7 +26,7 @@ def run (ranks : Nat) : Option Rank :=
 
 def straightFlush (h : Hand) : Option Ranking := do
   let suit ← flushSuit h
-  let top ← run (h.suited suit).ranks
+  let top ← run (h.of suit).ranks.toNat
   pure (.straightFlush top)
 
 def fourOAK (h : Hand) : Option Ranking := (oak h 4).map .fourOAK
@@ -38,10 +38,10 @@ def fullHouse (h : Hand) : Option Ranking := do
 
 def flush (h : Hand) : Option Ranking := do
   let suit ← flushSuit h
-  let hi ← Rank.ofMask? (h.suited suit).ranks
+  let hi ← Rank.ofMask? (h.of suit).ranks.toNat
   pure (.flush hi)
 
-def straight (h : Hand) : Option Ranking := (run h.ranks).map .straight
+def straight (h : Hand) : Option Ranking := (run h.ranks.toNat).map .straight
 
 def threeOAK (h : Hand) : Option Ranking := (oak h 3).map .threeOAK
 
@@ -68,8 +68,8 @@ off-suit card could outrank a card that is in the flush. -/
 def eligible (h : Hand) (value : Ranking) : Nat :=
   let pool :=
     match value with
-    | .flush _ => ((flushSuit h).map fun suit => (h.suited suit).ranks).getD 0
-    | _ => h.ranks
+    | .flush _ => ((flushSuit h).map fun suit => (h.of suit).ranks.toNat).getD 0
+    | _ => h.ranks.toNat
   pool &&& (0b1111111111111 ^^^ value.used)
 
 def kickers (h : Hand) (value : Ranking) : Kickers :=

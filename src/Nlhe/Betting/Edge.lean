@@ -86,7 +86,7 @@ theorem ofCode?_code (e : Edge) : ofCode? e.code.val = some e := by
   cases e with
   | opening i => revert i; decide
   | raise i => revert i; decide
-  | _ => first | rfl | decide
+  | _ => rfl
 
 theorem code_injective {a b : Edge} (h : a.code = b.code) : a = b :=
   Option.some.inj (by rw [← ofCode?_code a, ← ofCode?_code b, h])

@@ -21,7 +21,8 @@ theorem countP_lt {α : Type} {p q : α → Bool} {l : List α} (imp : ∀ x ∈
       omega
     · have := ih (fun y hy => imp y (List.mem_cons_of_mem _ hy)) tail
       have head := imp a List.mem_cons_self
-      cases pa : p a <;> cases qa : q a <;> simp_all <;> omega
+      cases pa : p a <;> cases qa : q a <;> simp_all
+      omega
 
 namespace Showdown
 
@@ -143,13 +144,14 @@ theorem level_spec (s : Showdown) (inv : Inv s) {p : Settlement} (mem : p ∈ s.
   · have step := capped_step s.ledger (Nat.le_of_lt above)
     have books := inv.1
     rw [paid, ledger]
-    show (Showdown.distribute { s.mark with distributing := p.pnl.risked }).rewards.sum = _
+    change (Showdown.distribute { s.mark with distributing := p.pnl.risked }).rewards.sum = _
     rw [sum]
-    show s.rewards.sum + (s.ledger.map fun q => min q.pnl.risked p.pnl.risked - s.distributing).sum = _
+    change s.rewards.sum + (s.ledger.map fun q => min q.pnl.risked p.pnl.risked - s.distributing).sum = _
     chips
   · unfold owed
     rw [ledger, paid]
-    exact countP_lt (fun q _ gt => by simp only [decide_eq_true_eq] at gt ⊢; chips) mem (by simpa using above) (by simp)
+    exact countP_lt (fun q _ gt => by simp only [decide_eq_true_eq] at gt ⊢; chips) mem (by simpa using above)
+      (by simp)
 
 theorem pots_some {fuel : Nat} {s : Showdown} {amount : Chips}
     (next : ((s.ledger.filter s.mark.wins).map (·.pnl.risked)).min? = some amount) :
@@ -173,7 +175,7 @@ theorem pots_spec : ∀ (fuel : Nat) (s : Showdown), Inv s →
   | 0, s, inv => by
     refine ⟨rfl, rfl, inv, Nat.le_refl _, fun none => .inr fun p mem _ _ => ?_⟩
     have := List.countP_eq_zero.mp (Nat.le_zero.mp none) p mem
-    show p.pnl.risked ≤ s.distributing
+    change p.pnl.risked ≤ s.distributing
     simpa using this
   | fuel + 1, s, inv => by
     cases next : ((s.ledger.filter s.mark.wins).map (·.pnl.risked)).min? with
@@ -309,7 +311,8 @@ theorem zip_risked : ∀ (ledger : List Settlement) (rewards : List Chips), rewa
     rw [this]
 
 theorem won_sum (ledger : List Settlement) :
-    (ledger.map Settlement.won).sum = (((ledger.map (·.pnl.reward)).sum : Nat) : Int) - ((risked ledger : Nat) : Int) := by
+    (ledger.map Settlement.won).sum =
+      (((ledger.map (·.pnl.reward)).sum : Nat) : Int) - ((risked ledger : Nat) : Int) := by
   induction ledger with
   | nil => rfl
   | cons p rest ih =>

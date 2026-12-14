@@ -52,18 +52,18 @@ def apply (g : Game n) (a : Action) (_ : g.Legal a) : Game n := g.act a
 def apply? (g : Game n) (a : Action) : Option (Game n) := if g.isAllowed a then some (g.act a) else none
 
 /-- Hole cards dealt, no blinds posted. Heads-up the button posts first. -/
-def preblind (dealer : Fin n) (stacks : Vector Chips n) (holes : Vector Hole n) : Game n where
+def preblind (dealer : Fin n) (behind : Vector Chips n) (holes : Vector Hole n) : Game n where
   pot := 0
   board := .empty
-  seats := Vector.ofFn fun i => Seat.sit (holes[i.val]'i.isLt) (stacks[i.val]'i.isLt)
+  seats := Vector.ofFn fun i => Seat.sit (holes[i.val]'i.isLt) (behind[i.val]'i.isLt)
   dealer := dealer
   ticker := if n = 2 then 0 else 1
 
 def post (g : Game n) : Game n := g.act (.blind g.toPost)
 
 /-- A hand with both blinds posted. -/
-def start (dealer : Fin n) (stacks : Vector Chips n) (holes : Vector Hole n) : Game n :=
-  (preblind dealer stacks holes).post.post
+def start (dealer : Fin n) (behind : Vector Chips n) (holes : Vector Hole n) : Game n :=
+  (preblind dealer behind holes).post.post
 
 /-- Sets one seat's hole cards. -/
 def deal (g : Game n) (i : Fin n) (hole : Hole) : Game n :=

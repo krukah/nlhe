@@ -10,8 +10,16 @@ def hand (s : String) : Hand := (Hand.parse? s).getD .empty
 #guard (hand "2c Ts Jc Js").size = 4
 #guard toString (hand "Js 2c Jc Ts") = "2cTsJcJs"
 #guard (hand "AsKh").complement.size = 50
-#guard (hand "AsKh").disjoint (hand "QdJc") ∧ !(hand "AsKh").disjoint (hand "KhJc")
+#guard !(hand "AsKh").overlaps (hand "QdJc") ∧ (hand "AsKh").overlaps (hand "KhJc")
 #guard (hand "2c Ts Jc Js").ranks = 0b0001100000001
+#guard ((hand "2c 3d 4h 5s 6c 7d 8h 9s Tc Jd Qh Ks Ac").of .c).ranks = 0b1000100010001
+#guard ((hand "2c 3d 4h 5s 6c 7d 8h 9s Tc Jd Qh Ks Ac").of .d).ranks = 0b0001000100010
+#guard ((hand "2c 3d 4h 5s 6c 7d 8h 9s Tc Jd Qh Ks Ac").of .h).ranks = 0b0010001000100
+#guard ((hand "2c 3d 4h 5s 6c 7d 8h 9s Tc Jd Qh Ks Ac").of .s).ranks = 0b0100010001000
+#guard (hand "Jc Ts 2c Js").cards.map toString = ["2c", "Ts", "Jc", "Js"]
+#guard (hand "Jc Ts 2c Js").minRank = some .two ∧ (hand "Jc Ts 2c Js").maxRank = some .jack
+#guard Hand.empty.minRank = none ∧ Hand.empty.maxRank = none
+#guard (Card.of .ten .s).index = 35 ∧ Card.ofIndex 35 = Card.of .ten .s
 #guard (Hole.parse? "AsAs").isNone ∧ (Hole.parse? "AsKh").isSome ∧ (Hole.parse? "As").isNone
 #guard (Hole.parse? "AsKh").map (·.toHand) = (Hole.parse? "KhAs").map (·.toHand)
 #guard Street.all.map Street.nObserved = [2, 5, 6, 7]

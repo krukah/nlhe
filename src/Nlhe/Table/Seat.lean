@@ -33,7 +33,7 @@ def resetStake (s : Seat) : Seat := { s with stake := 0 }
 /-- A bet the stack covers moves chips from behind to committed and creates none. -/
 theorem bet_conserves (s : Seat) (chips : Chips) (afford : chips ≤ s.stack) :
     (s.bet chips).stack + (s.bet chips).spent = s.stack + s.spent := by
-  show s.stack - chips + (s.spent + chips) = s.stack + s.spent
+  change s.stack - chips + (s.spent + chips) = s.stack + s.spent
   chips
 
 end Seat

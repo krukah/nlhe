@@ -20,6 +20,7 @@ private def root : Game 2 := Game.root
 #guard ((root.follow .call).follow .check).mustDeal
 #guard (((root.follow .call).follow .check).follow .check).street = .flop
 #guard Path.aggression [.call, .opening 0, .raise 5, .draw, .check, .raise 2] = 1
-#guard Path.unpack (Path.pack [.call, .opening 3, .raise 9, .shove, .fold]) = [.call, .opening 3, .raise 9, .shove, .fold]
+#guard Path.unpack (Path.pack [.call, .opening 3, .raise 9, .shove, .fold]) =
+  [.call, .opening 3, .raise 9, .shove, .fold]
 #guard Path.pack [.fold, .check] = 2 + 32 * 3
 #guard (Node.root .pluribus).menu.length = 7 ∧ ((Node.root .pluribus).follow .fold).menu = []
