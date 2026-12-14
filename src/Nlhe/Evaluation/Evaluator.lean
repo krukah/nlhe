@@ -81,9 +81,9 @@ end Evaluator
 
 /-- Evaluates a hand. Only the empty hand has no strength. -/
 def Strength.of? (h : Hand) : Option Strength :=
-  (Evaluator.ranking? h).map fun value => ⟨value, Evaluator.kickers h value⟩
+  (Evaluator.ranking? h).map fun value => .mk value (Evaluator.kickers h value)
 
 /-- Evaluates a hand, reading the empty hand as the weakest strength there is. -/
-def Strength.of (h : Hand) : Strength := (Strength.of? h).getD ⟨.highCard .two, .empty⟩
+def Strength.of (h : Hand) : Strength := (Strength.of? h).getD (.mk (.highCard .two) .empty)
 
 end Nlhe

@@ -2,11 +2,11 @@ import Nlhe
 
 open Nlhe
 
-def aceHigh : Strength := ⟨.highCard .ace, .empty⟩
-def onePair : Strength := ⟨.onePair .ace, .empty⟩
-def twoPair : Strength := ⟨.twoPair .ace .king, .empty⟩
-def triplets : Strength := ⟨.threeOAK .ace, .empty⟩
-def theNuts : Strength := ⟨.straight .ace, .empty⟩
+def aceHigh : Strength := .mk (.highCard .ace) .empty
+def onePair : Strength := .mk (.onePair .ace) .empty
+def twoPair : Strength := .mk (.twoPair .ace .king) .empty
+def triplets : Strength := .mk (.threeOAK .ace) .empty
+def theNuts : Strength := .mk (.straight .ace) .empty
 
 def rewards (ledger : List (Chips × State × Strength)) : List Chips :=
   (Showdown.settle (ledger.map fun (risked, status, strength) => Settlement.ante risked status strength)).map

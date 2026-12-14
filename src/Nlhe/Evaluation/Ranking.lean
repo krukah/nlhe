@@ -32,6 +32,38 @@ def key : Ranking → Nat
 
 instance : Ord Ranking := ⟨fun a b => compare a.key b.key⟩
 
+theorem key_lt (r : Ranking) : r.key < 1521 := by
+  cases r <;> simp only [key] <;> omega
+
+/-- Reads a ranking back from its key. -/
+def ofKey (k : Nat) : Ranking :=
+  let a := Rank.ofFin ⟨k % 169 / 13, by omega⟩
+  let b := Rank.ofFin ⟨k % 13, by omega⟩
+  match k / 169 with
+  | 0 => highCard a
+  | 1 => onePair a
+  | 2 => twoPair a b
+  | 3 => threeOAK a
+  | 4 => straight a
+  | 5 => flush a
+  | 6 => fullHouse a b
+  | 7 => fourOAK a
+  | _ => straightFlush a
+
+@[simp] theorem ofKey_key : ∀ r : Ranking, ofKey r.key = r
+  | highCard r => by revert r; decide
+  | onePair r => by revert r; decide
+  | twoPair a b => by revert a b; decide
+  | threeOAK r => by revert r; decide
+  | straight r => by revert r; decide
+  | flush r => by revert r; decide
+  | fullHouse a b => by revert a b; decide
+  | fourOAK r => by revert r; decide
+  | straightFlush r => by revert r; decide
+
+theorem key_injective : Function.Injective key := fun a b same => by
+  rw [← ofKey_key a, same, ofKey_key]
+
 /-- Kickers that break ties within this category. A flush is compared over all five of its
 cards, so it needs four; a straight's top card determines the rest. -/
 def nKickers : Ranking → Nat
