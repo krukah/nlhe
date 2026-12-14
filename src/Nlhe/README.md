@@ -11,10 +11,13 @@ flowchart LR
   Betting["Betting<br/>Action · Edge · Size<br/>Grid · Regime"] --> Table
   Eval --> Settle["Settle<br/>Showdown"]
   Settle --> Table
-  Table --> Info["Info<br/>Path · Myopic · Public"]
-  Table --> Cfr["Cfr<br/>Rules (Game n)<br/>Rules (Node r n)"]
+  Table --> Info["Info<br/>Path · Live · Field · Hindsight<br/>Public · Abstraction · Info"]
+  Translate["Translate<br/>Lattice · Translation"] --> Table
+  Table --> History["History<br/>Arrangement · Recall<br/>Witness · Perfect"]
+  Table --> Cfr["Cfr<br/>Rules (Game n)<br/>Rules (Node r n)<br/>Node.extensive"]
   Info --> Cfr
   Tree["Tree<br/>Rules · Tree · Bush"] --> Cfr
+  Mccfr["Mccfr<br/>Game · Zerosum"] --> Cfr
 ```
 
 ## Build
@@ -25,8 +28,9 @@ lake exe keyspace     # public keys per street, per regime
 lake exe nlhe-bench   # native timings of the hot card operations
 ```
 
-`Nlhe` imports Mathlib but not `Mccfr`, sits outside the default targets, and is not under the
-`Style/` linters; it builds with no warnings under Mathlib's linter set. The first `lake exe` of
+`Nlhe` imports Mathlib, and `Mccfr` only in `Cfr/Gridded/Extensive.lean`, the bridge to its game
+type. It sits outside the default targets with the `Style/` linters switched off in its
+`leanOptions`, and builds with no warnings under Mathlib's linter set. The first `lake exe` of
 either executable compiles the imported Mathlib modules to native code, which takes several
 minutes once.
 
@@ -43,6 +47,15 @@ minutes once.
 | `Observation` | pocket `Hand` and board `Hand` | `MulAction Permutation Observation` | |
 | `Isomorphism` | private canonical `Observation` | `Isomorphism ≃ MulAction.orbitRel.Quotient Permutation Observation` | |
 | `Strength` | private `UInt32`, `ranking key * 8192 + kicker mask` | `Strength ≃ Ranking × Kickers`, `LinearOrder` by the word | |
+| `Kickers` | private `UInt16` below `2^13`, bit per rank | `Kickers ≃ Fin 8192` | |
+| `Lehmer` | private `UInt8` below `120`, the Lehmer code of a deal order | `arrange_of`: a sequence of up to five distinct cards is its hand arranged by its code | |
+| `Board` | private `Hand` word and `Lehmer` byte, as the engine's `HandSeq` | `Board ≃ {l : List Card // l.Nodup ∧ a street shows l.length}` | `street` from the word's popcount |
+| `Edge` | private `UInt8` code `1..19` | `Edge ≃ Edge.Shape`, an inductive of 19 shapes | predicates on the byte |
+| `Path w` | private `Vector UInt64 w`, twelve 5-bit edges a word | `Path w ≃ {l : List Edge // l.length ≤ 12 * w}` | |
+| `Live` | private `UInt16`, bit per seat | `Live.toFinset`, injective | |
+| `Field n` | `Option (Live × Nat)`, empty heads-up | | |
+| `Abstraction` | private `UInt16`, street in the high byte, bucket in the low | `Abstraction ≃ Σ s : Street, Fin s.nAbstractions` | |
+| `Arrangement` | up to seven cards in deal order | `Arrangement ≃ {l : List Card // l.length ≤ 7}` | |
 
 Every `Hand` operation has a lemma through `toFinset`: `empty`, `full`, `ofCard`, `union`,
 `inter`, `complement`, `remove` (`erase`), `overlaps` (`¬Disjoint`), `subset` (`⊆`), `of`
@@ -85,6 +98,22 @@ are out-of-line calls, so the twins move the rank masks onto `UInt16` and the ni
 | `Evaluator.run` | 200 | 5.8 | `UInt16` straight mask |
 | `Evaluator.eligible` | 55 | 5.2 | `UInt16` pool |
 | `Strength.of` | 1,178 | 295 | all of the above |
+| `Evaluator.kickers` | | 40 | `Kickers` as a `UInt16` (`Strength.of` 262 after) |
+
+`lake exe keyspace`, wall time for all four regimes, best of three:
+
+| Change | Before | After |
+|---|---:|---:|
+| `Edge` as its byte | 1.58 s | 1.58 s |
+| `Path` as packed words | 1.58 s | 1.66 s |
+| UInt64 twins for `pack` / `unpack` | 1.66 s | 1.66 s (dropped: no gain) |
+| `Field` and lookbacks, `Nat` key | 1.66 s | 1.85 s |
+| `List UInt64` keys | 1.85 s | 1.60 s |
+| `Board` as `Hand` + `Lehmer`, street by `List.find?` | 1.60 s | 2.12 s |
+| `Street.ofBoard?` as a `match` | 2.12 s | 1.94 s |
+
+The last two rows are the cost of the engine's layout: the old board stored its street, the
+engine's reads it off a popcount at every query.
 
 ## Checked against the engine
 
@@ -159,6 +188,15 @@ No `sorry`; the axioms are Lean's standard three (`propext`, `Classical.choice`,
 | `Node.terminating` | The bet-grid game terminates: `Terminating (Node r n)` |
 | `Game.Sound.act`, `Game.sound_rootWith` | Legal play keeps the seats sound, from the heads-up root under any deal |
 | `Game.settlements_zero_sum_of_reachable` | Every hand reached from the root by legal play is zero-sum, unconditionally |
+| `Node.zero_sum`, `Node.follow_legal` | Every node of the bet-grid game reached from the root plays legal actions, so is zero-sum |
+| `Node.zerosum_extensive` | The bet-grid game folded into `Mccfr`'s `Game` over `Decision` infosets is `Game.Zerosum` |
+| `Lehmer.pick_code`, `Lehmer.arrange_of`, `Hand.cards_sorted` | A deal order survives its Lehmer code, for any number of distinct cards |
+| `Board.advance?_some`, `Game.overlaps_board` | A legal deal is fresh and lands on the next street |
+| `Edge.equivShape`, `Path.equivList`, `Path.unpack_wordOf` | The byte and the packed words lose nothing |
+| `Hindsight.unpack_words` (each lookback) | Every lookback's key words decode back to it |
+| `Abstraction.equivSigma`, `ofUInt16?_toUInt16`, `quantize_floatize` | Buckets are a street and an index; the `u16` and the equity grid round-trip |
+| `Lattice.abs_snap_le`, `abs_exact_le`, `pharmonic_mem_Icc` | Snap is nearest; exact is within 5%; the pseudo-harmonic chance is a probability |
+| `Translation.resolve_snap` | Only `exact` ever leaves the grid |
 
 `Showdown.Covered` is necessary, not a convenience: if a folded seat put in more than every
 seat still in, the engine leaves the excess unpaid (`Test/Showdown.lean` has the case). It holds
@@ -186,17 +224,24 @@ Two games implement `Rules`:
 - `Game n`, the pure game: a move is an `Action` with a proof it is legal.
 - `Node r n`, the bet-grid game under regime `r`: a move is an `Edge` on the menu.
 
+## Discrepancies with the engine
+
+- A deal that repeats a card already on the board: the engine unions it into the hand and loses a
+  card; `Board.advance?` refuses it. Legal play never deals one (`Game.overlaps_board`).
+- `Recall::history` panics on an off-grid raise under `exact`; `Recall.history` counts it as its
+  canonical edge, as `typed_history` already does for the depth that follows.
+- `Lattice::from_iter` panics on an empty or repeated anchor; `Lattice.ofList?` returns `none`, and
+  `Size.translate` reads that as the engine's empty cell, the pot. `Game.translate` never reaches it.
+- Randomness is an argument: `Translation.resolve` takes the uniform draw `harmonic` would make.
+
 ## Not here yet
 
-- `Edge` as a private `UInt8` and `Path` as a private `UInt64` word, with today's inductive and
-  list as their models.
-- Zero-sum stated for `Node r n` (its `follow` plays snapped, hence legal, actions).
-- Binding `Rules (Node r n)` to `Mccfr`'s game type.
-- `Kickers` as a `UInt16`; `Board` as the engine's sequence with a Lehmer index; a proof that
-  `HandIterator` lists the `powersetCard`.
-- `Game::translate` under the randomized `pokerkit::Translation` policies. `edgify` (snap) is ported.
-- `Field` and `Live` (zero-sized heads-up), the `Initiative` / `Gist` / `Verbatim` lookbacks, `Witness`, `Arrangement`.
-- The abstraction buckets (`Abstraction`): the secret half of the info set. `Observation`,
-  `Isomorphism` and equity are here.
+- A proof that `HandIterator` lists the `powersetCard` of the unmasked cards.
+- An imperfect-information binding: `Node.extensive` uses whole nodes as infosets. Keying them by
+  `Info` (public key and `Abstraction`) and proving `Game.Recalls` and `Bounded` would let
+  `Extensive.isNash_average` apply.
+- `Witness`'s presentation layer: `tree_nodes`, `cursor`, `Display`, and the random constructors
+  (`wander`, `Arrangement::permute`, `shuffle`, `permute_within`).
+- A SWAR popcount twin for `Board.street`, to win back the keyspace time above.
 - `Odds.chips` is the exact floor; the engine's `f32` product agrees on every size in `RAISES`.
   Raise snapping breaks ties toward the earlier grid slot, as `min_by_key` does.
