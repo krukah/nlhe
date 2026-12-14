@@ -10,16 +10,16 @@ its derived order is the order on these words. -/
 structure Strength where
   private ofWord ::
   private word : UInt32
-  private valid : ∃ v : Ranking, ∃ k : Kickers, word.toNat = v.key * 8192 + k.mask.toNat
+  private valid : ∃ v : Ranking, ∃ k : Kickers, word.toNat = v.key * 8192 + k.toNat
 
 namespace Strength
 
-private theorem encode_lt (v : Ranking) (k : Kickers) : v.key * 8192 + k.mask.toNat < 2 ^ 32 := by
-  have := v.key_lt; have := k.mask.isLt; omega
+private theorem encode_lt (v : Ranking) (k : Kickers) : v.key * 8192 + k.toNat < 2 ^ 32 := by
+  have := v.key_lt; have := k.toNat_lt; omega
 
 /-- The engine's `Strength::from((value, kicks))`. -/
 def mk (value : Ranking) (kicks : Kickers) : Strength :=
-  ⟨(value.key * 8192 + kicks.mask.toNat).toUInt32, value, kicks, by
+  ⟨(value.key * 8192 + kicks.toNat).toUInt32, value, kicks, by
     rw [Nat.toUInt32_eq, UInt32.toNat_ofNat', Nat.mod_eq_of_lt (encode_lt value kicks)]⟩
 
 /-- Strength as one number: a stronger hand has a larger key. -/
@@ -29,23 +29,23 @@ def key (s : Strength) : Nat := s.word.toNat
 def value (s : Strength) : Ranking := Ranking.ofKey (s.key / 8192)
 
 /-- The tie-breakers: the engine's `strength.kicks()`. -/
-def kicks (s : Strength) : Kickers := ⟨BitVec.ofNat 13 (s.key % 8192)⟩
+def kicks (s : Strength) : Kickers := .ofNat (s.key % 8192)
 
 @[simp] theorem key_mk (value : Ranking) (kicks : Kickers) :
-    (mk value kicks).key = value.key * 8192 + kicks.mask.toNat := by
+    (mk value kicks).key = value.key * 8192 + kicks.toNat := by
   rw [key, mk]
   simp only [Nat.toUInt32_eq, UInt32.toNat_ofNat']
   exact Nat.mod_eq_of_lt (encode_lt value kicks)
 
 @[simp] theorem value_mk (value : Ranking) (kicks : Kickers) : (mk value kicks).value = value := by
-  have := kicks.mask.isLt
-  rw [Strength.value, key_mk, show (value.key * 8192 + kicks.mask.toNat) / 8192 = value.key by omega,
+  have := kicks.toNat_lt
+  rw [Strength.value, key_mk, show (value.key * 8192 + kicks.toNat) / 8192 = value.key by omega,
     Ranking.ofKey_key]
 
 @[simp] theorem kicks_mk (value : Ranking) (kicks : Kickers) : (mk value kicks).kicks = kicks := by
-  have := kicks.mask.isLt
-  rw [Strength.kicks, key_mk, show (value.key * 8192 + kicks.mask.toNat) % 8192 = kicks.mask.toNat by omega,
-    BitVec.ofNat_toNat, BitVec.setWidth_eq]
+  have := kicks.toNat_lt
+  rw [Strength.kicks, key_mk, show (value.key * 8192 + kicks.toNat) % 8192 = kicks.toNat by omega,
+    Kickers.ofNat_toNat]
 
 @[simp] theorem mk_value_kicks (s : Strength) : mk s.value s.kicks = s := by
   obtain ⟨w, v, k, eq⟩ := s
@@ -76,7 +76,7 @@ theorem le_iff {a b : Strength} : a ≤ b ↔ a.key ≤ b.key := Iff.rfl
 
 theorem lt_iff {a b : Strength} : a < b ↔ a.key < b.key := Iff.rfl
 
-instance : Inhabited Strength := ⟨mk default ⟨0⟩⟩
+instance : Inhabited Strength := ⟨mk default .empty⟩
 
 instance : Repr Strength := ⟨fun s _ => s!"Strength.mk ({repr s.value}) ({repr s.kicks})"⟩
 

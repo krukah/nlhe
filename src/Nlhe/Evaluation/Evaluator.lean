@@ -239,7 +239,7 @@ private def eligibleBits (h : Hand) (value : Ranking) : Nat :=
 def kickers (h : Hand) (value : Ranking) : Kickers :=
   match value.nKickers with
   | 0 => .empty
-  | n => ⟨BitVec.ofNat 13 (highest (eligible h value) n)⟩
+  | n => .ofNat (highest (eligible h value) n)
 
 end Evaluator
 
