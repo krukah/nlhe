@@ -96,6 +96,8 @@ theorem index_val (c : Card) : c.index.val = 4 * c.rank.toFin.val + c.suit.toFin
 def equivProd : Card ≃ Rank × Suit :=
   ⟨fun c => (c.rank, c.suit), fun p => of p.1 p.2, of_rank_suit, fun p => by simp⟩
 
+theorem suit_toFin (c : Card) : c.suit.toFin.val = c.index.val % 4 := by simp [suit]
+
 theorem rank_toFin (c : Card) : c.rank.toFin.val = c.index.val / 4 := by simp [rank]
 
 /-- Ranks are the high bits of the index, so the order on cards refines the order on ranks. -/
