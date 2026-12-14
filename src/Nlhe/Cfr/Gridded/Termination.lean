@@ -41,9 +41,11 @@ private theorem mem_choices {g : Game n} {depth : Nat} {e : Edge} (stop : g.must
       simp [Edge.isChance_eq, Edge.Shape.isChance]
   · simp [post, Edge.ofAction?] at mem
 
-theorem follow_before (x : Node r n) {e : Edge} (mem : e ∈ x.menu) : Game.Before (x.follow e).game x.game := by
+/-- Following a menu edge plays a legal action of the exact game. -/
+theorem follow_legal (x : Node r n) {e : Edge} (mem : e ∈ x.menu) :
+    ∃ a, x.game.Legal a ∧ (x.follow e).game = x.game.act a := by
   unfold menu at mem
-  change Game.Before (x.game.follow e) x.game
+  change ∃ a, x.game.Legal a ∧ x.game.follow e = x.game.act a
   split at mem
   · simp at mem
   · rename_i stop
@@ -53,8 +55,9 @@ theorem follow_before (x : Node r n) {e : Edge} (mem : e ∈ x.menu) : Game.Befo
       split at mem
       · rename_i allowed
         obtain rfl : e = .draw := by simpa using mem
+        refine ⟨_, allowed, ?_⟩
         simp only [Game.follow, stop, Bool.false_eq_true, ↓reduceIte, Edge.isChance, deal]
-        exact Game.act_before allowed
+        rfl
       · simp at mem
     · rename_i deal
       simp only [Bool.not_eq_true] at deal
@@ -62,8 +65,13 @@ theorem follow_before (x : Node r n) {e : Edge} (mem : e ∈ x.menu) : Game.Befo
       obtain ⟨chance, posted⟩ := mem_choices stop deal (List.mem_of_mem_drop mem)
       have choice : x.game.isChoice = true := by simp [Game.isChoice, stop, deal]
       obtain ⟨a, some, dealt, owed⟩ := actionize_some x.game chance
+      refine ⟨_, Game.legal_snap choice posted a dealt owed, ?_⟩
       simp only [Game.follow, stop, chance, dealOut_idle x.game deal, Bool.false_eq_true, ↓reduceIte, some]
-      exact Game.act_before (Game.legal_snap choice posted a dealt owed)
+
+theorem follow_before (x : Node r n) {e : Edge} (mem : e ∈ x.menu) : Game.Before (x.follow e).game x.game := by
+  obtain ⟨a, legal, eq⟩ := follow_legal x mem
+  rw [eq]
+  exact Game.act_before legal
 
 /-- The bet-grid game terminates: from any node, every line through the menus is finite. -/
 instance terminating : Terminating (Node r n) where

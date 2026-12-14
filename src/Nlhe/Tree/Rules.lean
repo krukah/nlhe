@@ -12,4 +12,9 @@ class Rules (σ : Type u) where
 class Terminating (σ : Type u) [Rules.{u, v} σ] : Prop where
   wf : WellFounded fun (t s : σ) => ∃ m : Rules.Move s, t = Rules.step s m
 
+/-- States reached from `start` by moves. -/
+inductive Rules.Reachable {σ : Type u} [Rules.{u, v} σ] (start : σ) : σ → Prop
+  | refl : Rules.Reachable start start
+  | step {s : σ} (m : Rules.Move s) : Rules.Reachable start s → Rules.Reachable start (Rules.step s m)
+
 end Nlhe
