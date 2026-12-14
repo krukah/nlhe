@@ -7,6 +7,7 @@ import Nlhe.Cards.Hand
 import Nlhe.Cards.Permutation
 import Nlhe.Cards.Hole
 import Nlhe.Cards.Observation
+import Nlhe.Cards.Isomorphism
 import Nlhe.Cards.HandIterator
 import Nlhe.Cards.Street
 import Nlhe.Cards.Board

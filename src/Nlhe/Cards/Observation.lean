@@ -1,6 +1,7 @@
 import Nlhe.Cards.Permutation
 import Nlhe.Cards.HandIterator
 import Nlhe.Cards.Street
+import Nlhe.Cards.Hole
 
 namespace Nlhe
 
@@ -124,6 +125,11 @@ def parse? (s : String) : Option Observation :=
   | [pocket] => do ofHands? (← Hand.parse? pocket) .empty
   | [pocket, board] => do ofHands? (← Hand.parse? pocket) (← Hand.parse? board)
   | _ => none
+
+/-- A pocket before the flop. -/
+instance : Inhabited Observation :=
+  ⟨⟨(default : Hole).toHand, .empty, Hole.size_toHand _, by simp,
+    by rw [← Bool.not_eq_true, Hand.overlaps_iff, Hand.toFinset_empty, not_not]; exact Finset.disjoint_empty_right _⟩⟩
 
 instance : ToString Observation := ⟨fun o => s!"{o.pocket}~{o.board}"⟩
 
