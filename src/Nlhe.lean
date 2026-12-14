@@ -48,6 +48,9 @@ import Nlhe.Info.Hindsight.Verbatim
 import Nlhe.Info.Hindsight.Lookback
 import Nlhe.Info.Public
 import Nlhe.Info.Abstraction
+import Nlhe.Translate.Lattice
+import Nlhe.Translate.Translation
+import Nlhe.Table.Translate
 import Nlhe.Info.Info
 import Nlhe.Tree.Rules
 import Nlhe.Tree.Tree
