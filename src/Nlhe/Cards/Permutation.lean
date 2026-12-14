@@ -137,6 +137,44 @@ theorem toPerm_bijective : Function.Bijective toPerm := by
   rw [Fintype.card_perm, Suit.card, Fintype.card_congr equivFin, Fintype.card_fin]
   rfl
 
+theorem mem_all : ∀ p : Permutation, p ∈ all := by
+  intro ⟨i⟩; revert i; decide
+
+theorem map_eq_table (p : Permutation) (u : Suit) :
+    p.map u = (table[p.index.val]'p.index.isLt)[u.toFin.val]'u.toFin.isLt := rfl
+
+/-- The relabeling with the given images, when they are four distinct suits. -/
+theorem ofImages?_ofFn (f : Suit → Suit) (inj : Function.Injective f) :
+    ∃ p, ofImages? (Vector.ofFn fun i => f (Suit.ofFin i)) = some p ∧ ∀ u, p.map u = f u := by
+  have rows : ∀ p : Permutation, (table[p.index.val]'p.index.isLt == Vector.ofFn fun i => f (Suit.ofFin i)) = true ↔
+      ∀ u, p.map u = f u := by
+    intro p
+    rw [beq_iff_eq, Vector.ext_iff]
+    constructor
+    · intro same u
+      have := same u.toFin.val u.toFin.isLt
+      rw [Vector.getElem_ofFn] at this
+      rw [map_eq_table, this]
+      simp
+    · intro maps i lt
+      rw [Vector.getElem_ofFn]
+      have := maps (Suit.ofFin ⟨i, lt⟩)
+      rw [map_eq_table] at this
+      simp only [Suit.toFin_ofFin] at this
+      exact this
+  obtain ⟨p, hp⟩ := toPerm_bijective.2 (Equiv.ofBijective f (Finite.injective_iff_bijective.mp inj))
+  have maps : ∀ u, p.map u = f u := fun u => congrArg (fun σ : Equiv.Perm Suit => σ u) hp
+  cases found : ofImages? (Vector.ofFn fun i => f (Suit.ofFin i)) with
+  | none =>
+    exfalso
+    rw [ofImages?, List.find?_eq_none] at found
+    exact absurd ((rows p).mpr maps) (by simpa using found p (mem_all p))
+  | some q =>
+    refine ⟨q, rfl, (rows q).mp ?_⟩
+    rw [ofImages?] at found
+    have holds := List.find?_some found
+    exact holds
+
 /-- The twenty-four relabelings are the permutation group of the suits. -/
 noncomputable def equivPerm : Permutation ≃* Equiv.Perm Suit := MulEquiv.ofBijective toPermHom toPerm_bijective
 

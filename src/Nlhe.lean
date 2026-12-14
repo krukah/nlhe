@@ -6,6 +6,7 @@ import Nlhe.Cards.Card
 import Nlhe.Cards.Hand
 import Nlhe.Cards.Permutation
 import Nlhe.Cards.Hole
+import Nlhe.Cards.Observation
 import Nlhe.Cards.HandIterator
 import Nlhe.Cards.Street
 import Nlhe.Cards.Board
