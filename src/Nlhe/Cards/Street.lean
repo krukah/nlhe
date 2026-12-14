@@ -24,6 +24,17 @@ def prev? : Street → Option Street
 def nBoard : Street → Nat
   | pref => 0 | flop => 3 | turn => 4 | rive => 5
 
+/-- The street a board of `k` cards is on, if any. -/
+def ofBoard? (k : Nat) : Option Street := all.find? (·.nBoard == k)
+
+theorem ofBoard?_nBoard (s : Street) : ofBoard? s.nBoard = some s := by cases s <;> rfl
+
+theorem nBoard_of_ofBoard? {k : Nat} {s : Street} (h : ofBoard? k = some s) : s.nBoard = k := by
+  have := List.find?_some h
+  simpa using this
+
+theorem nBoard_le (s : Street) : s.nBoard ≤ 5 := by cases s <;> decide
+
 /-- Cards a player sees: hole and board. -/
 def nObserved (s : Street) : Nat := 2 + s.nBoard
 

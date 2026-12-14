@@ -15,13 +15,14 @@ def choices (g : Game n) (r : Regime) (depth : Nat) : List Edge :=
 
 /-- The exact action an edge stands for here, possibly illegal; `snap` coerces it. A `draw`
 edge carries no cards, so it has no action. -/
-def actionize (g : Game n) : Edge → Option Action
+def actionize (g : Game n) (e : Edge) : Option Action :=
+  match e.shape with
   | .fold => some .fold
   | .draw => none
   | .call => some (.call g.toCall)
   | .check => some .check
   | .shove => some (.shove g.toShove)
-  | e => some (.raise (e.chips g.pot))
+  | _ => some (.raise (e.chips g.pot))
 
 /-- The grid edge nearest a raise of `chips`; past the raise cap, a shove. -/
 def snapToEdge (g : Game n) (r : Regime) (chips : Chips) (depth : Nat) : Edge :=

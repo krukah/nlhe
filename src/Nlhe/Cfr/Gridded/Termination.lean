@@ -16,7 +16,9 @@ private theorem dealOut_idle (g : Game n) (idle : g.mustDeal = false) : ∀ fuel
 
 private theorem actionize_some (g : Game n) {e : Edge} (chance : e.isChance = false) :
     ∃ a, g.actionize e = some a ∧ (∀ c, a ≠ .draw c) ∧ ∀ c, a ≠ .blind c := by
-  cases e <;> simp_all [Game.actionize, Edge.isChance]
+  rw [Edge.isChance_eq] at chance
+  unfold Game.actionize
+  cases shape : e.shape <;> simp_all [Edge.Shape.isChance]
 
 /-- What a choice menu offers: no deal, and nothing while a blind is owed. -/
 private theorem mem_choices {g : Game n} {depth : Nat} {e : Edge} (stop : g.mustStop = false)
@@ -31,9 +33,12 @@ private theorem mem_choices {g : Game n} {depth : Nat} {e : Edge} (stop : g.must
     | draw cards => simp at offered
     | raise chips =>
       obtain ⟨size, -, rfl⟩ := List.mem_map.mp from_a
-      cases size <;> rfl
+      cases size <;> simp [Edge.ofSize, Edge.isChance_eq, Edge.Shape.isChance]
     | blind chips => simp [Edge.ofAction?] at from_a
-    | _ => simp only [Edge.ofAction?, Option.toList_some, List.mem_singleton] at from_a; subst from_a; rfl
+    | _ =>
+      simp only [Edge.ofAction?, Option.toList_some, List.mem_singleton] at from_a
+      subst from_a
+      simp [Edge.isChance_eq, Edge.Shape.isChance]
   · simp [post, Edge.ofAction?] at mem
 
 theorem follow_before (x : Node r n) {e : Edge} (mem : e ∈ x.menu) : Game.Before (x.follow e).game x.game := by

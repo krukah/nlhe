@@ -137,7 +137,7 @@ theorem ranksOf_eq_of_stat {o : Observation} {v w : Suit} (same : stat o v = sta
   · exact o.size_pocket ▸ Hand.card_ranksOf_le _ _
   · have := Hand.card_ranksOf_add_le o.board apart
     have := o.size_board
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at this
+    have := o.street.nBoard_le
     omega
 
 /-- The stat with the suit as tiebreaker: the engine's sort key, now with no ties. -/
