@@ -2,6 +2,7 @@ import Nlhe.Units
 import Nlhe.Least
 import Nlhe.Cards.Rank
 import Nlhe.Cards.Suit
+import Nlhe.Cards.Permutation
 import Nlhe.Cards.Card
 import Nlhe.Cards.Hand
 import Nlhe.Cards.Hole
