@@ -1,6 +1,8 @@
 # Nlhe
 
-The No-Limit Hold'em game logic of robopoker's `deuce`, `kicker` and `nlhe/state`, ported to Lean 4. No dependencies beyond Lean core.
+The No-Limit Hold'em game logic of robopoker's `deuce`, `kicker` and `nlhe/state`, ported to Lean 4.
+Each runtime type keeps the engine's machine layout, private to its file, and is known outside it
+through a model in Mathlib's terms (`Hand ≃ Finset Card`).
 
 ```mermaid
 flowchart LR
@@ -20,10 +22,52 @@ flowchart LR
 ```bash
 lake build Nlhe       # the library, its proofs, and the ported unit tests as #guard
 lake exe keyspace     # public keys per street, per regime
+lake exe nlhe-bench   # native timings of the hot card operations
 ```
 
-`Nlhe` imports neither Mathlib nor `Mccfr`, sits outside the default targets, and is not under
-the `Style/` linters.
+`Nlhe` imports Mathlib but not `Mccfr`, sits outside the default targets, and is not under the
+`Style/` linters; it builds with no warnings under Mathlib's linter set. The first `lake exe` of
+either executable compiles the imported Mathlib modules to native code, which takes several
+minutes once.
+
+## Layouts and models
+
+| Type | Runtime word | Model | Fast twins (`@[csimp]`) |
+|---|---|---|---|
+| `Rank` | enumeration, one byte `0..13` | `Rank ≃ Fin 13`, `Fintype`, `LinearOrder` | |
+| `Suit` | enumeration, one byte `0..4` | `Suit ≃ Fin 4`, `Fintype`, `LinearOrder` | |
+| `Card` | private `UInt8`, `4 * rank + suit` | `Card ≃ Fin 52`, `Card ≃ Rank × Suit` | |
+| `Hand` | private `UInt64`, bit `Card.index` | `Hand ≃ Finset Card` | `size` = `Finset.card` (byte-table popcount); `min`, `max` = `Finset.min`, `Finset.max` (byte scan, `log2`) |
+| `Hole` | private `Hand` of size two | `Hole ≃ {h : Hand // h.size = 2}` | |
+
+Every `Hand` operation has a lemma through `toFinset`: `empty`, `full`, `ofCard`, `union`,
+`inter`, `complement`, `remove` (`erase`), `overlaps` (`¬Disjoint`), `subset` (`⊆`), `of`
+(`filter` by suit), `ofSuit`, `ofRank`, `count`, `minRank` and `maxRank` (`min`/`max` of the
+image under `Card.rank`). `ranks` is the engine's SWAR fold, characterized bit by bit
+(`testBit_ranks`). A hand iterates its cards low to high as a `Std.Iterator`, so `for c in hand`
+works; `cards` lists them (`mem_cards`, `length_cards`).
+
+The `Fintype` instances on `Hand` and `Hole` are `noncomputable`: they exist for proofs, and a
+compiled program would otherwise enumerate 2^52 hands at startup.
+
+## Trusted
+
+No `@[extern]` of our own, no `@[implemented_by]`, no `sorry`, no axioms beyond Lean's three.
+The runtime relies on Lean core's own externs, among them `UInt64.log2` (`lean_uint64_log2`, a
+shift loop in `lean.h`) behind `Hand.max`.
+
+## Benchmarks
+
+`lake exe nlhe-bench`, 100,000 seven-card hands, Apple silicon, ns per hand. "List" is the
+previous `Hand`, which listed its cards to answer every question; the checksums agree.
+
+| Operation | List | Word |
+|---|---:|---:|
+| `size` | 736 | 7.3 |
+| `ranks` | 1,116 | 3.7 |
+| `cards` | 727 | 106 |
+| `contains` | 5.9 | 3.1 |
+| `Strength.of` | 48,429 | 1,233 |
 
 ## Checked against the engine
 
@@ -46,9 +90,10 @@ and short-all-in cases.
 
 | robopoker | Lean | Change in type |
 |---|---|---|
-| `deuce::Card(u8)` | `Card` | A rank and a suit; `Card.index : Fin 52` is proved a bijection |
-| `deuce::Hand(u64)` | `Hand` over `BitVec 52` | The width is the deck, so there is no mask to forget |
-| `deuce::Hole` | `Hole` | Two cards with `lo.index < hi.index`: one card, or the same card twice, is not a value |
+| `deuce::Card(u8)` | `Card` | Same byte; `Card.from(u8)` takes a `Fin 52`, so it cannot panic |
+| `deuce::Hand(u64)` | `Hand` | Same word; a value never has bits above 52 set, so there is no mask to forget |
+| `deuce::Hole(Hand)` | `Hole` | Same word, carrying its size: a hole of one card, or three, is not a value |
+| `Hand::min_rank`, `max_rank` | `Hand.minRank`, `maxRank` | `Option Rank`, as in the engine |
 | `deuce::Board` | `Board` | `Vector Card street.nBoard`: the street is in the type, not inferred from a count |
 | `Street::next` (panics) | `Street.next?` | `Option` |
 | `Ranking::MAX` sentinel | gone | `Showdown.best : Option Nat`, none before the first tier |
