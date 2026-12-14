@@ -14,7 +14,7 @@ namespace Node
 variable {r : Regime} {n : Nat}
 
 /-- The public half of the info set here. -/
-def info (x : Node r n) : Public := Public.observe r x.game x.past
+def info (x : Node r n) : Public n := Public.observe r x.game x.past
 
 /-- The edges out of this node: none at a terminal, the deal at a chance node, the menu at a
 choice. A chance node whose deck cannot supply the deal has no edge: the engine would panic

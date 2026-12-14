@@ -89,7 +89,7 @@ end Path
 first edge in the lowest bits of the first word. The model is a list of at most `12 * w` edges,
 oldest first. -/
 structure Path (w : Nat := 1) where
-  private ofWords ::
+  private ofStowed ::
   private words' : Vector UInt64 w
   private valid : ∃ edges : List Edge, edges.length ≤ maxPathEdges * w ∧ words' = Path.stow w edges
 
@@ -114,6 +114,10 @@ def ofList (edges : List Edge) : Path w :=
   let kept := edges.drop (edges.length - capacity w)
   ⟨stow w kept, kept, by simp only [kept, List.length_drop, capacity]; omega, rfl⟩
 
+/-- The engine's `Path::from([u64; W])`, reading the words as packed edges. Words not in the
+packed layout keep the edges they decode to. -/
+def ofWords (words : Vector UInt64 w) : Path w := ofList (words.toList.flatMap fun word => unpack word.toNat)
+
 theorem toList_ofList (edges : List Edge) :
     (ofList edges : Path w).toList = edges.drop (edges.length - capacity w) := by
   simp only [toList, words, ofList]
@@ -134,6 +138,8 @@ theorem ofList_toList (p : Path w) : ofList p.toList = p := by
     simp only [toList, Path.words, eq, flatMap_stow fits]
   subst eq
   simp only [ofList, list, capacity, Nat.sub_eq_zero_of_le fits, List.drop_zero]
+
+theorem ofWords_words (p : Path w) : ofWords p.words = p := ofList_toList p
 
 theorem toList_injective : Function.Injective (toList : Path w → List Edge) := fun a b h => by
   rw [← ofList_toList a, ← ofList_toList b, h]

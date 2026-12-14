@@ -1,36 +1,36 @@
-import Nlhe.Info.Path
+import Nlhe.Info.Field
+import Nlhe.Info.Hindsight.Myopic
 import Nlhe.Table.Abstraction
 
 namespace Nlhe
 
-/-- What an info set keeps of the betting under the street lookback: the current street's edges
-and nothing before them. -/
-structure Myopic where
-  subgame : Subgame
-  deriving DecidableEq, Repr, Inhabited
-
-/-- Reads the street off a history given nearest edge first, keeping its nearest edges that
-fit. -/
-def Myopic.recall (past : List Edge) : Myopic :=
-  ⟨.ofList ((past.takeWhile Edge.isChoice).take (Path.capacity 1)).reverse⟩
-
-/-- The public half of an info set: the betting remembered and the edges on offer. -/
-structure Public where
-  hindsight : Myopic
+/-- The public half of an info set at a table of `n`: the engine's `NlhePublic<H>`, the betting
+remembered under lookback `H`, the edges on offer, and the field. -/
+structure Public (n : Nat) (H : Type := Myopic) where
+  hindsight : H
   choices : Path
-  deriving DecidableEq, Repr, Inhabited
+  field : Field n
+  deriving DecidableEq
 
 namespace Public
 
-/-- The public half at `g`, given the path's edges nearest first. -/
-def observe {n : Nat} (r : Regime) (g : Game n) (past : List Edge) : Public :=
-  let hindsight := Myopic.recall past
-  ⟨hindsight, .ofList (g.choices r hindsight.subgame.aggression)⟩
+variable {n : Nat} {H : Type} [Hindsight H]
 
-def menu (p : Public) : List Edge := p.choices.toList
+/-- The engine's `NlhePublic::at`: the public half at `g`, given the path's edges nearest
+first. -/
+def observe (r : Regime) (g : Game n) (past : List Edge) : Public n H :=
+  let hindsight : H := Hindsight.recall n g.banked past
+  ⟨hindsight, .ofList (g.choices r (Hindsight.subgame hindsight).aggression), g.field⟩
 
-/-- One number per public key: the two words side by side. -/
-def key (p : Public) : Nat := p.hindsight.subgame.words[0].toNat + 2 ^ 64 * p.choices.words[0].toNat
+def subgame (p : Public n H) : Subgame := Hindsight.subgame p.hindsight
+
+def aggression (p : Public n H) : Nat := p.subgame.aggression
+
+def menu (p : Public n H) : List Edge := p.choices.toList
+
+/-- The public key: the hindsight's words, the choices', the field's. -/
+def key (p : Public n H) : List UInt64 :=
+  Hindsight.words p.hindsight ++ p.choices.words.toList ++ [p.field.toInt32.toUInt32.toUInt64]
 
 end Public
 end Nlhe

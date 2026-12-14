@@ -8,7 +8,7 @@ abstract tree walked the way training walks it, keyed off the path of edges. -/
 namespace Keyspace
 
 /-- Adds a key to a sorted, duplicate-free array. -/
-def insert (keys : Array Nat) (key : Nat) : Array Nat :=
+def insert (keys : Array (List UInt64)) (key : List UInt64) : Array (List UInt64) :=
   let rec find (fuel lo hi : Nat) : Nat :=
     match fuel with
     | 0 => lo
@@ -20,7 +20,8 @@ def insert (keys : Array Nat) (key : Nat) : Array Nat :=
   let i := find 64 0 keys.size
   if keys[i]? == some key then keys else (keys.extract 0 i).push key ++ keys.extract i keys.size
 
-partial def walk (r : Regime) (stack : List (Node r 2)) (keys : Array (Array Nat)) : Array (Array Nat) :=
+partial def walk (r : Regime) (stack : List (Node r 2)) (keys : Array (Array (List UInt64))) :
+    Array (Array (List UInt64)) :=
   match stack with
   | [] => keys
   | x :: rest =>

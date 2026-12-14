@@ -37,6 +37,15 @@ import Nlhe.Settle.Settlement
 import Nlhe.Settle.Showdown
 import Nlhe.Settle.ZeroSum
 import Nlhe.Info.Path
+import Nlhe.Info.Live
+import Nlhe.Info.Field
+import Nlhe.Info.Hindsight.Hindsight
+import Nlhe.Info.Hindsight.Myopic
+import Nlhe.Info.Hindsight.Line
+import Nlhe.Info.Hindsight.Gist
+import Nlhe.Info.Hindsight.Initiative
+import Nlhe.Info.Hindsight.Verbatim
+import Nlhe.Info.Hindsight.Lookback
 import Nlhe.Info.Public
 import Nlhe.Tree.Rules
 import Nlhe.Tree.Tree
