@@ -32,6 +32,7 @@ import Nlhe.Table.Conservation
 import Nlhe.Table.Payout
 import Nlhe.Table.Abstraction
 import Nlhe.Table.Snap
+import Nlhe.Table.Covered
 import Nlhe.Settle.Settlement
 import Nlhe.Settle.Showdown
 import Nlhe.Settle.ZeroSum
