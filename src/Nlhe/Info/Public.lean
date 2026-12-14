@@ -6,13 +6,13 @@ namespace Nlhe
 /-- What an info set keeps of the betting under the street lookback: the current street's edges
 and nothing before them. -/
 structure Myopic where
-  subgame : Path
+  subgame : Subgame
   deriving DecidableEq, Repr, Inhabited
 
-/-- Reads the street off a history given nearest edge first, keeping its nearest `capacity`
-edges. -/
-def Myopic.recall (past : List Edge) (capacity : Nat := maxPathEdges) : Myopic :=
-  ⟨((past.takeWhile Edge.isChoice).take capacity).reverse⟩
+/-- Reads the street off a history given nearest edge first, keeping its nearest edges that
+fit. -/
+def Myopic.recall (past : List Edge) : Myopic :=
+  ⟨.ofList ((past.takeWhile Edge.isChoice).take (Path.capacity 1)).reverse⟩
 
 /-- The public half of an info set: the betting remembered and the edges on offer. -/
 structure Public where
@@ -25,12 +25,12 @@ namespace Public
 /-- The public half at `g`, given the path's edges nearest first. -/
 def observe {n : Nat} (r : Regime) (g : Game n) (past : List Edge) : Public :=
   let hindsight := Myopic.recall past
-  ⟨hindsight, g.choices r (Path.aggression hindsight.subgame)⟩
+  ⟨hindsight, .ofList (g.choices r hindsight.subgame.aggression)⟩
 
-def menu (p : Public) : List Edge := p.choices
+def menu (p : Public) : List Edge := p.choices.toList
 
-/-- One number per public key, injective while the street fits a word. -/
-def key (p : Public) : Nat := Path.pack p.hindsight.subgame + 2 ^ 60 * Path.pack p.choices
+/-- One number per public key: the two words side by side. -/
+def key (p : Public) : Nat := p.hindsight.subgame.words[0].toNat + 2 ^ 64 * p.choices.words[0].toNat
 
 end Public
 end Nlhe

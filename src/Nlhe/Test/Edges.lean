@@ -19,8 +19,15 @@ private def root : Game 2 := Game.root
 #guard (root.follow .draw).pot = root.pot
 #guard ((root.follow .call).follow .check).mustDeal
 #guard (((root.follow .call).follow .check).follow .check).street = .flop
-#guard Path.aggression [.call, .opening 0, .raise 5, .draw, .check, .raise 2] = 1
-#guard Path.unpack (Path.pack [.call, .opening 3, .raise 9, .shove, .fold]) =
+#guard (Path.ofList [.call, .opening 0, .raise 5, .draw, .check, .raise 2] : Path).aggression = 1
+#guard (Path.ofList [.call, .opening 3, .raise 9, .shove, .fold] : Path).toList =
   [.call, .opening 3, .raise 9, .shove, .fold]
-#guard Path.pack [.fold, .check] = 2 + 32 * 3
+#guard (Path.ofList [.fold, .check] : Path).words = #v[2 + 32 * 3]
+-- path.rs: empty and long paths round-trip; a wide path fills its words in order
+#guard (∅ : Path).toList = [] ∧ toString (∅ : Path) = ""
+#guard (Path.ofList (List.replicate 12 .call) : Path).length = 12
+#guard (Path.ofList (List.replicate 13 .call) : Path).length = 12
+#guard (Path.ofList (.fold :: List.replicate 12 .call) : Path 2).toList = .fold :: List.replicate 12 .call
+#guard (Path.ofList [.check, .opening 1, .raise 5] : Path).reverse.toList = [.raise 5, .opening 1, .check]
+#guard toString (Path.ofList [.check, .call, .fold, .shove, .draw] : Path) = "O/*/F/!/?"
 #guard (Node.root .pluribus).menu.length = 7 ∧ ((Node.root .pluribus).follow .fold).menu = []

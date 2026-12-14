@@ -209,7 +209,8 @@ theorem position_lt_atMost (o : Observation) (u : Suit) : (position o u : Nat) <
     have lt := (Finset.mem_filter.mp held).2
     unfold key at lt
     have := u.toFin.isLt; have := t.toFin.isLt
-    refine Finset.mem_erase.mpr ⟨fun eq => by subst eq; omega, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩⟩
+    refine Finset.mem_erase.mpr
+      ⟨fun eq => by subst eq; omega, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩⟩
   have := Finset.card_le_card sub
   rw [Finset.card_erase_of_mem (by simp)] at this
   have : 0 < atMost o (stat o u) := Finset.card_pos.mpr ⟨u, by simp⟩

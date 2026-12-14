@@ -221,11 +221,14 @@ def ofAction? : Action → Option Edge
   | .raise _ | .blind _ => none
 
 /-- The edge of a slot code, if it is one. -/
-def ofCode? (c : Nat) : Option Edge := (Shape.ofCode? c).map ofShape
+def ofCode? (c : Nat) : Option Edge :=
+  if h : 1 ≤ c ∧ c < 20 then some ⟨UInt8.ofNat c, by simp only [UInt8.toNat_ofNat']; omega⟩ else none
 
 /-- Decoding inverts encoding: no two edges share a code. -/
 theorem ofCode?_code (e : Edge) : ofCode? e.code.val = some e := by
-  rw [ofCode?, ← code_shape, Shape.ofCode?_code, Option.map_some, ofShape_shape]
+  have := e.valid
+  simp only [ofCode?, code, this, and_self, ↓reduceDIte, Option.some.injEq]
+  exact code_injective (Fin.ext (by simp [code]))
 
 theorem code_pos (e : Edge) : 0 < e.code.val := by rw [← code_shape]; exact e.shape.code_pos
 

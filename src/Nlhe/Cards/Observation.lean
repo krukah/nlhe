@@ -125,7 +125,8 @@ def parse? (s : String) : Option Observation :=
 /-- A pocket before the flop. -/
 instance : Inhabited Observation :=
   ⟨⟨(default : Hole).toHand, .empty, Hole.size_toHand _, by simp; rfl,
-    by rw [← Bool.not_eq_true, Hand.overlaps_iff, Hand.toFinset_empty, not_not]; exact Finset.disjoint_empty_right _⟩⟩
+    by rw [← Bool.not_eq_true, Hand.overlaps_iff, Hand.toFinset_empty, not_not]
+       exact Finset.disjoint_empty_right _⟩⟩
 
 instance : ToString Observation := ⟨fun o => s!"{o.pocket}~{o.board}"⟩
 
