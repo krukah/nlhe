@@ -39,6 +39,10 @@ minutes once.
 | `Card` | private `UInt8`, `4 * rank + suit` | `Card ≃ Fin 52`, `Card ≃ Rank × Suit` | |
 | `Hand` | private `UInt64`, bit `Card.index` | `Hand ≃ Finset Card` | `size` = `Finset.card` (byte-table popcount); `min`, `max` = `Finset.min`, `Finset.max` (byte scan, `log2`) |
 | `Hole` | private `Hand` of size two | `Hole ≃ {h : Hand // h.size = 2}` | |
+| `Permutation` | private `Fin 24`, an index into the 24 suit relabellings | `Permutation ≃* Equiv.Perm Suit`, a `Group` acting on `Hand` by suit shifts | |
+| `Observation` | pocket `Hand` and board `Hand` | `MulAction Permutation Observation` | |
+| `Isomorphism` | private canonical `Observation` | `Isomorphism ≃ MulAction.orbitRel.Quotient Permutation Observation` | |
+| `Strength` | private `UInt32`, `ranking key * 8192 + kicker mask` | `Strength ≃ Ranking × Kickers`, `LinearOrder` by the word | |
 
 Every `Hand` operation has a lemma through `toFinset`: `empty`, `full`, `ofCard`, `union`,
 `inter`, `complement`, `remove` (`erase`), `overlaps` (`¬Disjoint`), `subset` (`⊆`), `of`
@@ -110,7 +114,8 @@ and short-all-in cases.
 | `deuce::Board` | `Board` | `Vector Card street.nBoard`: the street is in the type, not inferred from a count |
 | `Street::next` (panics) | `Street.next?` | `Option` |
 | `Ranking::MAX` sentinel | gone | `Showdown.best : Option Nat`, none before the first tier |
-| `Strength: Ord` (derived) | `Strength.key : Nat` | One order-preserving number; kickers are a `BitVec 13` |
+| `Strength: Ord` (derived) | `Strength` | One `UInt32`, ranking key above the kicker mask; the order is the word's |
+| `Isomorphism::from` | `Isomorphism.of` | Canonical by the engine's suit sort; proved to pick one representative per orbit |
 | `Showdown.payouts` (mutated) | `Showdown.ledger` + `Showdown.rewards` | The showdown can write rewards and nothing else |
 | `pokerkit::Chips = i16` | `Chips := Nat` | Only `PnL.won` is an `Int` |
 | `kicker::Edge::{Open(Chips), Raise(Odds)}` | `Edge.opening (Fin 4)`, `Edge.raise (Fin 10)` | Slots of `OPENS` and `RAISES`, so an off-menu edge is not a value and `Edge ↔ u8` cannot panic |
@@ -143,11 +148,26 @@ No `sorry`; the axioms are Lean's standard three (`propext`, `Classical.choice`,
 | `Tree.unique` | A state has one full game tree or none |
 | `Tree.acc`, `Tree.ofAcc` | A full game tree exists exactly when every line of play ends |
 | `Bush.ofTree_eq_grow` | Cutting the full tree at a depth is growing a bush to that depth |
+| `Observation.canonical_smul`, `canonical_canonical` | The canonical form ignores suit relabelling and is idempotent |
+| `Observation.canonical_eq_iff`, `Isomorphism.equivOrbits` | Two observations share a canonical form exactly when a suit relabelling maps one to the other |
+| `Observation.isCanonical_iff` | An observation is canonical exactly when it is its own canonical form; preflop there are 169 (`#guard`) |
+| `Strength.equivProd`, `Strength.le_iff` | The word is exactly a ranking and its kickers, and strengths are ordered by the word |
+| `Evaluator.oak_eq_oakBits`, `run_eq_runBits`, `highest_eq_highestBits`, `eligible_eq_eligibleBits`, `Hand.count_eq_countBits` | Each bit-level twin equals its definition |
+| `Observation.won_eq_wonList`, `projected_eq_projectedList` | Equity as a sum over `powersetCard 2` of the unseen cards, and over river runouts, equals its list fold |
+| `Observation.equity_nonneg`, `equity_le_one` | Equity lies in `[0, 1]` |
+| `Game.legal_snap` | At a choice with no blind owed, snapping any betting action gives a legal one |
+| `Node.terminating` | The bet-grid game terminates: `Terminating (Node r n)` |
+| `Game.Sound.act`, `Game.sound_rootWith` | Legal play keeps the seats sound, from the heads-up root under any deal |
+| `Game.settlements_zero_sum_of_reachable` | Every hand reached from the root by legal play is zero-sum, unconditionally |
 
 `Showdown.Covered` is necessary, not a convenience: if a folded seat put in more than every
 seat still in, the engine leaves the excess unpaid (`Test/Showdown.lean` has the case). It holds
-in every hand the engine can reach, since a fold only ever faces a larger bet; that invariant is
-not proved here.
+in every hand reachable by legal play (`Table/Covered.lean`): a fold only ever faces a larger
+bet, so the seat holding the top stake spent more than the folder and is still in.
+
+`Node.menu` offers a deal only when the deck can supply it. Without that guard a chance node
+whose deck ran short left the game unchanged, so `Terminating (Node r n)` was false as coded;
+the engine would panic there instead.
 
 ## Game trees
 
@@ -168,12 +188,15 @@ Two games implement `Rules`:
 
 ## Not here yet
 
-- `Terminating (Node r n)`, the bet-grid game. It follows from `Game.terminating` once `Game.snap`
-  is proved to return a legal action.
-- That reachable hands are `Covered`, which would make zero-sum unconditional from the root.
+- `Edge` as a private `UInt8` and `Path` as a private `UInt64` word, with today's inductive and
+  list as their models.
+- Zero-sum stated for `Node r n` (its `follow` plays snapped, hence legal, actions).
+- Binding `Rules (Node r n)` to `Mccfr`'s game type.
+- `Kickers` as a `UInt16`; `Board` as the engine's sequence with a Lehmer index; a proof that
+  `HandIterator` lists the `powersetCard`.
 - `Game::translate` under the randomized `pokerkit::Translation` policies. `edgify` (snap) is ported.
 - `Field` and `Live` (zero-sized heads-up), the `Initiative` / `Gist` / `Verbatim` lookbacks, `Witness`, `Arrangement`.
-- Suit isomorphism and the abstraction buckets (`Observation`, `Isomorphism`, `Abstraction`): the
-  secret half of the info set.
+- The abstraction buckets (`Abstraction`): the secret half of the info set. `Observation`,
+  `Isomorphism` and equity are here.
 - `Odds.chips` is the exact floor; the engine's `f32` product agrees on every size in `RAISES`.
   Raise snapping breaks ties toward the earlier grid slot, as `min_by_key` does.
