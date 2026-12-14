@@ -16,6 +16,7 @@ import Nlhe.Evaluation.Ranking
 import Nlhe.Evaluation.Kickers
 import Nlhe.Evaluation.Strength
 import Nlhe.Evaluation.Evaluator
+import Nlhe.Evaluation.Equity
 import Nlhe.Betting.Action
 import Nlhe.Betting.Odds
 import Nlhe.Betting.Size

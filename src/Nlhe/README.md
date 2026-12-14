@@ -69,6 +69,19 @@ previous `Hand`, which listed its cards to answer every question; the checksums 
 | `contains` | 5.9 | 3.1 |
 | `Strength.of` | 48,429 | 1,233 |
 
+The evaluator's twins, each measured before and after it landed. Lean's `Nat` bit operations
+are out-of-line calls, so the twins move the rank masks onto `UInt16` and the nibble counts onto
+`UInt64`; every one is proved equal to the definition it replaces.
+
+| Operation | Before | After | Twin |
+|---|---:|---:|---|
+| `Hand.count` | 8.1 | 3.5 | nibble popcount from one packed word |
+| `Evaluator.oak` | 91 | 30 | scan without boxing the skipped rank |
+| `Evaluator.highest` | 271 | 36 | `UInt16` walk |
+| `Evaluator.run` | 200 | 5.8 | `UInt16` straight mask |
+| `Evaluator.eligible` | 55 | 5.2 | `UInt16` pool |
+| `Strength.of` | 1,178 | 295 | all of the above |
+
 ## Checked against the engine
 
 `lake exe keyspace` walks the abstract tree from the heads-up root the way `Keyspace::walk`

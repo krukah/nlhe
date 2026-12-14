@@ -735,6 +735,12 @@ theorem length_cards (h : Hand) : h.cards.length = h.size := by
     have := Finset.card_pos.mpr ⟨d, mem_toFinset.mpr (min_mem eq)⟩
     omega
 
+theorem toFinset_cards (h : Hand) : h.cards.toFinset = h.toFinset := by
+  ext c; rw [List.mem_toFinset, mem_cards, mem_toFinset]
+
+theorem nodup_cards (h : Hand) : h.cards.Nodup := by
+  rw [List.nodup_iff_le_length_dedup, ← List.card_toFinset, toFinset_cards, length_cards, size]
+
 /-- The engine's `Iterator for Hand`: a hand is its own iterator, yielding and removing its
 lowest card until it is empty. -/
 structure Iter where
