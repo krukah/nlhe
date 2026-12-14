@@ -47,6 +47,8 @@ import Nlhe.Info.Hindsight.Initiative
 import Nlhe.Info.Hindsight.Verbatim
 import Nlhe.Info.Hindsight.Lookback
 import Nlhe.Info.Public
+import Nlhe.Info.Abstraction
+import Nlhe.Info.Info
 import Nlhe.Tree.Rules
 import Nlhe.Tree.Tree
 import Nlhe.Cfr.Exact

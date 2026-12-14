@@ -53,6 +53,26 @@ theorem toNat_next {s t : Street} (h : s.next? = some t) : t.toNat = s.toNat + 1
 
 theorem toNat_le (s : Street) : s.toNat ≤ 3 := by cases s <;> decide
 
+/-- The street numbered `k`; past three, the river. -/
+def ofIndex : Nat → Street
+  | 0 => pref | 1 => flop | 2 => turn | _ => rive
+
+theorem ofIndex_toNat (s : Street) : ofIndex s.toNat = s := by cases s <;> rfl
+
+theorem toNat_injective : Function.Injective toNat := fun a b h => by
+  rw [← ofIndex_toNat a, ← ofIndex_toNat b, h]
+
+/-- Abstraction buckets on this street: the engine's `n_abstractions`, 169 preflop classes, 256
+flop and turn clusters, 101 river equities. -/
+def nAbstractions : Street → Nat
+  | pref => 169 | flop => 256 | turn => 256 | rive => 101
+
+theorem nAbstractions_le (s : Street) : s.nAbstractions ≤ 256 := by cases s <;> decide
+
+/-- One letter: the engine's `symbol()`. -/
+def symbol : Street → String
+  | pref => "P" | flop => "F" | turn => "T" | rive => "R"
+
 instance : ToString Street where
   toString
     | pref => "preflop" | flop => "flop" | turn => "turn" | rive => "river"
