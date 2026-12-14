@@ -51,6 +51,9 @@ import Nlhe.Info.Abstraction
 import Nlhe.Translate.Lattice
 import Nlhe.Translate.Translation
 import Nlhe.Table.Translate
+import Nlhe.History.Arrangement
+import Nlhe.History.Recall
+import Nlhe.History.Witness
 import Nlhe.Info.Info
 import Nlhe.Tree.Rules
 import Nlhe.Tree.Tree
