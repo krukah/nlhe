@@ -92,7 +92,7 @@ theorem equity_le_one (o : Observation) : o.equity ≤ 1 := by
 /-! ### Projecting to the river -/
 
 /-- The observation once `runout` joins the board. -/
-def complete (o : Observation) (runout : Hand) : Observation := (ofHands? o.pocket (o.board.union runout)).getD o
+def complete (o : Observation) (runout : Hand) : Observation := (ofHole? o.pocket (o.board.union runout)).getD o
 
 /-- Every way the board can finish. -/
 def runouts (o : Observation) : Finset (Finset Card) := o.unseen.toFinset.powersetCard (5 - o.board.size)

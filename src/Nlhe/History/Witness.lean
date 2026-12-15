@@ -167,6 +167,6 @@ board, and the hand completed with it. -/
 def Witness.possibilities {n : Nat} (w : Witness n) : List (Observation × Perfect n) :=
   match w.seen? with
   | none => []
-  | some o => o.opponents.map fun v => (v, Perfect.ofWitness w ((Hole.ofHand? v.pocket).getD default))
+  | some o => o.opponents.map fun v => (v, Perfect.ofWitness w v.pocket)
 
 end Nlhe

@@ -1,4 +1,4 @@
-import Nlhe.Cards.Hand
+import Nlhe.Cards.Permutation
 
 namespace Nlhe
 
@@ -54,6 +54,14 @@ def placeholder (i : Fin 26) : Hole :=
     simp [Hand.size, Finset.card_pair ne]⟩
 
 def parse? (s : String) : Option Hole := (Hand.parse? s).bind ofHand?
+
+/-- Relabelling suits keeps two cards two. -/
+instance : MulAction Permutation Hole where
+  smul p h := ⟨p.image h.toHand, by rw [Permutation.size_image]; exact h.two⟩
+  one_smul _ := ext (Permutation.image_one _)
+  mul_smul _ _ _ := ext (Permutation.image_mul _ _ _)
+
+@[simp] theorem toHand_smul (p : Permutation) (h : Hole) : (p • h).toHand = p.image h.toHand := rfl
 
 /-- The cards low to high. -/
 instance {m : Type → Type} [Monad m] : ForIn m Hole Card := ⟨fun h init f => ForIn.forIn h.toHand init f⟩

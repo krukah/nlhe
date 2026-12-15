@@ -20,13 +20,15 @@ def index (c : Card) : Fin 52 := ⟨c.byte.toNat, c.lt⟩
 def ofIndex (i : Fin 52) : Card :=
   ⟨i.val.toUInt8, by rw [Nat.toUInt8_eq, UInt8.toNat_ofNat']; exact Nat.lt_of_le_of_lt (Nat.mod_le _ _) i.isLt⟩
 
-@[simp] theorem index_ofIndex (i : Fin 52) : (ofIndex i).index = i := by
+@[simp]
+theorem index_ofIndex (i : Fin 52) : (ofIndex i).index = i := by
   apply Fin.ext
   change (i.val.toUInt8).toNat = i.val
   rw [Nat.toUInt8_eq, UInt8.toNat_ofNat']
   exact Nat.mod_eq_of_lt (by have := i.isLt; omega)
 
-@[simp] theorem ofIndex_index (c : Card) : ofIndex c.index = c := by
+@[simp]
+theorem ofIndex_index (c : Card) : ofIndex c.index = c := by
   obtain ⟨b, lt⟩ := c
   simp only [ofIndex, index, ofByte.injEq]
   apply UInt8.toNat_inj.mp
@@ -37,7 +39,8 @@ theorem index_injective : Function.Injective index := fun a b same => by
   rw [← ofIndex_index a, same, ofIndex_index]
 
 /-- Two cards with the same index are the same card. -/
-@[ext] theorem ext {a b : Card} (same : a.index = b.index) : a = b := index_injective same
+@[ext]
+theorem ext {a b : Card} (same : a.index = b.index) : a = b := index_injective same
 
 /-- Cards are `Fin 52`. -/
 def equivFin : Card ≃ Fin 52 := ⟨index, ofIndex, ofIndex_index, index_ofIndex⟩
@@ -48,7 +51,8 @@ instance : DecidableEq Card := fun a b =>
 
 instance : Fintype Card := Fintype.ofEquiv (Fin 52) equivFin.symm
 
-@[simp] theorem card : Fintype.card Card = 52 := by rw [Fintype.card_congr equivFin, Fintype.card_fin]
+@[simp]
+theorem card : Fintype.card Card = 52 := by rw [Fintype.card_congr equivFin, Fintype.card_fin]
 
 /-- Ordered by index, the engine's derived `Ord` on the byte. -/
 instance : LinearOrder Card := LinearOrder.lift' index index_injective
@@ -74,7 +78,8 @@ theorem index_val (c : Card) : c.index.val = 4 * c.rank.toFin.val + c.suit.toFin
   simp only [rank, suit, Rank.toFin_ofFin, Suit.toFin_ofFin]
   omega
 
-@[simp] theorem rank_of (r : Rank) (u : Suit) : (of r u).rank = r := by
+@[simp]
+theorem rank_of (r : Rank) (u : Suit) : (of r u).rank = r := by
   apply Rank.toFin_injective
   simp only [rank, Rank.toFin_ofFin, index_of]
   apply Fin.ext
@@ -82,7 +87,8 @@ theorem index_val (c : Card) : c.index.val = 4 * c.rank.toFin.val + c.suit.toFin
   simp only
   omega
 
-@[simp] theorem suit_of (r : Rank) (u : Suit) : (of r u).suit = u := by
+@[simp]
+theorem suit_of (r : Rank) (u : Suit) : (of r u).suit = u := by
   apply Suit.toFin_injective
   simp only [suit, Suit.toFin_ofFin, index_of]
   apply Fin.ext
@@ -90,7 +96,8 @@ theorem index_val (c : Card) : c.index.val = 4 * c.rank.toFin.val + c.suit.toFin
   simp only
   omega
 
-@[simp] theorem of_rank_suit (c : Card) : of c.rank c.suit = c := ext (Fin.ext (by rw [index_of, index_val]))
+@[simp]
+theorem of_rank_suit (c : Card) : of c.rank c.suit = c := ext (Fin.ext (by rw [index_of, index_val]))
 
 /-- A card is its rank and its suit. -/
 def equivProd : Card ≃ Rank × Suit :=

@@ -102,13 +102,13 @@ theorem digit_injective : Function.Injective digit := by
 /-- What a suit holds, as one number in the engine's sort order: pocket and board sizes, then their
 lowest ranks, then their highest. -/
 def stat (o : Observation) (u : Suit) : Nat :=
-  let p := o.pocket.of u
+  let p := o.pocket.toHand.of u
   let b := o.board.of u
   ((((p.size * 16 + b.size) * 16 + digit p.minRank) * 16 + digit b.minRank) * 16 + digit p.maxRank) * 16 +
     digit b.maxRank
 
 theorem stat_smul (p : Permutation) (o : Observation) (u : Suit) : stat (p • o) (p.map u) = stat o u := by
-  simp only [stat, Hand.size_of, Hand.minRank_of, Hand.maxRank_of, pocket_smul, board_smul,
+  simp only [stat, Hand.size_of, Hand.minRank_of, Hand.maxRank_of, pocket_smul, Hole.toHand_smul, board_smul,
     Permutation.ranksOf_image]
 
 private theorem card_ranksOf_lt (h : Hand) (u : Suit) : (h.ranksOf u).card < 16 :=
@@ -116,25 +116,27 @@ private theorem card_ranksOf_lt (h : Hand) (u : Suit) : (h.ranksOf u).card < 16 
 
 /-- Suits with equal stats hold the same ranks, in the pocket and on the board. -/
 theorem ranksOf_eq_of_stat {o : Observation} {v w : Suit} (same : stat o v = stat o w) :
-    o.pocket.ranksOf v = o.pocket.ranksOf w ∧ o.board.ranksOf v = o.board.ranksOf w := by
+    o.pocket.toHand.ranksOf v = o.pocket.toHand.ranksOf w ∧ o.board.ranksOf v = o.board.ranksOf w := by
   rcases eq_or_ne v w with rfl | apart
   · exact ⟨rfl, rfl⟩
   simp only [stat, Hand.size_of, Hand.minRank_of, Hand.maxRank_of] at same
-  have := card_ranksOf_lt o.pocket v; have := card_ranksOf_lt o.pocket w
+  have := card_ranksOf_lt o.pocket.toHand v; have := card_ranksOf_lt o.pocket.toHand w
   have := card_ranksOf_lt o.board v; have := card_ranksOf_lt o.board w
-  have := digit_lt (o.pocket.ranksOf v).min; have := digit_lt (o.pocket.ranksOf w).min
+  have := digit_lt (o.pocket.toHand.ranksOf v).min; have := digit_lt (o.pocket.toHand.ranksOf w).min
   have := digit_lt (o.board.ranksOf v).min; have := digit_lt (o.board.ranksOf w).min
-  have := digit_lt (o.pocket.ranksOf v).max; have := digit_lt (o.pocket.ranksOf w).max
+  have := digit_lt (o.pocket.toHand.ranksOf v).max; have := digit_lt (o.pocket.toHand.ranksOf w).max
   have := digit_lt (o.board.ranksOf v).max; have := digit_lt (o.board.ranksOf w).max
-  have pocketCard : (o.pocket.ranksOf v).card = (o.pocket.ranksOf w).card := by omega
+  have pocketCard : (o.pocket.toHand.ranksOf v).card = (o.pocket.toHand.ranksOf w).card := by omega
   have boardCard : (o.board.ranksOf v).card = (o.board.ranksOf w).card := by omega
-  have pocketLow := digit_injective (show digit (o.pocket.ranksOf v).min = digit (o.pocket.ranksOf w).min by omega)
+  have pocketLow := digit_injective
+    (show digit (o.pocket.toHand.ranksOf v).min = digit (o.pocket.toHand.ranksOf w).min by omega)
   have boardLow := digit_injective (show digit (o.board.ranksOf v).min = digit (o.board.ranksOf w).min by omega)
-  have pocketHigh := digit_injective (show digit (o.pocket.ranksOf v).max = digit (o.pocket.ranksOf w).max by omega)
+  have pocketHigh := digit_injective
+    (show digit (o.pocket.toHand.ranksOf v).max = digit (o.pocket.toHand.ranksOf w).max by omega)
   have boardHigh := digit_injective (show digit (o.board.ranksOf v).max = digit (o.board.ranksOf w).max by omega)
   refine ⟨Finset.eq_of_card_le_two pocketCard ?_ pocketLow pocketHigh,
     Finset.eq_of_card_le_two boardCard ?_ boardLow boardHigh⟩
-  · exact o.size_pocket ▸ Hand.card_ranksOf_le _ _
+  · exact o.pocket.size_toHand ▸ Hand.card_ranksOf_le _ _
   · have := Hand.card_ranksOf_add_le o.board apart
     have := o.size_board
     have := o.street.nBoard_le
@@ -246,7 +248,7 @@ theorem canonical_smul (p : Permutation) (o : Observation) : canonical (p • o)
   have onto : ∀ q : Permutation, Function.Surjective q.map := fun q =>
     Finite.injective_iff_surjective.mp fun _ _ => q.map_injective
   have meet : ∀ slot, ∃ v w, (relabeling o).map v = slot ∧ (relabeling (p • o)).map (p.map w) = slot ∧
-      o.pocket.ranksOf v = o.pocket.ranksOf w ∧ o.board.ranksOf v = o.board.ranksOf w := by
+      o.pocket.toHand.ranksOf v = o.pocket.toHand.ranksOf w ∧ o.board.ranksOf v = o.board.ranksOf w := by
     intro slot
     obtain ⟨v, hv⟩ := onto (relabeling o) slot
     obtain ⟨w', hw'⟩ := onto (relabeling (p • o)) slot
@@ -262,11 +264,12 @@ theorem canonical_smul (p : Permutation) (o : Observation) : canonical (p • o)
     exact eq_of_place (below_le_position o v) (position_lt_atMost o v) (place ▸ w₁) (place ▸ w₂)
   have part : ∀ (q : Permutation) (h : Hand) (u : Suit), (q.image h).ranksOf (q.map u) = h.ranksOf u :=
     Permutation.ranksOf_image
-  refine ext (Hand.eq_of_ranksOf fun slot => ?_) (Hand.eq_of_ranksOf fun slot => ?_) <;>
+  refine ext (Hole.ext (Hand.eq_of_ranksOf fun slot => ?_)) (Hand.eq_of_ranksOf fun slot => ?_) <;>
     obtain ⟨v, w, hv, hw, pocket, board⟩ := meet slot
-  · calc _ = (p • o).pocket.ranksOf (p.map w) := by rw [canonical, pocket_smul, ← hw, part]
-      _ = o.pocket.ranksOf v := by rw [pocket_smul, part, pocket]
-      _ = _ := by rw [canonical, pocket_smul, ← hv, part]
+  · calc _ = (p • o).pocket.toHand.ranksOf (p.map w) := by
+          rw [canonical, pocket_smul, Hole.toHand_smul, ← hw, part]
+      _ = o.pocket.toHand.ranksOf v := by rw [pocket_smul, Hole.toHand_smul, part, pocket]
+      _ = _ := by rw [canonical, pocket_smul, Hole.toHand_smul, ← hv, part]
   · calc _ = (p • o).board.ranksOf (p.map w) := by rw [canonical, board_smul, ← hw, part]
       _ = o.board.ranksOf v := by rw [board_smul, part, board]
       _ = _ := by rw [canonical, board_smul, ← hv, part]

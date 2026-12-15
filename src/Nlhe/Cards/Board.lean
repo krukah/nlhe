@@ -14,7 +14,7 @@ structure Board where
     , l.Nodup
     ∧ (Street.ofBoard? l.length).isSome
     ∧ hand = .ofList l
-    ∧ perm = .of l
+    ∧ perm = .of     l
 
 namespace Board
 

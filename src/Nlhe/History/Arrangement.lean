@@ -81,7 +81,7 @@ def observation? (a : Arrangement) : Option Observation :=
   Observation.ofHands? (Hand.ofList a.pocket) (Hand.ofList a.board)
 
 /-- Pocket then board, each in card order: the engine's `From<Observation>`. -/
-def ofObservation (o : Observation) : Arrangement := ofList (o.pocket.cards ++ o.board.cards)
+def ofObservation (o : Observation) : Arrangement := ofList (o.pocket.toHand.cards ++ o.board.cards)
 
 /-- Every suit relabelled, order kept: the engine's `permute_by`. -/
 def permuteBy (a : Arrangement) (p : Permutation) : Arrangement :=
