@@ -7,10 +7,7 @@ variable
   {I : Type}
   {E : Type}
   {P : Type}
-  [Fintype E]
   [Nonempty E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- A rational tree's value, cast, is its game's value under the cast strategy. -/

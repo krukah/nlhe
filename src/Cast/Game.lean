@@ -7,10 +7,7 @@ variable
   {I : Type}
   {E : Type}
   {P : Type}
-  [Fintype E]
   [Nonempty E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- The game a rational tree stands for: its rewards cast to the reals, its chance weights cast and normalized as

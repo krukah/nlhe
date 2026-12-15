@@ -7,9 +7,6 @@ variable
   {I : Type}
   {E : Type}
   {P : Type}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- The lists a rational walk folds over are the library's: every infoset, every edge once, each menu once, the
