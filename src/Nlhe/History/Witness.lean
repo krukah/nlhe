@@ -4,13 +4,15 @@ import Nlhe.History.Recall
 namespace Nlhe
 
 /-- The engine's `Witness`: a hand from one seat's view, its own cards and the board as dealt,
-the actions after the blinds, the chips behind (the engine's `stacks`) and the button. -/
+the actions after the blinds, the chips behind (the engine's `stacks`) and the button, at a table
+of at most `maxSeats`. -/
 structure Witness (n : Nat) where
   pov : Turn n
   behind : Vector Chips n
   dealer : Fin n
   actions : List Action
   reveals : Arrangement
+  few : n ≤ maxSeats := by decide
   deriving DecidableEq
 
 namespace Witness
@@ -19,8 +21,8 @@ variable {n : Nat} (w : Witness n)
 
 /-- The start of a hand, 100bb deep with seat 0 on the button: the engine's `initial_with`
 under its defaults. -/
-def initial [NeZero n] (pov : Turn n) (reveals : Arrangement) : Witness n :=
-  ⟨pov, .replicate n buyin, 0, [], reveals⟩
+def initial [NeZero n] (pov : Turn n) (reveals : Arrangement) (few : n ≤ maxSeats := by decide) : Witness n :=
+  ⟨pov, .replicate n buyin, 0, [], reveals, few⟩
 
 def withPov (pov : Turn n) : Witness n := { w with pov }
 
@@ -31,15 +33,24 @@ def arr : Arrangement := w.reveals
 /-- The seat's observation. -/
 def seen : Observation := w.arr.observation
 
+/-- Deals each listed seat but `pov` a hole off the deck, lowest cards first; the deck holds two
+cards a seat, so it never runs out. -/
+def dealOthers (pov : Turn n) : (seats : List (Fin n)) → (d : Deck) → 2 * seats.length ≤ d.size → Game n → Game n
+  | [], _, _, g => g
+  | i :: rest, d, room, g =>
+    have two : 2 ≤ d.size := by simp at room; omega
+    if pov = .choice i then dealOthers pov rest d (by simp at room; omega) g
+    else
+      dealOthers pov rest (d.lowestHole two).2 (by rw [Deck.size_lowestHole]; simp at room; omega)
+        (g.deal i (d.lowestHole two).1)
+
 /-- The hand before the blinds: the seat's own hole everywhere, then every other seat dealt
-off the deck it cannot see, lowest cards first. -/
+off the deck it cannot see, lowest cards first. Ten seats take at most twenty of the forty-five
+cards left. -/
 def base : Game n :=
-  let deal := fun (acc : Game n × Deck) (i : Fin n) =>
-    if w.pov = .choice i then acc
-    else match acc.2.lowestHole? with
-      | some (hole, rest) => (acc.1.deal i hole, rest)
-      | none => acc
-  ((List.finRange n).foldl deal (Game.preblind w.dealer w.behind (.replicate n w.arr.pocket), w.arr.deck)).1
+  dealOthers w.pov (List.finRange n) w.arr.deck
+    (by have := w.few; have := w.arr.le_size_deck; simp only [List.length_finRange, maxSeats] at *; omega)
+    (Game.preblind w.dealer w.behind (.replicate n w.arr.pocket))
 
 instance : Recall (Witness n) n where
   root w := w.base.post.post
@@ -92,8 +103,9 @@ def undo : Witness n := recoil 4 { w with actions := w.actions.dropLast }
 def reset : Witness n := { w with actions := [] }
 
 /-- A seat's view of a line: the engine's `try_arrange`. -/
-def tryArrange [NeZero n] (pov : Turn n) (reveals : Arrangement) (actions : List Action) : Option (Witness n) :=
-  actions.foldlM (fun w a => w.push? a) (initial pov reveals)
+def tryArrange [NeZero n] (pov : Turn n) (reveals : Arrangement) (actions : List Action)
+    (few : n ≤ maxSeats := by decide) : Option (Witness n) :=
+  actions.foldlM (fun w a => w.push? a) (initial pov reveals few)
 
 /-- The decisions on one street. -/
 def decisions (s : Street) : List Action :=
@@ -154,10 +166,10 @@ def ofWitness (w : Witness n) (hole : Hole) : Perfect n :=
   ⟨fixed.post.post, w.actions⟩
 
 /-- One seat's view: its own hole and the board as the draws dealt it. -/
-def erase [NeZero n] (p : Perfect n) (hero : Fin n) : Option (Witness n) :=
+def erase [NeZero n] (p : Perfect n) (hero : Fin n) (few : n ≤ maxSeats := by decide) : Option (Witness n) :=
   do
   let reveals ← Arrangement.ofParts? (p.root.seat hero).cards (← Board.ofList? (Recall.dealt p))
-  Witness.tryArrange (.choice hero) reveals (p.actions.filter Action.isChoice)
+  Witness.tryArrange (.choice hero) reveals (p.actions.filter Action.isChoice) few
 
 end Perfect
 

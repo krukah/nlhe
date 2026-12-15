@@ -6,6 +6,9 @@ import Nlhe.Table.Turn
 
 namespace Nlhe
 
+/-- The most seats a table has: ten. -/
+abbrev maxSeats : Nat := 10
+
 /-- The memoryless state of a No-Limit Hold'em hand between `n` players: the present, and
 nothing of the path that reached it. The dealer is a seat that exists, so the table is never
 empty. -/
