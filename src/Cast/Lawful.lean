@@ -27,7 +27,6 @@ structure
 /-- A lawful table reads back what was stored in it, at every legal edge. -/
 theorem
   Rules.Lawful.get_tabulate
-    [DecidableEq I]
     [DecidableEq E]
     {rules  : Rules I E P}
     {past   : Past I}

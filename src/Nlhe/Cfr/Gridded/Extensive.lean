@@ -12,6 +12,7 @@ def Decision (r : Regime) : Type := { x : Node r 2 // x.menu ≠ [] }
 
 /-- A decision's menu is its edges, and it belongs to the seat to act. -/
 noncomputable instance (r : Regime) : Info (Decision r) Edge (Fin 2) where
+  decideI := Classical.decEq _
   menu x := x.val.menu.toFinset
   player x := x.val.game.actorIdx
   nonempty x := List.toFinset_nonempty_iff _ |>.mpr x.property

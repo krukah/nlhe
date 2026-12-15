@@ -10,7 +10,6 @@ variable
   {P         : Type}
   [Nonempty E]
   [Info I E P]
-  [DecidableEq I]
   [DecidableEq E]
   {rules     : Rules I E P}
   {tree      : Tree I E P}
