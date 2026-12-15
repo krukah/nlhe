@@ -34,3 +34,9 @@ private def board (s : String) : Board := (Board.ofList? (cards s)).getD .empty
 #guard (board "Qh5dTdAh2c").toHand = Hand.ofList (cards "Qh5dTdAh2c")
 -- a repeated card or a size no street shows is not a board
 #guard (Board.ofList? (cards "QhQhTd")).isNone ∧ (Board.ofList? (cards "Qh5d")).isNone
+
+-- a sequence is its set and its order: three cards have six orders, each arranging them apart
+#guard ((cards "Qh5dTd").permutations.filterMap fun l =>
+  if valid : l.Nodup ∧ l.length ≤ 5 then some (HandSeq.equivList.symm ⟨l, valid⟩).order.1 else none).dedup.length = 6
+#guard let s := HandSeq.equivList.symm ⟨cards "Qh5dTd", by decide, by decide⟩
+  s.toList = cards "Qh5dTd" ∧ s.toHand = Hand.ofList (cards "5dTdQh")

@@ -1,4 +1,5 @@
 import Nlhe.Cards.Hand
+import Mathlib.Data.List.Perm.Basic
 
 namespace Nlhe
 
@@ -71,6 +72,61 @@ theorem pick_code {l s : List Card} (sorted : s.Pairwise (· < ·)) (perm : l.Pe
     refine ih (sorted.sublist (List.erase_sublist)) ?_
     simpa using perm.erase c
 
+/-- In an ascending list, the cards below the `k`-th are the `k` before it. -/
+private theorem countP_eraseIdx {s : List Card} (sorted : s.Pairwise (· < ·)) {k : Nat} (lt : k < s.length) :
+    (s.eraseIdx k).countP (· < s[k]) = k := by
+  rw [List.eraseIdx_eq_take_drop_succ, List.countP_append]
+  have before : (s.take k).countP (· < s[k]) = k := by
+    rw [List.countP_eq_length.mpr, List.length_take, min_eq_left lt.le]
+    intro x held
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem held
+    rw [List.length_take] at hj
+    simpa [List.getElem_take] using List.pairwise_iff_getElem.mp sorted j k (by omega) lt (by omega)
+  have after : (s.drop (k + 1)).countP (· < s[k]) = 0 := by
+    rw [List.countP_eq_zero]
+    intro x held below
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem held
+    rw [List.length_drop] at hj
+    have := List.pairwise_iff_getElem.mp sorted k (k + 1 + j) lt (by omega) (by omega)
+    simp only [List.getElem_drop, decide_eq_true_eq] at below
+    exact absurd (lt_trans this below) (lt_irrefl _)
+  rw [before, after, Nat.add_zero]
+
+/-- Every code below `n!` picks an ordering of the `n` cards. -/
+theorem perm_pick {s : List Card} {code : Nat} (small : code < s.length.factorial) :
+    (pick s.length s code).Perm s := by
+  induction h : s.length generalizing s code with
+  | zero => simp_all [pick]
+  | succ n ih =>
+    rw [h] at small
+    have lt : code / n.factorial < s.length := by
+      rw [h, Nat.div_lt_iff_lt_mul (Nat.factorial_pos _)]
+      rwa [Nat.factorial_succ] at small
+    simp only [pick, List.getElem?_eq_getElem lt]
+    refine List.Perm.trans (List.Perm.cons _ (ih ?_ ?_)) (List.getElem_cons_eraseIdx_perm lt)
+    · rw [List.length_eraseIdx_of_lt lt, h]; exact Nat.mod_lt _ (Nat.factorial_pos _)
+    · rw [List.length_eraseIdx_of_lt lt, h]; rfl
+
+/-- Every code below `n!` is the code of the ordering it picks. -/
+theorem code_pick {s : List Card} (sorted : s.Pairwise (· < ·)) {code : Nat} (small : code < s.length.factorial) :
+    Lehmer.code (pick s.length s code) = code := by
+  induction h : s.length generalizing s code with
+  | zero => simp_all [pick, Lehmer.code]
+  | succ n ih =>
+    rw [h] at small
+    have lt : code / n.factorial < s.length := by
+      rw [h, Nat.div_lt_iff_lt_mul (Nat.factorial_pos _)]
+      rwa [Nat.factorial_succ] at small
+    have len : (s.eraseIdx (code / n.factorial)).length = n := by rw [List.length_eraseIdx_of_lt lt, h]; rfl
+    have mod : code % n.factorial < (s.eraseIdx (code / n.factorial)).length.factorial := by
+      rw [len]; exact Nat.mod_lt _ (Nat.factorial_pos _)
+    have rest := perm_pick mod
+    rw [len] at rest
+    simp only [pick, List.getElem?_eq_getElem lt, Lehmer.code]
+    rw [rest.length_eq, len, rest.countP_eq, countP_eraseIdx sorted lt,
+      ih (sorted.sublist (List.eraseIdx_sublist _ _)) mod len]
+    exact Nat.div_add_mod' code n.factorial
+
 end Lehmer
 
 /-- A hand's cards come out ascending. -/
@@ -123,6 +179,47 @@ theorem arrange_of {cards : List Card} (nodup : cards.Nodup) (short : cards.leng
   have perm := perm_cards nodup
   rw [arrange, toNat_of short, ← Hand.length_cards, ← perm.length_eq]
   exact pick_code (Hand.cards_sorted _) perm
+
+/-- The code as a number. -/
+def toNat (p : Lehmer) : Nat := p.byte.toNat
+
+theorem toNat_injective : Function.Injective toNat := fun a b same => by
+  obtain ⟨a, _⟩ := a; obtain ⟨b, _⟩ := b
+  simp only [toNat] at same
+  simp only [ofByte.injEq]; exact UInt8.toNat_inj.mp same
+
+/-- The orders of `k` cards: the codes below `k!`. -/
+abbrev Order (k : Nat) := {p : Lehmer // p.toNat < k.factorial}
+
+/-- No reordering is an order of any size. -/
+def Order.identity (k : Nat) : Order k := ⟨Lehmer.identity, Nat.factorial_pos k⟩
+
+theorem perm_arrange (h : Hand) (p : Order h.size) : (p.1.arrange h).Perm h.cards := by
+  have := perm_pick (s := h.cards) (code := p.1.toNat) (by rw [Hand.length_cards]; exact p.2)
+  rwa [Hand.length_cards] at this
+
+theorem of_arrange (h : Hand) (small : h.size ≤ 5) (p : Order h.size) : Lehmer.of (p.1.arrange h) = p.1 := by
+  apply toNat_injective
+  have len : (p.1.arrange h).length ≤ 5 := by rw [(perm_arrange h p).length_eq, Hand.length_cards]; exact small
+  rw [toNat, toNat_of len, arrange]
+  have := code_pick (Hand.cards_sorted h) (code := p.1.toNat) (by rw [Hand.length_cards]; exact p.2)
+  rwa [Hand.length_cards] at this
+
+/-- A sequence of a hand's cards is that hand. -/
+theorem ofList_eq_of_perm {h : Hand} {l : List Card} (perm : l.Perm h.cards) : Hand.ofList l = h :=
+  Hand.toFinset_injective (by rw [Hand.toFinset_ofList, List.toFinset_eq_of_perm _ _ perm, Hand.toFinset_cards])
+
+/-- The orders of a hand of at most five cards are its arrangements: an order is exactly a Lehmer
+code. -/
+def orders (h : Hand) (small : h.size ≤ 5) : Order h.size ≃ {l : List Card // l.Perm h.cards} where
+  toFun p := ⟨p.1.arrange h, perm_arrange h p⟩
+  invFun l := ⟨Lehmer.of l.1, by
+    have len : l.1.length = h.size := by rw [l.2.length_eq, Hand.length_cards]
+    rw [toNat, toNat_of (by omega), ← len]; exact code_lt _⟩
+  left_inv p := Subtype.ext (of_arrange h small p)
+  right_inv l := Subtype.ext (by
+    have := arrange_of (l.2.nodup_iff.mpr (Hand.nodup_cards h)) (by rw [l.2.length_eq, Hand.length_cards]; omega)
+    rwa [ofList_eq_of_perm l.2] at this)
 
 end Lehmer
 

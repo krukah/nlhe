@@ -49,13 +49,14 @@ minutes once.
 | `Strength` | private `UInt32`, `ranking key * 8192 + kicker mask` | `Strength ≃ Ranking × Kickers`, `LinearOrder` by the word | |
 | `Kickers` | private `UInt16` below `2^13`, bit per rank | `Kickers ≃ Fin 8192` | |
 | `Lehmer` | private `UInt8` below `120`, the Lehmer code of a deal order | `arrange_of`: a sequence of up to five distinct cards is its hand arranged by its code | |
-| `Board` | private `Hand` word and `Lehmer` byte, as the engine's `HandSeq` | `Board ≃ {l : List Card // l.Nodup ∧ a street shows l.length}` | `street` from the word's popcount |
+| `HandSeq` | private `Hand` word and `Lehmer` byte below the size factorial | `HandSeq ≃ Σ h : {h // h.size ≤ 5}, Lehmer.Order h.size`, `HandSeq ≃ {l : List Card // l.Nodup ∧ l.length ≤ 5}` | |
+| `Board` | private `HandSeq` of a street's size, as the engine's `Board(HandSeq)` | `Board ≃ Σ h : {h // a street's size}, Lehmer.Order h.size`, `Board ≃ {l : List Card // l.Nodup ∧ a street shows l.length}` | `street` from the word's popcount |
 | `Edge` | private `UInt8` code `1..19` | `Edge ≃ Edge.Shape`, an inductive of 19 shapes | predicates on the byte |
 | `Path w` | private `Vector UInt64 w`, twelve 5-bit edges a word | `Path w ≃ {l : List Edge // l.length ≤ 12 * w}` | |
 | `Live` | private `UInt16`, bit per seat | `Live.toFinset`, injective | |
 | `Field n` | `Option (Live × Fin n)`, empty heads-up | `Field n ≃ Live × Fin n` above heads-up | |
 | `Abstraction` | private `UInt16`, street in the high byte, bucket in the low | `Abstraction ≃ Σ s : Street, Fin s.nAbstractions`; `index : Fin street.nAbstractions` | |
-| `Arrangement` | private `Hole` and `Board`, apart | `Arrangement ≃ {x : Hole × Board // apart}`; `observation` total | |
+| `Arrangement` | private `Observation` and `Lehmer` order of its board, as the engine's `ObservationSeq` | `Arrangement ≃ Σ o : Observation, Lehmer.Order o.board.size`, `Arrangement ≃ {x : Hole × Board // apart}` | |
 
 Every `Hand` operation has a lemma through `toFinset`: `empty`, `full`, `ofCard`, `union`,
 `inter`, `complement`, `remove` (`erase`), `overlaps` (`¬Disjoint`), `subset` (`⊆`), `of`
@@ -71,9 +72,20 @@ it: a pocket is a `Hole`, settlements are a `Vector Settlement n` (`payoff` inde
 hero and a raiser are `Fin n` (with `Option` where the engine writes a sentinel), a bucket index is
 a `Fin`, `Strength.of` takes a proof the hand holds a card (`Strength.ofHole` for a hole and a
 board), `Board.upto` and `Permutation.comp` are total. The engine's `Arrangement` is seven optional
-cards whose hole order is presentation only; here it is a `Hole` and a `Board`, so its
-`observation` and `street` never fail and `justify` is total (`street_justify`). Hole cards show
-low to high.
+cards whose hole order is presentation only; here it is an `Observation` and the board's order,
+so its `observation` and `street` never fail and `justify` is total (`street_justify`). Hole cards
+show low to high. `Game.arrangement` is total given `Game.Apart`, which every reachable hand has.
+A `Witness` sits at a table of at most `maxSeats`, ten, so its deal of the other holes never runs
+out (`dealOthers`, `Arrangement.le_size_deck`).
+
+### Order is a `Lehmer`
+
+A type keeps an order exactly when it holds a `Lehmer`. `Hand`, `Hole` and `Observation` hold
+none and are sets; `HandSeq`, `Board` and `Arrangement` hold one beside the set they order, and
+each is equivalent to a sigma type of that set and a `Lehmer.Order` of its size, the codes below
+`size!`. `Lehmer.orders` closes the loop: for a hand of at most five cards, its orders are exactly
+its arrangements, `Lehmer.Order h.size ≃ {l : List Card // l.Perm h.cards}` (`code_pick`,
+`perm_pick`). Forgetting the order is the first projection: `toHand`, `observation`.
 
 The `Fintype` instances on `Hand` and `Hole` are `noncomputable`: they exist for proofs, and a
 compiled program would otherwise enumerate 2^52 hands at startup.
@@ -203,6 +215,9 @@ No `sorry`; the axioms are Lean's standard three (`propext`, `Classical.choice`,
 | `Node.zero_sum`, `Node.follow_legal` | Every node of the bet-grid game reached from the root plays legal actions, so is zero-sum |
 | `Node.zerosum_extensive` | The bet-grid game folded into `Mccfr`'s `Game` over `Decision` infosets is `Game.Zerosum` |
 | `Lehmer.pick_code`, `Lehmer.arrange_of`, `Hand.cards_sorted` | A deal order survives its Lehmer code, for any number of distinct cards |
+| `Lehmer.code_pick`, `Lehmer.perm_pick`, `Lehmer.orders` | Every code below `k!` is an order of `k` cards, and the orders of a hand are its arrangements |
+| `Game.cards_act`, `Game.Apart.reachable`, `Game.apart_of_reachable`, `Node.apart` | No action changes a hole; no reachable hand has a hole card on the board |
+| `Deck.size_lowestHole`, `Arrangement.le_size_deck`, `Witness.dealOthers` | Ten seats never exhaust the deck a witness deals from |
 | `Board.advance?_some`, `Game.overlaps_board` | A legal deal is fresh and lands on the next street |
 | `Edge.equivShape`, `Path.equivList`, `Path.unpack_wordOf` | The byte and the packed words lose nothing |
 | `Hindsight.unpack_words` (each lookback) | Every lookback's key words decode back to it |
@@ -246,8 +261,6 @@ Two games implement `Rules`:
   `Size.translate` reads that as the engine's empty cell, the pot. `Game.translate` never reaches it.
 - `Arrangement` forgets the order of the two hole cards (the engine shuffles it for display);
   `Arrangement.ofList?` refuses what the engine's `observation()` would panic on.
-- `Game.arrangement?` is partial: a seat's hole and the board sharing a card is not ruled out by
-  `Game`'s type.
 - Randomness is an argument: `Translation.resolve` takes the uniform draw `harmonic` would make.
 
 ## Not here yet

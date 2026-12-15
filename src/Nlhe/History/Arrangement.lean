@@ -5,31 +5,62 @@ import Nlhe.Table.Game
 
 namespace Nlhe
 
-/-- The engine's `Arrangement`: the hole, then the board in the order dealt. The engine keeps up to
-seven cards in a row; the order within the hole is only presentation, so here the hole is a set,
-a `Hole` word, and the board a `Board`, which keeps its deal order. None shared. -/
+/-- The engine's `Arrangement`, laid out as its `ObservationSeq`: what the seat sees, an
+`Observation`, and the order the board was dealt in, a `Lehmer` code. The engine keeps up to seven
+cards in a row, but the order within the hole is only presentation: a hole has no `Lehmer`, so it
+has no order, and the board has one, so it keeps its deal order. -/
 structure Arrangement where
-  private ofParts ::
-  private hole : Hole
-  private board' : Board
-  private apart : hole.toHand.overlaps board'.toHand = false
+  private ofSeq ::
+  private seen : Observation
+  private perm : Lehmer.Order seen.board.size
 
 namespace Arrangement
 
 private theorem overlaps_false {a b : Hand} : a.overlaps b = false ↔ Disjoint a.toFinset b.toFinset := by
   rw [← Bool.not_eq_true, Hand.overlaps_iff, not_not]
 
+/-- What the cards show their holder, order forgotten: the engine's `observation`. -/
+def observation (a : Arrangement) : Observation := a.seen
+
+/-- The deal order of the board. -/
+def order (a : Arrangement) : Lehmer.Order a.observation.board.size := a.perm
+
+/-- An arrangement is an observation and an order of its board. -/
+def equivSigma : Arrangement ≃ Σ o : Observation, Lehmer.Order o.board.size where
+  toFun a := ⟨a.observation, a.order⟩
+  invFun x := ⟨x.1, x.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
 /-- The hole: the engine's `pocket`. -/
-def pocket (a : Arrangement) : Hole := a.hole
+def pocket (a : Arrangement) : Hole := a.seen.pocket
 
 /-- The board as dealt: the engine's `public` (a Lean keyword). -/
-def board (a : Arrangement) : Board := a.board'
+def board (a : Arrangement) : Board := Board.equivSigma.symm ⟨⟨a.seen.board, a.seen.sized⟩, a.perm⟩
+
+@[simp] theorem pocket_observation (a : Arrangement) : a.observation.pocket = a.pocket := rfl
+
+@[simp] theorem board_observation (a : Arrangement) : a.observation.board = a.board.toHand := rfl
+
+theorem apart (a : Arrangement) : a.pocket.toHand.overlaps a.board.toHand = false := a.seen.overlaps_pocket_board
 
 theorem disjoint (a : Arrangement) : Disjoint a.pocket.toHand.toFinset a.board.toHand.toFinset :=
   overlaps_false.mp a.apart
 
-@[ext] theorem ext {a b : Arrangement} (pocket : a.pocket = b.pocket) (board : a.board = b.board) : a = b := by
-  cases a; cases b; simp_all [Arrangement.pocket, Arrangement.board]
+/-- Arrangements are a hole and a board, none shared. -/
+def equivParts : Arrangement ≃ {x : Hole × Board // x.1.toHand.overlaps x.2.toHand = false} where
+  toFun a := ⟨(a.pocket, a.board), a.apart⟩
+  invFun x := ⟨Observation.equivParts.symm ⟨(x.1.1, x.1.2.toHand), x.1.2.sized_toHand, x.2⟩, x.1.2.order⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- A hole and a board, none shared. -/
+private def ofParts (pocket : Hole) (board : Board) (apart : pocket.toHand.overlaps board.toHand = false) :
+    Arrangement :=
+  equivParts.symm ⟨(pocket, board), apart⟩
+
+@[ext] theorem ext {a b : Arrangement} (pocket : a.pocket = b.pocket) (board : a.board = b.board) : a = b :=
+  equivParts.injective (Subtype.ext (Prod.ext pocket board))
 
 instance : DecidableEq Arrangement := fun a b =>
   if same : a.pocket = b.pocket ∧ a.board = b.board then isTrue (ext same.1 same.2)
@@ -37,14 +68,7 @@ instance : DecidableEq Arrangement := fun a b =>
 
 /-- A hole and a board, if they share no card. -/
 def ofParts? (pocket : Hole) (board : Board) : Option Arrangement :=
-  if apart : pocket.toHand.overlaps board.toHand = false then some ⟨pocket, board, apart⟩ else none
-
-/-- Arrangements are a hole and a board, none shared. -/
-def equivParts : Arrangement ≃ {x : Hole × Board // x.1.toHand.overlaps x.2.toHand = false} where
-  toFun a := ⟨(a.pocket, a.board), a.apart⟩
-  invFun x := ⟨x.1.1, x.1.2, x.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
+  if apart : pocket.toHand.overlaps board.toHand = false then some (ofParts pocket board apart) else none
 
 /-- Two hole cards, then the board as dealt: the engine's `From<Vec<Card>>`, checked. -/
 def ofList? : List Card → Option Arrangement
@@ -107,35 +131,25 @@ private theorem enough (a : Arrangement) (s : Street) : s.nBoard ≤ a.board.str
 
 /-- Dealt on to `s` off the deck, lowest cards first, or cut back to it: the engine's `justify`. -/
 def justify (a : Arrangement) (s : Street) : Arrangement :=
-  ⟨a.pocket, a.board.fill s a.deck.toHand a.board_apart_deck (a.enough s), by
+  ofParts a.pocket (a.board.fill s a.deck.toHand a.board_apart_deck (a.enough s)) (by
     rw [overlaps_false]
     refine Finset.disjoint_of_subset_right (Board.toFinset_fill_subset _ _ _ _ _) ?_
     rw [Finset.disjoint_union_right, deck, Deck.toHand_ofHand, Hand.toFinset_complement, toHand,
       Hand.toFinset_union]
-    exact ⟨a.disjoint, disjoint_compl_right_iff.mpr Finset.subset_union_left⟩⟩
+    exact ⟨a.disjoint, disjoint_compl_right_iff.mpr Finset.subset_union_left⟩)
 
 @[simp] theorem street_justify (a : Arrangement) (s : Street) : (a.justify s).street = s :=
   Board.street_fill _ _ _ a.board_apart_deck (a.enough s)
 
-/-- What the cards show their holder, the order forgotten: the engine's `observation`. -/
-def observation (a : Arrangement) : Observation :=
-  Observation.equivParts.symm ⟨(a.pocket, a.board.toHand), a.board.sized_toHand, a.apart⟩
+/-- The board low to high, the identity order: the engine's `From<Observation>`. -/
+def ofObservation (o : Observation) : Arrangement := ⟨o, .identity _⟩
 
-@[simp] theorem pocket_observation (a : Arrangement) : a.observation.pocket = a.pocket := rfl
-
-@[simp] theorem board_observation (a : Arrangement) : a.observation.board = a.board.toHand := rfl
-
-/-- The hole, then the board low to high: the engine's `From<Observation>`. -/
-def ofObservation (o : Observation) : Arrangement :=
-  ⟨o.pocket, .ofHand o.board o.sized, by rw [Board.toHand_ofHand]; exact o.overlaps_pocket_board⟩
-
-@[simp] theorem observation_ofObservation (o : Observation) : (ofObservation o).observation = o :=
-  Observation.ext rfl (Board.toHand_ofHand _ o.sized)
+@[simp] theorem observation_ofObservation (o : Observation) : (ofObservation o).observation = o := rfl
 
 /-- Every suit relabelled, order kept: the engine's `permute_by`. -/
 def permuteBy (a : Arrangement) (p : Permutation) : Arrangement :=
-  ⟨p • a.pocket, a.board.permute p, by
-    rw [Hole.toHand_smul, Board.toHand_permute, Observation.image_overlaps]; exact a.apart⟩
+  ofParts (p • a.pocket) (a.board.permute p) (by
+    rw [Hole.toHand_smul, Board.toHand_permute, Observation.image_overlaps]; exact a.apart)
 
 @[simp] theorem observation_permuteBy (a : Arrangement) (p : Permutation) :
     (a.permuteBy p).observation = p • a.observation :=
@@ -150,7 +164,7 @@ def normalizeSuits (a : Arrangement) : Arrangement := a.permuteBy a.observation.
 /-- Canonical suits, then each street low to high: the engine's `canonical`. -/
 def canonical (a : Arrangement) : Arrangement :=
   let suited := a.normalizeSuits
-  ⟨suited.pocket, suited.board.sortStreets, by rw [Board.toHand_sortStreets]; exact suited.apart⟩
+  ofParts suited.pocket suited.board.sortStreets (by rw [Board.toHand_sortStreets]; exact suited.apart)
 
 @[simp] theorem observation_canonical (a : Arrangement) :
     a.canonical.observation = a.observation.relabeling • a.observation :=
@@ -162,10 +176,7 @@ instance : ToString Arrangement := ⟨fun a => " ".intercalate (a.vec.map toStri
 instance : Repr Arrangement := ⟨fun a _ => toString a⟩
 
 /-- The engine's default: the lowest hole and no board. -/
-instance : Inhabited Arrangement :=
-  ⟨⟨default, .empty, by
-    rw [overlaps_false, Board.toHand_eq, Board.toList_empty, Hand.toFinset_ofList]
-    exact Finset.disjoint_empty_right _⟩⟩
+instance : Inhabited Arrangement := ⟨ofObservation default⟩
 
 end Arrangement
 

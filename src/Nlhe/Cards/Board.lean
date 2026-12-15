@@ -1,60 +1,66 @@
-import Nlhe.Cards.Lehmer
+import Nlhe.Cards.HandSeq
 import Nlhe.Cards.Permutation
 import Nlhe.Cards.Street
 
 namespace Nlhe
 
-/-- The community cards, laid out as the engine's `Board(HandSeq)`: the set as a `Hand` word and
-the deal order as a `Lehmer` byte. Its model is the sequence dealt: no card twice, and as many as
-a street shows. -/
+/-- The community cards, laid out as the engine's `Board(HandSeq)`: a `HandSeq`, the set as a
+`Hand` word and the deal order as a `Lehmer` byte, of as many cards as a street shows. -/
 structure Board where
-  private ofParts ::
-  private hand : Hand
-  private perm : Lehmer
-  private valid : ∃ l : List Card
-    , l.Nodup
-    ∧ (Street.ofBoard? l.length).isSome
-    ∧ hand = .ofList l
-    ∧ perm = .of     l
+  private ofSeq ::
+  private seq : HandSeq
+  private sized : (Street.ofBoard? seq.toHand.size).isSome
 
 namespace Board
 
-/-- The board as a sequence of size `0`, `3`, `4` or `5` is a board. -/
-private def ofValid (l : List Card) (nodup : l.Nodup) (sized : (Street.ofBoard? l.length).isSome) : Board :=
-  ⟨.ofList l, .of l, l, nodup, sized, rfl, rfl⟩
-
-/-- The cards in deal order: the engine's `cards()`. -/
-def toList (b : Board) : List Card := b.perm.arrange b.hand
+private def hand (b : Board) : Hand := b.seq.toHand
 
 private theorem short {l : List Card} (sized : (Street.ofBoard? l.length).isSome) : l.length ≤ 5 := by
   obtain ⟨s, eq⟩ := Option.isSome_iff_exists.mp sized
   rw [← Street.nBoard_of_ofBoard? eq]; exact s.nBoard_le
 
+/-- The board as a sequence of size `0`, `3`, `4` or `5` is a board. -/
+private def ofValid (l : List Card) (nodup : l.Nodup) (sized : (Street.ofBoard? l.length).isSome) : Board :=
+  ⟨.ofList l nodup (short sized), by
+    rw [← HandSeq.length_toList, HandSeq.toList_ofList]; exact sized⟩
+
+/-- The cards in deal order: the engine's `cards()`. -/
+def toList (b : Board) : List Card := b.seq.toList
+
 private theorem toList_ofValid (l : List Card) (nodup : l.Nodup) (sized : (Street.ofBoard? l.length).isSome) :
     (ofValid l nodup sized).toList = l :=
-  Lehmer.arrange_of nodup (short sized)
+  HandSeq.toList_ofList l nodup (short sized)
 
 private theorem spec (b : Board) : b.toList.Nodup ∧ (Street.ofBoard? b.toList.length).isSome ∧
-    b.hand = .ofList b.toList ∧ b.perm = .of b.toList := by
-  obtain ⟨hand, perm, l, nodup, sized, eh, ep⟩ := b
-  have : (⟨hand, perm, l, nodup, sized, eh, ep⟩ : Board) = ofValid l nodup sized := by subst eh ep; rfl
-  rw [this, toList_ofValid]
-  exact ⟨nodup, sized, rfl, rfl⟩
+    b.hand = .ofList b.toList :=
+  ⟨b.seq.nodup_toList, by rw [toList, HandSeq.length_toList]; exact b.sized, b.seq.toHand_eq⟩
 
 theorem nodup_toList (b : Board) : b.toList.Nodup := b.spec.1
 
 theorem ext {a b : Board} (same : a.toList = b.toList) : a = b := by
-  obtain ⟨-, -, ha, pa⟩ := a.spec
-  obtain ⟨-, -, hb, pb⟩ := b.spec
-  obtain ⟨_, _, _⟩ := a; obtain ⟨_, _, _⟩ := b
-  simp only at ha pa hb pb
-  simp only [ofParts.injEq]
-  exact ⟨by rw [ha, hb, same], by rw [pa, pb, same]⟩
+  obtain ⟨a, _⟩ := a; obtain ⟨b, _⟩ := b
+  have : a = b := HandSeq.equivList.injective (Subtype.ext same)
+  subst this; rfl
+
+/-- The board as its sequence: the engine's `HandSeq` inside. -/
+def toSeq (b : Board) : HandSeq := b.seq
+
+/-- The deal order. -/
+def order (b : Board) : Lehmer.Order b.seq.toHand.size := b.seq.order
+
+/-- A board is a set of a street's size and an order of it. -/
+def equivSigma : Board ≃ Σ h : {h : Hand // (Street.ofBoard? h.size).isSome}, Lehmer.Order h.1.size where
+  toFun b := ⟨⟨b.seq.toHand, b.sized⟩, b.seq.order⟩
+  invFun x := ⟨HandSeq.equivSigma.symm ⟨⟨x.1.1, by
+    obtain ⟨s, eq⟩ := Option.isSome_iff_exists.mp x.1.2
+    rw [← Street.nBoard_of_ofBoard? eq]; exact s.nBoard_le⟩, x.2⟩, x.1.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
 
 instance : DecidableEq Board := fun a b => decidable_of_iff (a.toList = b.toList) ⟨ext, fun h => h ▸ rfl⟩
 
 theorem size_hand (b : Board) : b.hand.size = b.toList.length := by
-  rw [b.spec.2.2.1, ← Hand.length_cards, ← (Lehmer.perm_cards b.nodup_toList).length_eq]
+  rw [hand, toList, HandSeq.length_toList]
 
 /-- The street the board shows, read off the popcount of its word: the engine's `street()`. -/
 def street (b : Board) : Street := (Street.ofBoard? b.hand.size).get (by rw [size_hand]; exact b.spec.2.1)
@@ -72,7 +78,7 @@ def cards (b : Board) : Vector Card b.street.nBoard := ⟨b.toList.toArray, by s
 /-- The cards as a set: the engine's `Hand::from(board)`, a field read. -/
 def toHand (b : Board) : Hand := b.hand
 
-theorem toHand_eq (b : Board) : b.toHand = .ofList b.toList := b.spec.2.2.1
+theorem toHand_eq (b : Board) : b.toHand = .ofList b.toList := b.spec.2.2
 
 /-- A sequence of distinct cards a street shows: the engine's `Board::from(&[Card])`, checked. -/
 def ofList? (l : List Card) : Option Board :=
@@ -238,14 +244,6 @@ def sortStreets (b : Board) : Board :=
     (((List.mergeSort_perm _ _).append_right _).trans (by rw [List.take_append_drop]))
 
 @[simp] theorem toHand_sortStreets (b : Board) : b.sortStreets.toHand = b.toHand := toHand_reorder _ _ _
-
-/-- A set of a street's size, low to high. -/
-def ofHand (h : Hand) (sized : (Street.ofBoard? h.size).isSome) : Board :=
-  ofValid h.cards (Hand.nodup_cards h) (by rw [Hand.length_cards]; exact sized)
-
-@[simp] theorem toHand_ofHand (h : Hand) (sized) : (ofHand h sized).toHand = h := by
-  apply Hand.toFinset_injective
-  rw [toHand_eq, ofHand, toList_ofValid, Hand.toFinset_ofList, Hand.toFinset_cards]
 
 theorem sized_toHand (b : Board) : (Street.ofBoard? b.toHand.size).isSome := by
   rw [toHand, size_hand]; exact b.spec.2.1
