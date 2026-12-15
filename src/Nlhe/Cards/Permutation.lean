@@ -37,11 +37,22 @@ def ofImages? (images : Vector Suit 4) : Option Permutation :=
 
 def identity : Permutation := ⟨0⟩
 
+private theorem isSome_comp (p q : Permutation) :
+    (ofImages? (Vector.ofFn fun i => q.map (p.map (Suit.ofFin i)))).isSome := by
+  cases p with
+  | mk i => cases q with
+    | mk j => revert i j; decide
+
 /-- First one, then the other. -/
 def comp (p q : Permutation) : Permutation :=
-  (ofImages? (Vector.ofFn fun i => q.map (p.map (Suit.ofFin i)))).getD identity
+  (ofImages? (Vector.ofFn fun i => q.map (p.map (Suit.ofFin i)))).get (isSome_comp p q)
 
-def inverse (p : Permutation) : Permutation := (all.find? fun q => p.comp q == identity).getD identity
+private theorem isSome_inverse (p : Permutation) : (all.find? fun q => p.comp q == identity).isSome := by
+  cases p with
+  | mk i => revert i; decide
+
+/-- The relabeling that undoes this one. -/
+def inverse (p : Permutation) : Permutation := (all.find? fun q => p.comp q == identity).get (isSome_inverse p)
 
 @[simp] theorem map_identity (suit : Suit) : identity.map suit = suit := by cases suit <;> rfl
 

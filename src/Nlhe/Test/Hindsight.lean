@@ -17,8 +17,10 @@ private def edges (p : Path w) : List Edge := p.toList
 
 -- line.rs
 #guard ([.check, .check].foldl Line.push {}).byte 2 = 0
-#guard let l := [.check, .raise 2, .call].reverse.foldl Line.push {}; l.cappedRaises = 1 ∧ l.raiser 2 = 1 % 2 + 1
-#guard let l := [.raise 2, .raise 5, .shove].reverse.foldl Line.push {}; l.cappedRaises = 2 ∧ l.raiser 2 = 2 % 2 + 1
+#guard let l := [.check, .raise 2, .call].reverse.foldl Line.push {}
+  l.cappedRaises = 1 ∧ (l.raiser 2).map (·.val) = some 1
+#guard let l := [.raise 2, .raise 5, .shove].reverse.foldl Line.push {}
+  l.cappedRaises = 2 ∧ (l.raiser 2).map (·.val) = some 0
 
 -- gist.rs
 #guard let g := Gist.recall 2 40 river
@@ -41,7 +43,7 @@ private def edges (p : Path w) : List Edge := p.toList
   Live.ofUInt16 live.toUInt16 = live ∧ live.count = 3 ∧ live.contains 0 ∧ !live.contains 1 ∧ live.contains 5
 #guard (Live.ofList [5, 0, 2]).seats = [0, 2, 5]
 #guard (default : Field 2).toInt32 = 0
-#guard let f : Field 6 := .new (Live.ofList [0, 3, 4]) 3; f.hero = 3 ∧ f.count = 3
+#guard let f : Field 6 := .new (Live.ofList [0, 3, 4]) 3; f.hero = some 3 ∧ f.count = 3
 -- three-handed: a fold leaves the folder out of the field
 #guard let g : Game 3 := Game.start 0 #v[buyin, buyin, buyin] #v[.placeholder 0, .placeholder 1, .placeholder 2]
   let offset := (g.actorIdx.val + 3 - g.dealer.val) % 3

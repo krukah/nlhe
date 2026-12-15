@@ -20,12 +20,13 @@ def push (l : Line) (e : Edge) : Line where
 /-- Raises, capped at two. -/
 def cappedRaises (l : Line) : Nat := min l.raises 2
 
-/-- Who raised last, as a position on the street counted from one at a table of `n`; zero when
-nobody raised. -/
-def raiser (n : Nat) (l : Line) : Nat := (l.latest.map fun latest => (l.length - 1 - latest) % n + 1).getD 0
+/-- Who raised last, as a position on the street at a table of `n`; none when nobody raised. -/
+def raiser (n : Nat) (l : Line) : Option (Fin n) :=
+  l.latest.bind fun latest => if h : 0 < n then some ⟨(l.length - 1 - latest) % n, Nat.mod_lt _ h⟩ else none
 
-/-- Raises in the low two bits, the raiser above. -/
-def byte (n : Nat) (l : Line) : Nat := l.cappedRaises ||| l.raiser n <<< 2
+/-- Raises in the low two bits, the raiser above counted from one, zero for nobody: the engine's
+byte. -/
+def byte (n : Nat) (l : Line) : Nat := l.cappedRaises ||| ((l.raiser n).map (·.val + 1)).getD 0 <<< 2
 
 end Line
 end Nlhe

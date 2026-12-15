@@ -23,19 +23,22 @@ def mk (s : Street) (i : Fin s.nAbstractions) : Abstraction :=
 
 def street (a : Abstraction) : Street := .ofIndex (a.bits.toNat / 256)
 
-def index (a : Abstraction) : Nat := a.bits.toNat % 256
+private def slot (a : Abstraction) : Nat := a.bits.toNat % 256
 
 private theorem decode (a : Abstraction) :
-    ∃ s : Street, ∃ i < s.nAbstractions, a.street = s ∧ a.index = i ∧ a.bits.toNat = s.toNat * 256 + i := by
+    ∃ s : Street, ∃ i < s.nAbstractions, a.street = s ∧ a.slot = i ∧ a.bits.toNat = s.toNat * 256 + i := by
   obtain ⟨s, i, lt, eq⟩ := a.valid
   have := s.nAbstractions_le
   refine ⟨s, i, lt, ?_, ?_, eq⟩
   · rw [street, eq, show (s.toNat * 256 + i) / 256 = s.toNat by omega, Street.ofIndex_toNat]
-  · rw [index, eq]; omega
+  · rw [slot, eq]; omega
 
-theorem index_lt (a : Abstraction) : a.index < a.street.nAbstractions := by
+private theorem slot_lt (a : Abstraction) : a.slot < a.street.nAbstractions := by
   obtain ⟨s, i, lt, hs, hi, -⟩ := a.decode
   rw [hs, hi]; exact lt
+
+/-- The bucket's index on its street: the engine's `index()`, bounded by the street's count. -/
+def index (a : Abstraction) : Fin a.street.nAbstractions := ⟨a.slot, a.slot_lt⟩
 
 @[simp] theorem street_mk (s : Street) (i : Fin s.nAbstractions) : (mk s i).street = s := by
   obtain ⟨t, j, lt, hs, hi, eq⟩ := (mk s i).decode
@@ -44,14 +47,16 @@ theorem index_lt (a : Abstraction) : a.index < a.street.nAbstractions := by
     simp only [mk, UInt16.toNat_ofNat']; exact Nat.mod_eq_of_lt (by omega)
   rw [hs]; exact Street.toNat_injective (by omega)
 
-@[simp] theorem index_mk (s : Street) (i : Fin s.nAbstractions) : (mk s i).index = i.val := by
+@[simp] theorem val_index_mk (s : Street) (i : Fin s.nAbstractions) : (mk s i).index.val = i.val := by
   have := s.nAbstractions_le; have := i.isLt; have := s.toNat_le
-  simp only [index, mk, UInt16.toNat_ofNat']
+  simp only [index, slot, mk, UInt16.toNat_ofNat']
   rw [Nat.mod_eq_of_lt (show s.toNat * 256 + i.val < 2 ^ 16 by omega)]; omega
 
-theorem ext {a b : Abstraction} (street : a.street = b.street) (index : a.index = b.index) : a = b := by
+theorem ext {a b : Abstraction} (street : a.street = b.street) (index : a.index.val = b.index.val) : a = b := by
   obtain ⟨s, i, -, hs, hi, ea⟩ := a.decode
   obtain ⟨t, j, -, ht, hj, eb⟩ := b.decode
+  have hi' : a.index.val = i := hi
+  have hj' : b.index.val = j := hj
   obtain ⟨_, _⟩ := a; obtain ⟨_, _⟩ := b
   simp only [ofBits.injEq]
   apply UInt16.toNat_inj.mp
@@ -64,10 +69,10 @@ private theorem sigma_eq {s t : Street} (h : t = s) {v : Nat} {p : v < t.nAbstra
 
 /-- Buckets are a street and an index below its count. -/
 def equivSigma : Abstraction ≃ Σ s : Street, Fin s.nAbstractions where
-  toFun a := ⟨a.street, a.index, a.index_lt⟩
+  toFun a := ⟨a.street, a.index⟩
   invFun x := mk x.1 x.2
-  left_inv _ := ext (street_mk _ _) (index_mk _ _)
-  right_inv := fun ⟨s, i⟩ => sigma_eq (street_mk s i) (index_mk s i)
+  left_inv _ := ext (street_mk _ _) (val_index_mk _ _)
+  right_inv := fun ⟨s, i⟩ => sigma_eq (street_mk s i) (val_index_mk s i)
 
 instance : DecidableEq Abstraction := fun a b =>
   decidable_of_iff (a.bits = b.bits) ⟨fun h => by
@@ -93,34 +98,37 @@ theorem ofUInt16?_toUInt16 (a : Abstraction) : ofUInt16? a.toUInt16 = some a := 
   · congr 1
     apply ext
     · rw [street_mk, street, Street.ofIndex_toNat, hs]
-    · exact index_mk _ _
+    · exact val_index_mk _ _
   · contradiction
 
 /-- Top river bucket: the engine's `Abstraction::N`. -/
 def top : Nat := Street.rive.nAbstractions - 1
 
 /-- The river bucket nearest an equity in `[0, 1]`: the engine's `quantize`. -/
-def quantize (p : ℚ) : Nat := min (round (p * top)).toNat top
+def quantize (p : ℚ) : Fin Street.rive.nAbstractions :=
+  ⟨min (round (p * top)).toNat top, Nat.lt_of_le_of_lt (min_le_right _ _) (by decide)⟩
 
 /-- The equity a river bucket stands for: the engine's `floatize`. -/
-def floatize (q : Nat) : ℚ := q / top
+def floatize (q : Fin Street.rive.nAbstractions) : ℚ := q.val / top
 
 /-- The river bucket of an equity: the engine's `Abstraction::from(Probability)`. -/
-def ofEquity (p : ℚ) : Abstraction := mk .rive ⟨quantize p, by
-  have : quantize p ≤ top := min_le_right _ _
-  exact Nat.lt_of_le_of_lt this (by decide)⟩
+def ofEquity (p : ℚ) : Abstraction := mk .rive (quantize p)
 
-/-- The equity of a river bucket: the engine's `Probability::from(abstraction)`. -/
-def equity (a : Abstraction) : ℚ := floatize a.index
+/-- The equity a bucket's index stands for, read on the river grid: the engine's
+`Probability::from(abstraction)`. -/
+def equity (a : Abstraction) : ℚ := a.index.val / top
 
-theorem quantize_floatize {q : Nat} (le : q ≤ top) : quantize (floatize q) = q := by
+/-- Every river bucket is the quantum of its own equity. -/
+theorem quantize_floatize (q : Fin Street.rive.nAbstractions) : quantize (floatize q) = q := by
   have pos : (top : ℚ) ≠ 0 := by simp [top, Street.nAbstractions]
+  have le : q.val ≤ top := by have := q.isLt; simp only [top, Street.nAbstractions] at this ⊢; omega
+  apply Fin.ext
   simp only [quantize, floatize, div_mul_cancel₀ _ pos, round_natCast, Int.toNat_natCast]
   exact min_eq_left le
 
 instance : ToString Abstraction where
   toString a :=
-    let hex := String.ofList (Nat.toDigits 16 a.index)
+    let hex := String.ofList (Nat.toDigits 16 a.index.val)
     s!"{a.street.symbol}::{if hex.length < 2 then "0" ++ hex else hex}"
 
 instance : Repr Abstraction := ⟨fun a _ => toString a⟩
