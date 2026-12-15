@@ -10,9 +10,9 @@ import Mathlib.Tactic.Positivity
 /-!
 # Equity
 
-The engine's `observation.equity()`: against every pocket an opponent could hold, two points for a
-win and one for a tie, over two points a pocket. Stated here as a sum over the two-card subsets of
-the unseen cards, with a list twin that walks `List.sublistsLen` of the unseen cards. Before the
+The engine's `observation.equity()`: against every hole an opponent could hold, two points for a
+win and one for a tie, over two points a hole. Stated here as a sum over `Observation.villains`,
+with a list twin that walks the same holes through `HandIterator`. Before the
 river, equity is the mean of river equity over every runout, a sum of the same shape; the engine
 samples that mean (`simulate`).
 -/
@@ -35,18 +35,18 @@ def unseen (o : Observation) : Hand := o.toHand.complement
 def against (o : Observation) (villain : Hole) : Nat :=
   points (Strength.ofHole o.pocket o.board) (Strength.ofHole villain o.board)
 
-/-- Points against a two-card hand, read as a hole: every two-card subset of the unseen cards is
-one. -/
-def vs (o : Observation) (v : Hand) : Nat := ((Hole.ofHand? v).map o.against).getD 0
+/-- Points against every hole an opponent could hold. -/
+noncomputable def won (o : Observation) : Nat := ∑ v ∈ o.villains, o.against v
 
-/-- Points against every hole the unseen cards hold. -/
-def won (o : Observation) : Nat := ∑ v ∈ o.unseen.toFinset.powersetCard 2, o.vs (Hand.ofFinset v)
-
-/-- `won` over the two-card sublists of the unseen cards, hero evaluated once. -/
+/-- `won` over the holes as the engine walks them, hero evaluated once. -/
 private def wonList (o : Observation) : Nat :=
   let hero := Strength.ofHole o.pocket o.board
-  ((o.unseen.cards.sublistsLen 2).map fun v =>
-    ((Hole.ofHand? (Hand.ofList v)).map fun villain => points hero (Strength.ofHole villain o.board)).getD 0).sum
+  (o.villainList.map fun v => points hero (Strength.ofHole v o.board)).sum
+
+@[csimp] theorem won_eq_wonList : @won = @wonList := by
+  funext o
+  rw [won, ← toFinset_villainList, List.sum_toFinset _ (nodup_villainList o)]
+  rfl
 
 /-- A sum over the `n`-subsets of a hand's cards is a sum over the length-`n` sublists of its card
 list. -/
@@ -63,26 +63,15 @@ theorem sum_powersetCard {β : Type} [AddCommMonoid β] (h : Hand) (n : Nat) (f 
   congr 1
   exact List.map_congr_left fun l _ => congrArg f (hands l)
 
-@[csimp] theorem won_eq_wonList : @won = @wonList := by
-  funext o
-  rw [won, wonList, unseen, sum_powersetCard]
-  rfl
-
-/-- How many opposing pockets there are. -/
-def pockets (o : Observation) : Nat := (o.unseen.toFinset.powersetCard 2).card
-
-theorem pockets_eq (o : Observation) : o.pockets = (52 - o.toHand.size).choose 2 := by
-  rw [pockets, Finset.card_powersetCard, unseen, ← Hand.size, Hand.size_complement]
+/-- How many holes an opponent could hold: the engine's `combinations()`. -/
+def pockets (o : Observation) : Nat := (52 - o.toHand.size).choose 2
 
 theorem points_le (hero villain : Strength) : points hero villain ≤ 2 := by
   unfold points; split <;> decide
 
-theorem vs_le (o : Observation) (v : Hand) : o.vs v ≤ 2 := by
-  unfold vs; cases Hole.ofHand? v <;> simp [against, points_le]
-
 theorem won_le (o : Observation) : o.won ≤ 2 * o.pockets := by
-  rw [won, pockets, mul_comm, ← smul_eq_mul]
-  exact Finset.sum_le_card_nsmul _ _ _ fun _ _ => vs_le _ _
+  rw [won, pockets, ← card_villains, mul_comm, ← smul_eq_mul]
+  exact Finset.sum_le_card_nsmul _ _ _ fun _ _ => points_le _ _
 
 /-- Exact equity on the river: the engine's `observation.equity()`. -/
 def equity (o : Observation) : ℚ := o.won / (2 * o.pockets)

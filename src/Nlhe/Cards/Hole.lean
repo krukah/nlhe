@@ -41,6 +41,13 @@ noncomputable instance : Fintype Hole := Fintype.ofEquiv _ equivHand.symm
 theorem ofHand?_toHand (h : Hole) : ofHand? h.toHand = some h := by
   simp [ofHand?, size_toHand]; rfl
 
+theorem ofHand?_eq_some {h : Hand} {v : Hole} : ofHand? h = some v ↔ v.toHand = h := by
+  refine ⟨fun eq => ?_, fun eq => eq ▸ ofHand?_toHand v⟩
+  unfold ofHand? at eq
+  split at eq
+  · cases eq; rfl
+  · cases eq
+
 /-- The engine's `Hole::from((a, b))`, for two different cards. -/
 def ofCards? (a b : Card) : Option Hole := ofHand? ((Hand.ofCard a).union (Hand.ofCard b))
 

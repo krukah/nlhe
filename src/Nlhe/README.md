@@ -44,6 +44,7 @@ minutes once.
 | `Hand` | private `UInt64`, bit `Card.index` | `Hand ≃ Finset Card` | `size` = `Finset.card` (byte-table popcount); `min`, `max` = `Finset.min`, `Finset.max` (byte scan, `log2`) |
 | `Hole` | private `Hand` of size two | `Hole ≃ {h : Hand // h.size = 2}`, `MulAction Permutation Hole` | |
 | `Permutation` | private `Fin 24`, an index into the 24 suit relabellings | `Permutation ≃* Equiv.Perm Suit`, a `Group` acting on `Hand` by suit shifts | |
+| `HandIterator` | private next word and mask, two `UInt64`s; Gosper's hack steps the word | `mem_toList_of`, `nodup_toList_of`: exactly the `n`-card hands clear of the mask, each once; `image_toList_of`: as sets, `powersetCard n` of the unmasked cards | |
 | `Observation` | pocket `Hole` and board `Hand` | `Observation ≃ {x : Hole × Hand // a street's size, apart}`, `MulAction Permutation Observation` | |
 | `Isomorphism` | private canonical `Observation` | `Isomorphism ≃ MulAction.orbitRel.Quotient Permutation Observation` | |
 | `Strength` | private `UInt32`, `ranking key * 8192 + kicker mask` | `Strength ≃ Ranking × Kickers`, `LinearOrder` by the word | |
@@ -139,6 +140,10 @@ are out-of-line calls, so the twins move the rank masks onto `UInt16` and the ni
 The last two rows are the cost of the engine's layout: the old board stored its street, the
 engine's reads it off a popcount at every query.
 
+Equity over holes, `lake exe nlhe-bench`, 2,000 river observations: `won` walked the length-two
+sublists of the unseen cards and read each back as a `Hole` at 243 µs an observation; walking
+`Observation.villainList` through `HandIterator` takes 235–240 µs, same checksum.
+
 ## Checked against the engine
 
 `lake exe keyspace` walks the abstract tree from the heads-up root the way `Keyspace::walk`
@@ -206,7 +211,9 @@ No `sorry`; the axioms are Lean's standard three (`propext`, `Classical.choice`,
 | `Observation.isCanonical_iff` | An observation is canonical exactly when it is its own canonical form; preflop there are 169 (`#guard`) |
 | `Strength.equivProd`, `Strength.le_iff` | The word is exactly a ranking and its kickers, and strengths are ordered by the word |
 | `Evaluator.oak_eq_oakBits`, `run_eq_runBits`, `highest_eq_highestBits`, `eligible_eq_eligibleBits`, `Hand.count_eq_countBits` | Each bit-level twin equals its definition |
-| `Observation.won_eq_wonList`, `projected_eq_projectedList` | Equity as a sum over `powersetCard 2` of the unseen cards, and over river runouts, equals its list fold |
+| `HandIterator.image_toList_of`, `mem_toList_of`, `nodup_toList_of` | The engine's Gosper iterator yields every `n`-card hand clear of its mask exactly once, in increasing word order: its image is `powersetCard n` of the unmasked cards |
+| `Observation.card_villains`, `toFinset_villainList` | The holes an opponent could hold number `C(52 - seen, 2)`, and the iterator walks exactly them |
+| `Observation.won_eq_wonList`, `projected_eq_projectedList` | Equity as a sum over `Finset Hole` of the opponent's holes equals the iterator's fold; over river runouts, a sum over `powersetCard` equals its list fold |
 | `Observation.equity_nonneg`, `equity_le_one` | Equity lies in `[0, 1]` |
 | `Game.legal_snap` | At a choice with no blind owed, snapping any betting action gives a legal one |
 | `Node.terminating` | The bet-grid game terminates: `Terminating (Node r n)` |
@@ -265,9 +272,6 @@ Two games implement `Rules`:
 
 ## Not here yet
 
-- A proof that `HandIterator` lists the `powersetCard` of the unmasked cards; with it,
-  `Observation.opponents` and the equity sums could range over `Hole` directly instead of reading
-  each two-card hand back as one (`Observation.vs`).
 - An imperfect-information binding: `Node.extensive` uses whole nodes as infosets. Keying them by
   `Info` (public key and `Abstraction`) and proving `Game.Recalls` and `Bounded` would let
   `Extensive.isNash_average` apply.

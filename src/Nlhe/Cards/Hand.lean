@@ -1,4 +1,5 @@
 import Nlhe.Cards.Card
+import Nlhe.Cards.Bits
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Powerset
@@ -76,6 +77,10 @@ def ofBits (x : UInt64) : Hand :=
 def toBits (h : Hand) : UInt64 := h.bits
 
 theorem toBits_lt (h : Hand) : h.toBits.toNat < 2 ^ 52 := h.small
+
+theorem toBits_ofBits {x : UInt64} (small : x.toNat < 2 ^ 52) : (ofBits x).toBits = x := by
+  apply UInt64.toNat_inj.mp
+  rw [toBits, ofBits, UInt64.toNat_and, deck_toNat, Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt small]
 
 @[simp] theorem ofBits_toBits (h : Hand) : ofBits h.toBits = h := by
   obtain ⟨b, small⟩ := h
@@ -219,6 +224,8 @@ private theorem bits_eq_zero {h : Hand} : h.bits = 0 ↔ h = empty := by
   · intro zero; cases h; simp_all [empty]
   · intro eq; subst eq; rfl
 
+theorem overlaps_toBits (a b : Hand) : a.overlaps b = (a.toBits &&& b.toBits != 0) := rfl
+
 theorem overlaps_iff (a b : Hand) : a.overlaps b = true ↔ ¬Disjoint a.toFinset b.toFinset := by
   have : a.bits &&& b.bits = (a.inter b).bits := rfl
   rw [overlaps, bne_iff_ne, ne_eq, this, bits_eq_zero, ← toFinset_injective.eq_iff, toFinset_inter, toFinset_empty,
@@ -233,28 +240,25 @@ theorem subset_iff (a b : Hand) : a.subset b = true ↔ a.toFinset ⊆ b.toFinse
 
 /-! ### Size, by a table of byte counts -/
 
-/-- Set bits among the lowest `w`. -/
-private def bitsBelow (w n : Nat) : Nat := ∑ i ∈ Finset.range w, (n.testBit i).toNat
+private theorem ones_shift (a b n : Nat) : Bits.ones (a + b) n = Bits.ones a n + Bits.ones b (n >>> a) := by
+  simp [Bits.ones, Finset.sum_range_add, Nat.testBit_shiftRight]
 
-private theorem bitsBelow_add (a b n : Nat) : bitsBelow (a + b) n = bitsBelow a n + bitsBelow b (n >>> a) := by
-  simp [bitsBelow, Finset.sum_range_add, Nat.testBit_shiftRight]
-
-private theorem bitsBelow_mod (w n : Nat) : bitsBelow w (n % 2 ^ w) = bitsBelow w n :=
+private theorem ones_mod (w n : Nat) : Bits.ones w (n % 2 ^ w) = Bits.ones w n :=
   Finset.sum_congr rfl fun i mem => by
     rw [Nat.testBit_mod_two_pow, decide_eq_true (Finset.mem_range.mp mem), Bool.true_and]
 
 /-- Set bits of each byte. -/
-private def byteCounts : Array Nat := Array.ofFn (n := 256) fun b => bitsBelow 8 b
+private def byteCounts : Array Nat := Array.ofFn (n := 256) fun b => Bits.ones 8 b
 
 private def countByte (x : UInt64) : Nat :=
   byteCounts[(x &&& 255).toNat]'(by
     rw [UInt64.toNat_and, byteCounts, Array.size_ofFn]
     exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide))
 
-private theorem countByte_eq (x : UInt64) : countByte x = bitsBelow 8 x.toNat := by
+private theorem countByte_eq (x : UInt64) : countByte x = Bits.ones 8 x.toNat := by
   have : (255 : UInt64).toNat = 2 ^ 8 - 1 := rfl
   simp only [countByte, byteCounts, Array.getElem_ofFn]
-  rw [UInt64.toNat_and, this, Nat.and_two_pow_sub_one_eq_mod, bitsBelow_mod]
+  rw [UInt64.toNat_and, this, Nat.and_two_pow_sub_one_eq_mod, ones_mod]
 
 /-- The number of cards: the engine's `hand.size()`. -/
 def size (h : Hand) : Nat := h.toFinset.card
@@ -264,8 +268,9 @@ private def sizeBits (h : Hand) : Nat :=
   countByte h.bits + countByte (h.bits >>> 8) + countByte (h.bits >>> 16) + countByte (h.bits >>> 24) +
     countByte (h.bits >>> 32) + countByte (h.bits >>> 40) + countByte (h.bits >>> 48)
 
-private theorem size_eq_bitsBelow (h : Hand) : h.size = bitsBelow 52 h.bits.toNat := by
-  rw [size, toFinset, Finset.card_filter, ← Card.equivFin.symm.sum_comp, bitsBelow, ← Fin.sum_univ_eq_sum_range]
+/-- The number of cards is the number of set bits. -/
+theorem size_eq_ones (h : Hand) : h.size = Bits.ones 52 h.toBits.toNat := by
+  rw [toBits, size, toFinset, Finset.card_filter, ← Card.equivFin.symm.sum_comp, Bits.ones, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun i _ => ?_
   change (if h.contains (Card.ofIndex i) = true then 1 else 0) = _
   rw [contains_eq, Card.index_ofIndex]
@@ -273,15 +278,15 @@ private theorem size_eq_bitsBelow (h : Hand) : h.size = bitsBelow 52 h.bits.toNa
 
 @[csimp] theorem size_eq_sizeBits : @size = @sizeBits := by
   funext h
-  have high : bitsBelow 4 (h.bits.toNat >>> 52) = 0 := by
-    simp [bitsBelow, Nat.testBit_shiftRight, testBit_high h (Nat.le_add_right 52 _)]
-  have split := bitsBelow_add 52 4 h.bits.toNat
+  have high : Bits.ones 4 (h.bits.toNat >>> 52) = 0 := by
+    simp [Bits.ones, Nat.testBit_shiftRight, testBit_high h (Nat.le_add_right 52 _)]
+  have split := ones_shift 52 4 h.bits.toNat
   simp only [high, Nat.add_zero] at split
-  rw [size_eq_bitsBelow, ← split, sizeBits]
+  rw [size_eq_ones, toBits, ← split, sizeBits]
   simp only [countByte_eq, UInt64.toNat_shiftRight]
-  rw [show (52 + 4 : Nat) = 8 + 48 from rfl, bitsBelow_add, show (48 : Nat) = 8 + 40 from rfl, bitsBelow_add,
-    show (40 : Nat) = 8 + 32 from rfl, bitsBelow_add, show (32 : Nat) = 8 + 24 from rfl, bitsBelow_add,
-    show (24 : Nat) = 8 + 16 from rfl, bitsBelow_add, show (16 : Nat) = 8 + 8 from rfl, bitsBelow_add]
+  rw [show (52 + 4 : Nat) = 8 + 48 from rfl, ones_shift, show (48 : Nat) = 8 + 40 from rfl, ones_shift,
+    show (40 : Nat) = 8 + 32 from rfl, ones_shift, show (32 : Nat) = 8 + 24 from rfl, ones_shift,
+    show (24 : Nat) = 8 + 16 from rfl, ones_shift, show (16 : Nat) = 8 + 8 from rfl, ones_shift]
   simp only [← Nat.shiftRight_add, Nat.add_assoc]
   rfl
 
@@ -342,15 +347,15 @@ theorem count_eq (h : Hand) (r : Rank) : h.count r = (h.toFinset.filter (·.rank
 /-- Set bits of each nibble, packed four bits apiece into one word. -/
 private def countNibble (x : UInt64) : Nat := ((0x4332322132212110 : UInt64) >>> ((x &&& 15) <<< 2) &&& 15).toNat
 
-private theorem countNibble_eq (x : UInt64) : countNibble x = bitsBelow 4 x.toNat := by
-  have table : ∀ n : Fin 16, countNibble n.val.toUInt64 = bitsBelow 4 n.val := by
-    simp only [bitsBelow, Finset.sum_range_succ, Finset.sum_range_zero]
+private theorem countNibble_eq (x : UInt64) : countNibble x = Bits.ones 4 x.toNat := by
+  have table : ∀ n : Fin 16, countNibble n.val.toUInt64 = Bits.ones 4 n.val := by
+    simp only [Bits.ones, Finset.sum_range_succ, Finset.sum_range_zero]
     decide
   have low : (x &&& 15).toNat < 16 := by rw [UInt64.toNat_and]; exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
   have same : countNibble x = countNibble (x &&& 15) := by simp [countNibble, UInt64.and_assoc]
   have mod : (x &&& 15).toNat = x.toNat % 2 ^ 4 := by
     rw [UInt64.toNat_and, show (15 : UInt64).toNat = 2 ^ 4 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-  rw [same, ← bitsBelow_mod, ← mod, ← table ⟨_, low⟩]
+  rw [same, ← ones_mod, ← mod, ← table ⟨_, low⟩]
   simp
 
 /-- One nibble holds a rank's four cards. -/
@@ -371,7 +376,7 @@ private def countBits (h : Hand) (r : Rank) : Nat := countNibble (h.bits >>> (4 
   rw [count_eq, countBits, countNibble_eq, UInt64.toNat_shiftRight, shift, cards,
     Finset.card_image_of_injective _ fun a b same => by simpa using congrArg Card.suit same, Finset.card_filter,
     ← Suit.equivFin.symm.sum_comp, Fin.sum_univ_four]
-  simp only [bitsBelow, Finset.sum_range_succ, Finset.sum_range_zero, Nat.testBit_shiftRight, contains_eq,
+  simp only [Bits.ones, Finset.sum_range_succ, Finset.sum_range_zero, Nat.testBit_shiftRight, contains_eq,
     Card.index_of]
   have ends : ∀ i : Fin 4, (Suit.equivFin.symm i).toFin = i := Suit.toFin_ofFin
   simp only [ends]

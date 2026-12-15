@@ -44,3 +44,6 @@ def main : IO Unit := do
   time "eligible" 3 hs fun h => Evaluator.eligible h (.highCard .two)
   time "kickers" 3 hs fun h => (Evaluator.kickers h (.highCard .two)).toNat
   time "strength" 3 hs fun h => ((Strength.of? h).map (·.key)).getD 0
+  time "won" 1 (hs.extract 0 2000) fun h => match h.cards with
+    | a :: b :: board => ((Observation.ofHands? (Hand.ofList [a, b]) (Hand.ofList board)).map (·.won)).getD 0
+    | _ => 0
