@@ -142,6 +142,18 @@ private theorem sized_take (b : Board) (s : Street) : (Street.ofBoard? (b.toList
   · rw [min_eq_left le, Street.ofBoard?_nBoard]; rfl
   · rw [min_eq_right le, Street.ofBoard?_nBoard]; rfl
 
+/-- An advance adds exactly the cards dealt. -/
+theorem toHand_advance? {b b' : Board} {cards : Hand} (eq : b.advance? cards = some b') :
+    b'.toHand = b.toHand.union cards := by
+  unfold advance? deal? at eq
+  split at eq
+  · cases eq
+  · split at eq
+    · rw [toHand_eq, toList_ofList? eq, toHand_eq]
+      apply Hand.toFinset_injective
+      simp [Hand.toFinset_ofList, Hand.toFinset_union, Hand.toFinset_cards]
+    · cases eq
+
 /-- The board as it stood on street `s`, or as it is if it has not reached `s`: the engine's
 `upto`. -/
 def upto (b : Board) (s : Street) : Board :=

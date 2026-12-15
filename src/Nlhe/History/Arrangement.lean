@@ -169,8 +169,4 @@ instance : Inhabited Arrangement :=
 
 end Arrangement
 
-/-- The actor's hole, then the board as dealt, if they share no card: the engine's
-`Game::arrangement`. -/
-def Game.arrangement? {n : Nat} (g : Game n) : Option Arrangement := Arrangement.ofParts? g.actor.cards g.board
-
 end Nlhe
