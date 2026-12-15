@@ -12,72 +12,17 @@ theorem
   :=
     by
     obtain ⟨player, bets, rank, _ | ⟨_ | ⟨_ | _, _ | _⟩, board⟩⟩ := spot
-    · simp [
-        rules,
-        within,
-        opening,
-        Example.Leduc.past,
-        Example.Leduc.within,
-        Example.Leduc.opening,
-        Example.Leduc.act_val,
-        Example.Leduc.Legal,
-        apply_ite (List.map _)
-      ]
-    · simp [
-        rules,
-        within,
-        opening,
-        Example.Leduc.past,
-        Example.Leduc.within,
-        Example.Leduc.opening,
-        Example.Leduc.act_val,
-        Example.Leduc.Legal,
-        apply_ite (List.map _)
-      ]
-    · simp [
-        rules,
-        within,
-        opening,
-        Example.Leduc.past,
-        Example.Leduc.within,
-        Example.Leduc.opening,
-        Example.Leduc.act_val,
-        Example.Leduc.Legal,
-        apply_ite (List.map _)
-      ]
-    · simp [
-        rules,
-        within,
-        opening,
-        Example.Leduc.past,
-        Example.Leduc.within,
-        Example.Leduc.opening,
-        Example.Leduc.act_val,
-        Example.Leduc.Legal,
-        apply_ite (List.map _)
-      ]
-    · simp [
-        rules,
-        within,
-        opening,
-        Example.Leduc.past,
-        Example.Leduc.within,
-        Example.Leduc.opening,
-        Example.Leduc.act_val,
-        Example.Leduc.Legal,
-        apply_ite (List.map _)
-      ]
-    · simp [
-        rules,
-        within,
-        opening,
-        Example.Leduc.past,
-        Example.Leduc.within,
-        Example.Leduc.opening,
-        Example.Leduc.act_val,
-        Example.Leduc.Legal,
-        apply_ite (List.map _)
-      ]
+    all_goals simp [
+      rules,
+      within,
+      opening,
+      Example.Leduc.past,
+      Example.Leduc.within,
+      Example.Leduc.opening,
+      Example.Leduc.act_val,
+      Example.Leduc.Legal,
+      apply_ite (List.map _)
+    ]
 
 /-- The actions a round allows, listed, sum as the library's. -/
 theorem
