@@ -2,7 +2,7 @@ import Nlhe
 
 open Nlhe
 
-def strength (s : String) : Strength := Strength.of ((Hand.parse? s).getD .empty)
+def strength (s : String) : Strength := (((Hand.parse? s).getD .empty) |> Strength.of?).getD default
 
 #guard (strength "AsKsQsJsTs").value = .straightFlush .ace
 #guard (strength "As2s3s4s5s 9h9d").value = .straightFlush .five

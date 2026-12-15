@@ -43,4 +43,4 @@ def main : IO Unit := do
   time "highest" 3 hs fun h => Evaluator.highest h.ranks.toNat 4
   time "eligible" 3 hs fun h => Evaluator.eligible h (.highCard .two)
   time "kickers" 3 hs fun h => (Evaluator.kickers h (.highCard .two)).toNat
-  time "strength" 3 hs fun h => (Strength.of h).key
+  time "strength" 3 hs fun h => ((Strength.of? h).map (·.key)).getD 0

@@ -9,7 +9,7 @@ variable {n : Nat}
 
 /-- Each seat's stake in the showdown, before any chip is paid. -/
 def ledger (g : Game n) : Vector Settlement n :=
-  g.seats.map fun s => Settlement.ante s.spent s.state (Strength.of (s.cards.toHand.union g.board.toHand))
+  g.seats.map fun s => Settlement.ante s.spent s.state (Strength.ofHole s.cards g.board.toHand)
 
 /-- Final chip distribution, one per seat. Meaningful at a terminal state. -/
 def settlements (g : Game n) : Vector Settlement n :=

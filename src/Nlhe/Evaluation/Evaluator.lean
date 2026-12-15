@@ -1,4 +1,4 @@
-import Nlhe.Cards.Hand
+import Nlhe.Cards.Hole
 import Nlhe.Evaluation.Strength
 
 namespace Nlhe
@@ -247,7 +247,43 @@ end Evaluator
 def Strength.of? (h : Hand) : Option Strength :=
   (Evaluator.ranking? h).map fun value => .mk value (Evaluator.kickers h value)
 
-/-- Evaluates a hand, reading the empty hand as the weakest strength there is. -/
-def Strength.of (h : Hand) : Strength := (Strength.of? h).getD (.mk (.highCard .two) .empty)
+namespace Evaluator
+
+/-- A hand holding a card has a high card. -/
+theorem isSome_highCard {h : Hand} (held : h.size ≠ 0) : (highCard h).isSome := by
+  obtain ⟨c, mem⟩ := Finset.card_ne_zero.mp held
+  rw [highCard, Option.isSome_map, oak, List.find?_isSome]
+  refine ⟨c.rank, by cases c.rank <;> decide, ?_⟩
+  simp only [decide_eq_true_eq, Bool.and_eq_true]
+  refine ⟨by simp, ?_⟩
+  rw [Hand.count_eq]
+  exact Finset.card_pos.mpr ⟨c, Finset.mem_filter.mpr ⟨mem, rfl⟩⟩
+
+theorem isSome_ranking? {h : Hand} (held : h.size ≠ 0) : (ranking? h).isSome := by
+  have last : ∀ a b : Option Ranking, b.isSome → (a <|> b).isSome := fun a b some => by
+    cases a <;> simp [HOrElse.hOrElse, OrElse.orElse, Option.orElse, some]
+  unfold ranking?
+  repeat apply last
+  exact isSome_highCard held
+
+end Evaluator
+
+/-- Evaluates a hand that holds a card. -/
+def Strength.of (h : Hand) (held : h.size ≠ 0) : Strength :=
+  let value := (Evaluator.ranking? h).get (Evaluator.isSome_ranking? held)
+  .mk value (Evaluator.kickers h value)
+
+theorem Strength.of?_eq {h : Hand} (held : h.size ≠ 0) : Strength.of? h = some (Strength.of h held) := by
+  obtain ⟨v, eq⟩ := Option.isSome_iff_exists.mp (Evaluator.isSome_ranking? held)
+  simp [Strength.of?, Strength.of, eq]
+
+/-- A hole and a board: what every showdown evaluates. -/
+def Strength.ofHole (hole : Hole) (board : Hand) : Strength :=
+  .of (hole.toHand.union board) fun empty => by
+    have : hole.toHand.toFinset ⊆ (hole.toHand.union board).toFinset := by
+      rw [Hand.toFinset_union]; exact Finset.subset_union_left
+    have := Finset.card_le_card this
+    rw [← Hand.size, ← Hand.size, hole.size_toHand, empty] at this
+    omega
 
 end Nlhe

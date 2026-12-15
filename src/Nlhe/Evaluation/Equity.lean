@@ -31,17 +31,22 @@ def points (hero villain : Strength) : Nat :=
 /-- The cards the observer cannot see. -/
 def unseen (o : Observation) : Hand := o.toHand.complement
 
-/-- Points against one opposing pocket. -/
-def against (o : Observation) (pocket : Hand) : Nat :=
-  points (Strength.of o.toHand) (Strength.of (pocket.union o.board))
+/-- Points against one opposing hole. -/
+def against (o : Observation) (villain : Hole) : Nat :=
+  points (Strength.ofHole o.pocket o.board) (Strength.ofHole villain o.board)
 
-/-- Points against every pocket the unseen cards hold. -/
-def won (o : Observation) : Nat := ∑ v ∈ o.unseen.toFinset.powersetCard 2, o.against (Hand.ofFinset v)
+/-- Points against a two-card hand, read as a hole: every two-card subset of the unseen cards is
+one. -/
+def vs (o : Observation) (v : Hand) : Nat := ((Hole.ofHand? v).map o.against).getD 0
+
+/-- Points against every hole the unseen cards hold. -/
+def won (o : Observation) : Nat := ∑ v ∈ o.unseen.toFinset.powersetCard 2, o.vs (Hand.ofFinset v)
 
 /-- `won` over the two-card sublists of the unseen cards, hero evaluated once. -/
 private def wonList (o : Observation) : Nat :=
-  let hero := Strength.of o.toHand
-  ((o.unseen.cards.sublistsLen 2).map fun v => points hero (Strength.of ((Hand.ofList v).union o.board))).sum
+  let hero := Strength.ofHole o.pocket o.board
+  ((o.unseen.cards.sublistsLen 2).map fun v =>
+    ((Hole.ofHand? (Hand.ofList v)).map fun villain => points hero (Strength.ofHole villain o.board)).getD 0).sum
 
 /-- A sum over the `n`-subsets of a hand's cards is a sum over the length-`n` sublists of its card
 list. -/
@@ -72,9 +77,12 @@ theorem pockets_eq (o : Observation) : o.pockets = (52 - o.toHand.size).choose 2
 theorem points_le (hero villain : Strength) : points hero villain ≤ 2 := by
   unfold points; split <;> decide
 
+theorem vs_le (o : Observation) (v : Hand) : o.vs v ≤ 2 := by
+  unfold vs; cases Hole.ofHand? v <;> simp [against, points_le]
+
 theorem won_le (o : Observation) : o.won ≤ 2 * o.pockets := by
   rw [won, pockets, mul_comm, ← smul_eq_mul]
-  exact Finset.sum_le_card_nsmul _ _ _ fun _ _ => points_le _ _
+  exact Finset.sum_le_card_nsmul _ _ _ fun _ _ => vs_le _ _
 
 /-- Exact equity on the river: the engine's `observation.equity()`. -/
 def equity (o : Observation) : ℚ := o.won / (2 * o.pockets)
