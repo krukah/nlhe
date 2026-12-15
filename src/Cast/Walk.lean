@@ -113,15 +113,6 @@ theorem
       simp only [List.foldl_cons, previous, tally_merge, sum, List.map_cons, List.sum_cons]
       ring
 
-/-- At a leaf, a walk has no counterfactual values. -/
-theorem
-  counterfactual_walk_leaf
-    (reward : P → ℚ)
-  :
-    ((Tree.leaf reward).walk rules policy player reach).counterfactual info edge = 0
-  :=
-    rfl
-
 /-- At a chance node, a walk's counterfactual values are its children's, scaled by the odds. -/
 theorem
   counterfactual_walk_roll
