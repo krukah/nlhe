@@ -1,7 +1,6 @@
 import Mccfr.Compute.Update
 import Mccfr.Compute.Walks
 import Mccfr.Extensive.Solve
-import Compute.Solve
 namespace Compute
 
 variable
