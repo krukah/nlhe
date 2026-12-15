@@ -1,4 +1,5 @@
 import Nlhe.Cards.Lehmer
+import Nlhe.Cards.Permutation
 import Nlhe.Cards.Street
 
 namespace Nlhe
@@ -135,10 +136,107 @@ theorem advance?_some {b : Board} {cards : Hand}
       · next no => exact absurd ⟨nodup, some⟩ no
     · rw [hs, street_eq (by rw [toList_ofValid]; exact sized)]
 
+private theorem sized_take (b : Board) (s : Street) : (Street.ofBoard? (b.toList.take s.nBoard).length).isSome := by
+  rw [List.length_take, b.length_toList]
+  rcases le_total s.nBoard b.street.nBoard with le | le
+  · rw [min_eq_left le, Street.ofBoard?_nBoard]; rfl
+  · rw [min_eq_right le, Street.ofBoard?_nBoard]; rfl
+
 /-- The board as it stood on street `s`, or as it is if it has not reached `s`: the engine's
 `upto`. -/
 def upto (b : Board) (s : Street) : Board :=
-  (ofList? (b.toList.take s.nBoard)).getD b
+  ofValid _ (b.nodup_toList.sublist (List.take_sublist _ _)) (b.sized_take s)
+
+@[simp] theorem toList_upto (b : Board) (s : Street) : (b.upto s).toList = b.toList.take s.nBoard :=
+  toList_ofValid _ _ _
+
+/-- The cards of a list, as a set, cover those of any sublist. -/
+private theorem toFinset_ofList_mono {l m : List Card} (sub : ∀ c ∈ l, c ∈ m) :
+    (Hand.ofList l).toFinset ⊆ (Hand.ofList m).toFinset := by
+  intro c; simpa using sub c
+
+/-- Dealt on to street `s` from the lowest cards of `pool`, or cut back to `s`. -/
+def fill (b : Board) (s : Street) (pool : Hand) (fresh : b.toHand.overlaps pool = false)
+    (enough : s.nBoard ≤ b.street.nBoard + pool.size) : Board :=
+  if behind : b.street.nBoard ≤ s.nBoard then
+    ofValid (b.toList ++ pool.cards.take (s.nBoard - b.street.nBoard))
+      (List.nodup_append.mpr ⟨b.nodup_toList, (Hand.nodup_cards _).sublist (List.take_sublist _ _),
+        fun c here d there same => by
+          have apart : Disjoint b.toHand.toFinset pool.toFinset :=
+            not_not.mp ((Hand.overlaps_iff _ _).not.mp (by rw [fresh]; decide))
+          rw [toHand_eq, Hand.toFinset_ofList, ← Hand.toFinset_cards] at apart
+          exact Finset.disjoint_left.mp apart (List.mem_toFinset.mpr here)
+            (List.mem_toFinset.mpr (same ▸ List.mem_of_mem_take there))⟩)
+      (by
+        rw [List.length_append, List.length_take, Hand.length_cards, b.length_toList,
+          min_eq_left (by omega), show b.street.nBoard + (s.nBoard - b.street.nBoard) = s.nBoard by omega,
+          Street.ofBoard?_nBoard]
+        rfl)
+  else b.upto s
+
+/-- A fill holds only the board's cards and the pool's. -/
+theorem toFinset_fill_subset (b : Board) (s : Street) (pool : Hand) (fresh) (enough) :
+    (b.fill s pool fresh enough).toHand.toFinset ⊆ b.toHand.toFinset ∪ pool.toFinset := by
+  unfold fill
+  split
+  · rw [toHand_eq, toList_ofValid, toHand_eq, ← Hand.toFinset_cards pool]
+    intro c mem
+    simp only [Hand.toFinset_ofList, List.mem_toFinset, List.mem_append, Finset.mem_union] at mem ⊢
+    exact mem.imp id (List.mem_of_mem_take ·)
+  · rw [toHand_eq, toHand_eq, toList_upto]
+    exact (toFinset_ofList_mono fun c => List.mem_of_mem_take).trans Finset.subset_union_left
+
+theorem street_fill (b : Board) (s : Street) (pool : Hand) (fresh) (enough) :
+    (b.fill s pool fresh enough).street = s := by
+  apply street_eq
+  rw [← Street.ofBoard?_nBoard s]
+  congr 1
+  unfold fill
+  split
+  · rw [toList_ofValid, List.length_append, List.length_take, Hand.length_cards, b.length_toList,
+      min_eq_left (by omega), show b.street.nBoard + (s.nBoard - b.street.nBoard) = s.nBoard by omega]
+  · rw [toList_upto, List.length_take, b.length_toList, min_eq_left (by omega)]
+
+/-- Every card relabelled, order kept: the engine's `permute_by` on a board. -/
+def permute (p : Permutation) (b : Board) : Board :=
+  ofValid (b.toList.map p.act) ((List.nodup_map_iff p.act_injective).mpr b.nodup_toList)
+    (by rw [List.length_map]; exact b.spec.2.1)
+
+@[simp] theorem toList_permute (p : Permutation) (b : Board) : (b.permute p).toList = b.toList.map p.act :=
+  toList_ofValid _ _ _
+
+theorem toHand_permute (p : Permutation) (b : Board) : (b.permute p).toHand = p.image b.toHand := by
+  apply Hand.toFinset_injective
+  rw [toHand_eq, toHand_eq, toList_permute, Permutation.toFinset_image, Hand.toFinset_ofList,
+    Hand.toFinset_ofList]
+  ext c; simp
+
+/-- The same cards in another order of the same length. -/
+def reorder (b : Board) (l : List Card) (perm : l.Perm b.toList) : Board :=
+  ofValid l (perm.nodup_iff.mpr b.nodup_toList) (by rw [perm.length_eq]; exact b.spec.2.1)
+
+theorem toHand_reorder (b : Board) (l : List Card) (perm : l.Perm b.toList) : (b.reorder l perm).toHand = b.toHand := by
+  apply Hand.toFinset_injective
+  rw [toHand_eq, toHand_eq, reorder, toList_ofValid, Hand.toFinset_ofList, Hand.toFinset_ofList]
+  exact List.toFinset_eq_of_perm _ _ perm
+
+/-- Each street's cards low to high, streets in order: only the flop has more than one. -/
+def sortStreets (b : Board) : Board :=
+  b.reorder ((b.toList.take 3).mergeSort (fun x y => x.index ≤ y.index) ++ b.toList.drop 3)
+    (((List.mergeSort_perm _ _).append_right _).trans (by rw [List.take_append_drop]))
+
+@[simp] theorem toHand_sortStreets (b : Board) : b.sortStreets.toHand = b.toHand := toHand_reorder _ _ _
+
+/-- A set of a street's size, low to high. -/
+def ofHand (h : Hand) (sized : (Street.ofBoard? h.size).isSome) : Board :=
+  ofValid h.cards (Hand.nodup_cards h) (by rw [Hand.length_cards]; exact sized)
+
+@[simp] theorem toHand_ofHand (h : Hand) (sized) : (ofHand h sized).toHand = h := by
+  apply Hand.toFinset_injective
+  rw [toHand_eq, ofHand, toList_ofValid, Hand.toFinset_ofList, Hand.toFinset_cards]
+
+theorem sized_toHand (b : Board) : (Street.ofBoard? b.toHand.size).isSome := by
+  rw [toHand, size_hand]; exact b.spec.2.1
 
 /-- The board with its last street taken back: the engine's `undeal`. -/
 def undeal (b : Board) : Board := b.upto (b.street.prev?.getD .pref)

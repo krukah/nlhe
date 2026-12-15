@@ -28,19 +28,18 @@ def turn : Turn n := w.pov
 
 def arr : Arrangement := w.reveals
 
-/-- The seat's observation, when its cards make one. -/
-def seen? : Option Observation := w.arr.observation?
+/-- The seat's observation. -/
+def seen : Observation := w.arr.observation
 
 /-- The hand before the blinds: the seat's own hole everywhere, then every other seat dealt
 off the deck it cannot see, lowest cards first. -/
 def base : Game n :=
-  let hero := (Hole.ofHand? (Hand.ofList w.arr.pocket)).getD default
-  let deal := fun (acc : Game n × List Card) (i : Fin n) =>
+  let deal := fun (acc : Game n × Deck) (i : Fin n) =>
     if w.pov = .choice i then acc
-    else match acc.2 with
-      | a :: b :: rest => (acc.1.deal i ((Hole.ofCards? a b).getD default), rest)
-      | _ => acc
-  ((List.finRange n).foldl deal (Game.preblind w.dealer w.behind (.replicate n hero), w.arr.deck.toHand.cards)).1
+    else match acc.2.lowestHole? with
+      | some (hole, rest) => (acc.1.deal i hole, rest)
+      | none => acc
+  ((List.finRange n).foldl deal (Game.preblind w.dealer w.behind (.replicate n w.arr.pocket), w.arr.deck)).1
 
 instance : Recall (Witness n) n where
   root w := w.base.post.post
@@ -63,10 +62,9 @@ def canDeal : Bool := w.canKnow && w.head.turn == .chance
 def sprout : Nat → Witness n → Witness n
   | 0, w => w
   | fuel + 1, w =>
-    if w.canDeal then
-      let next := (w.head.street.next?).getD .rive
-      sprout fuel { w with actions := w.actions ++ [.draw (Hand.ofList (w.arr.revealed next))] }
-    else w
+    match w.canDeal, w.head.street.next? with
+    | true, some next => sprout fuel { w with actions := w.actions ++ [.draw (Hand.ofList (w.arr.revealed next))] }
+    | _, _ => w
 
 /-- Trailing draws removed. -/
 def recoil : Nat → Witness n → Witness n
@@ -119,7 +117,7 @@ def board : List Card :=
 
 /-- The board the draws dealt is the one the cards say. -/
 def aligned : Bool :=
-  Hand.ofList w.arr.board == (w.actions.foldl (fun h a => match a with | .draw d => h.union d | _ => h) .empty)
+  w.arr.board.toHand == (w.actions.foldl (fun h a => match a with | .draw d => h.union d | _ => h) .empty)
 
 /-- The actions up to the end of street `s`. -/
 def truncate (s : Street) : Witness n :=
@@ -157,7 +155,8 @@ def ofWitness (w : Witness n) (hole : Hole) : Perfect n :=
 
 /-- One seat's view: its own hole and the board as the draws dealt it. -/
 def erase [NeZero n] (p : Perfect n) (hero : Fin n) : Option (Witness n) :=
-  let reveals := Arrangement.ofList ((p.root.seat hero).cards.toHand.cards ++ Recall.dealt p)
+  do
+  let reveals ← Arrangement.ofParts? (p.root.seat hero).cards (← Board.ofList? (Recall.dealt p))
   Witness.tryArrange (.choice hero) reveals (p.actions.filter Action.isChoice)
 
 end Perfect
@@ -165,8 +164,6 @@ end Perfect
 /-- The uniform prior over the opponent's holdings: each hole it could hold beside the shared
 board, and the hand completed with it. -/
 def Witness.possibilities {n : Nat} (w : Witness n) : List (Observation × Perfect n) :=
-  match w.seen? with
-  | none => []
-  | some o => o.opponents.map fun v => (v, Perfect.ofWitness w v.pocket)
+  w.seen.opponents.map fun v => (v, Perfect.ofWitness w v.pocket)
 
 end Nlhe

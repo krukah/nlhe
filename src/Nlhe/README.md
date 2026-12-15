@@ -42,9 +42,9 @@ minutes once.
 | `Suit` | enumeration, one byte `0..4` | `Suit ≃ Fin 4`, `Fintype`, `LinearOrder` | |
 | `Card` | private `UInt8`, `4 * rank + suit` | `Card ≃ Fin 52`, `Card ≃ Rank × Suit` | |
 | `Hand` | private `UInt64`, bit `Card.index` | `Hand ≃ Finset Card` | `size` = `Finset.card` (byte-table popcount); `min`, `max` = `Finset.min`, `Finset.max` (byte scan, `log2`) |
-| `Hole` | private `Hand` of size two | `Hole ≃ {h : Hand // h.size = 2}` | |
+| `Hole` | private `Hand` of size two | `Hole ≃ {h : Hand // h.size = 2}`, `MulAction Permutation Hole` | |
 | `Permutation` | private `Fin 24`, an index into the 24 suit relabellings | `Permutation ≃* Equiv.Perm Suit`, a `Group` acting on `Hand` by suit shifts | |
-| `Observation` | pocket `Hand` and board `Hand` | `MulAction Permutation Observation` | |
+| `Observation` | pocket `Hole` and board `Hand` | `Observation ≃ {x : Hole × Hand // a street's size, apart}`, `MulAction Permutation Observation` | |
 | `Isomorphism` | private canonical `Observation` | `Isomorphism ≃ MulAction.orbitRel.Quotient Permutation Observation` | |
 | `Strength` | private `UInt32`, `ranking key * 8192 + kicker mask` | `Strength ≃ Ranking × Kickers`, `LinearOrder` by the word | |
 | `Kickers` | private `UInt16` below `2^13`, bit per rank | `Kickers ≃ Fin 8192` | |
@@ -53,9 +53,9 @@ minutes once.
 | `Edge` | private `UInt8` code `1..19` | `Edge ≃ Edge.Shape`, an inductive of 19 shapes | predicates on the byte |
 | `Path w` | private `Vector UInt64 w`, twelve 5-bit edges a word | `Path w ≃ {l : List Edge // l.length ≤ 12 * w}` | |
 | `Live` | private `UInt16`, bit per seat | `Live.toFinset`, injective | |
-| `Field n` | `Option (Live × Nat)`, empty heads-up | | |
-| `Abstraction` | private `UInt16`, street in the high byte, bucket in the low | `Abstraction ≃ Σ s : Street, Fin s.nAbstractions` | |
-| `Arrangement` | up to seven cards in deal order | `Arrangement ≃ {l : List Card // l.length ≤ 7}` | |
+| `Field n` | `Option (Live × Fin n)`, empty heads-up | `Field n ≃ Live × Fin n` above heads-up | |
+| `Abstraction` | private `UInt16`, street in the high byte, bucket in the low | `Abstraction ≃ Σ s : Street, Fin s.nAbstractions`; `index : Fin street.nAbstractions` | |
+| `Arrangement` | private `Hole` and `Board`, apart | `Arrangement ≃ {x : Hole × Board // apart}`; `observation` total | |
 
 Every `Hand` operation has a lemma through `toFinset`: `empty`, `full`, `ofCard`, `union`,
 `inter`, `complement`, `remove` (`erase`), `overlaps` (`¬Disjoint`), `subset` (`⊆`), `of`
@@ -63,6 +63,17 @@ Every `Hand` operation has a lemma through `toFinset`: `empty`, `full`, `ofCard`
 image under `Card.rank`). `ranks` is the engine's SWAR fold, characterized bit by bit
 (`testBit_ranks`). A hand iterates its cards low to high as a `Std.Iterator`, so `for c in hand`
 works; `cards` lists them (`mem_cards`, `length_cards`).
+
+### Types that say what they hold
+
+Where the engine passes a weaker type and asserts the rest, the port uses the type that holds
+it: a pocket is a `Hole`, settlements are a `Vector Settlement n` (`payoff` indexes totally), a
+hero and a raiser are `Fin n` (with `Option` where the engine writes a sentinel), a bucket index is
+a `Fin`, `Strength.of` takes a proof the hand holds a card (`Strength.ofHole` for a hole and a
+board), `Board.upto` and `Permutation.comp` are total. The engine's `Arrangement` is seven optional
+cards whose hole order is presentation only; here it is a `Hole` and a `Board`, so its
+`observation` and `street` never fail and `justify` is total (`street_justify`). Hole cards show
+low to high.
 
 The `Fintype` instances on `Hand` and `Hole` are `noncomputable`: they exist for proofs, and a
 compiled program would otherwise enumerate 2^52 hands at startup.
@@ -111,6 +122,7 @@ are out-of-line calls, so the twins move the rank masks onto `UInt16` and the ni
 | `List UInt64` keys | 1.85 s | 1.60 s |
 | `Board` as `Hand` + `Lehmer`, street by `List.find?` | 1.60 s | 2.12 s |
 | `Street.ofBoard?` as a `match` | 2.12 s | 1.94 s |
+| Tighter types (`Hole` pocket, `Fin` seats, total `Strength.of`) | 1.94 s | 2.03 s |
 
 The last two rows are the cost of the engine's layout: the old board stored its street, the
 engine's reads it off a popcount at every query.
@@ -232,11 +244,17 @@ Two games implement `Rules`:
   canonical edge, as `typed_history` already does for the depth that follows.
 - `Lattice::from_iter` panics on an empty or repeated anchor; `Lattice.ofList?` returns `none`, and
   `Size.translate` reads that as the engine's empty cell, the pot. `Game.translate` never reaches it.
+- `Arrangement` forgets the order of the two hole cards (the engine shuffles it for display);
+  `Arrangement.ofList?` refuses what the engine's `observation()` would panic on.
+- `Game.arrangement?` is partial: a seat's hole and the board sharing a card is not ruled out by
+  `Game`'s type.
 - Randomness is an argument: `Translation.resolve` takes the uniform draw `harmonic` would make.
 
 ## Not here yet
 
-- A proof that `HandIterator` lists the `powersetCard` of the unmasked cards.
+- A proof that `HandIterator` lists the `powersetCard` of the unmasked cards; with it,
+  `Observation.opponents` and the equity sums could range over `Hole` directly instead of reading
+  each two-card hand back as one (`Observation.vs`).
 - An imperfect-information binding: `Node.extensive` uses whole nodes as infosets. Keying them by
   `Info` (public key and `Abstraction`) and proving `Game.Recalls` and `Bounded` would let
   `Extensive.isNash_average` apply.

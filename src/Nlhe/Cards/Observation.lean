@@ -47,6 +47,10 @@ def ofHole? (pocket : Hole) (board : Hand) : Option Observation :=
     some ⟨pocket, board, valid.1, valid.2⟩
   else none
 
+theorem sized (o : Observation) : (Street.ofBoard? o.board.size).isSome := o.sizes
+
+theorem overlaps_pocket_board (o : Observation) : o.pocket.toHand.overlaps o.board = false := o.apart
+
 @[simp] theorem ofHole?_pocket_board (o : Observation) : ofHole? o.pocket o.board = some o := by
   simp [ofHole?, o.sizes, o.apart, Observation.pocket, Observation.board]
 

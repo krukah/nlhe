@@ -179,15 +179,18 @@ theorem position_injective (o : Observation) : Function.Injective (position o) :
   · exact key_injective o eq
   · exact absurd same (position_lt_position gt).ne'
 
+private theorem sorting_injective (o : Observation) : Function.Injective fun u => Suit.ofFin (position o u) :=
+  fun t u same => position_injective o (by simpa using congrArg Suit.toFin same)
+
 /-- The relabeling that sorts the suits: the engine's `Permutation::from(&observation)`. -/
 def relabeling (o : Observation) : Permutation :=
-  (Permutation.ofImages? (Vector.ofFn fun i => Suit.ofFin (position o (Suit.ofFin i)))).getD 1
+  (Permutation.ofImages? (Vector.ofFn fun i => Suit.ofFin (position o (Suit.ofFin i)))).get (by
+    obtain ⟨p, found, -⟩ := Permutation.ofImages?_ofFn _ (sorting_injective o)
+    rw [found]; rfl)
 
 theorem map_relabeling (o : Observation) (u : Suit) : (relabeling o).map u = Suit.ofFin (position o u) := by
-  have inj : Function.Injective fun u => Suit.ofFin (position o u) := fun t u same =>
-    position_injective o (by simpa using congrArg Suit.toFin same)
-  obtain ⟨p, found, maps⟩ := Permutation.ofImages?_ofFn _ inj
-  rw [relabeling, found, Option.getD_some, maps]
+  obtain ⟨p, found, maps⟩ := Permutation.ofImages?_ofFn _ (sorting_injective o)
+  simp only [relabeling, found, Option.get_some, maps]
 
 /-! ### The sorted stats are a class invariant -/
 

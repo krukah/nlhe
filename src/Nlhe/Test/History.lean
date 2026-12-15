@@ -4,20 +4,22 @@ open Nlhe
 
 /-! The engine's `history/` tests: arrangement, recall, witness, perfect. -/
 
-private def dealt : Arrangement := .ofList ((Card.parseAll? "AsKhTd9c2sQh3d").getD [])
+private def dealt : Arrangement := (Arrangement.ofList? ((Card.parseAll? "AsKhTd9c2sQh3d").getD [])).getD default
 
+-- the hole is a set, shown low to high; the board keeps its deal order
 #guard dealt.len = 7 ∧ dealt.street = .rive
-#guard toString dealt = "As Kh Td 9c 2s Qh 3d"
-#guard dealt.pocket.map toString = ["As", "Kh"] ∧ dealt.board.length = 5
+#guard toString dealt = "Kh As Td 9c 2s Qh 3d"
+#guard toString dealt.pocket = "KhAs" ∧ dealt.board.toList.length = 5
 #guard (dealt.revealed .flop).map toString = ["Td", "9c", "2s"] ∧ (dealt.revealed .rive).map toString = ["3d"]
 #guard dealt.draws.length = 3 ∧ (dealt.justify .flop).len = 5 ∧ (dealt.justify .flop).street = .flop
-#guard ((Arrangement.ofList (dealt.pocket)).justify .turn).len = 6
-#guard dealt.observation?.isSome ∧ (Arrangement.ofList dealt.pocket).street = .pref
+#guard ((dealt.justify .pref).justify .turn).len = 6 ∧ (dealt.justify .pref).street = .pref
+#guard (Arrangement.ofList? ((Card.parseAll? "AsAsTd9c2s").getD [])).isNone
+#guard (Arrangement.ofList? ((Card.parseAll? "AsKhTd9c").getD [])).isNone
 -- relabelling suits keeps the isomorphism class; sorting keeps the observation
-#guard Permutation.all.all fun p =>
-  ((dealt.permuteBy p).observation?.map Isomorphism.of) == (dealt.observation?.map Isomorphism.of)
-#guard dealt.normalizeSorts.observation? == dealt.observation?
-#guard dealt.canonical.observation?.map Isomorphism.of == dealt.observation?.map Isomorphism.of
+#guard Permutation.all.all fun p => Isomorphism.of (dealt.permuteBy p).observation == Isomorphism.of dealt.observation
+#guard dealt.normalizeSorts.observation == dealt.observation
+#guard Isomorphism.of dealt.canonical.observation == Isomorphism.of dealt.observation
+#guard toString dealt.canonical.board = toString (dealt.canonical.board.sortStreets)
 
 -- a limped preflop checks through to a flop the witness deals itself, the board it was dealt
 private def limped : Option (Witness 2) := (Witness.initial (.choice 0) dealt).push? (.call 1) >>= (·.push? .check)

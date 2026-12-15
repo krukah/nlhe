@@ -33,6 +33,11 @@ def contains (d : Deck) (c : Card) : Bool := d.hand.contains c
 /-- The `k` lowest cards left: a deterministic deal for walks that never read the cards. -/
 def lowest (d : Deck) (k : Nat) : List Card := d.hand.cards.take k
 
+/-- The two lowest cards left as a hole, and the deck without them; none with fewer than two
+left. -/
+def lowestHole? (d : Deck) : Option (Hole × Deck) :=
+  (Hole.ofHand? (Hand.ofList (d.lowest 2))).map fun h => (h, ⟨d.hand.inter h.toHand.complement⟩)
+
 /-- Removes the `i`-th card left, counting from the lowest. -/
 def pick (d : Deck) (i : Nat) : Option (Card × Deck) :=
   d.hand.cards[i]?.map fun c => (c, ⟨d.hand.remove c⟩)
