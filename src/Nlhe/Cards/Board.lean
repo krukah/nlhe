@@ -10,7 +10,11 @@ structure Board where
   private ofParts ::
   private hand : Hand
   private perm : Lehmer
-  private valid : ∃ l : List Card, l.Nodup ∧ (Street.ofBoard? l.length).isSome ∧ hand = .ofList l ∧ perm = .of l
+  private valid : ∃ l : List Card
+    , l.Nodup
+    ∧ (Street.ofBoard? l.length).isSome
+    ∧ hand = .ofList l
+    ∧ perm = .of l
 
 namespace Board
 
@@ -139,8 +143,9 @@ def upto (b : Board) (s : Street) : Board :=
 /-- The board with its last street taken back: the engine's `undeal`. -/
 def undeal (b : Board) : Board := b.upto (b.street.prev?.getD .pref)
 
-/-- Whether this board continues `earlier`: the same cards in the same order as far as it runs. -/
-def «extends» (b earlier : Board) : Bool := earlier.street.toNat ≤ b.street.toNat && earlier.toList.isPrefixOf b.toList
+/-- Whether this board continues `earlier`, the same cards in the same order as far as it runs: the
+engine's `extends`. -/
+def continues (b earlier : Board) : Bool := earlier.street.toNat ≤ b.street.toNat && earlier.toList.isPrefixOf b.toList
 
 instance : ToString Board := ⟨fun b => " ".intercalate (b.toList.map toString)⟩
 

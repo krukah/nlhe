@@ -4,10 +4,10 @@ import Nlhe.History.Recall
 namespace Nlhe
 
 /-- The engine's `Witness`: a hand from one seat's view, its own cards and the board as dealt,
-the actions after the blinds, the stacks and the button. -/
+the actions after the blinds, the chips behind (the engine's `stacks`) and the button. -/
 structure Witness (n : Nat) where
   pov : Turn n
-  «stacks» : Vector Chips n
+  behind : Vector Chips n
   dealer : Fin n
   actions : List Action
   reveals : Arrangement
@@ -40,7 +40,7 @@ def base : Game n :=
     else match acc.2 with
       | a :: b :: rest => (acc.1.deal i ((Hole.ofCards? a b).getD default), rest)
       | _ => acc
-  ((List.finRange n).foldl deal (Game.preblind w.dealer w.stacks (.replicate n hero), w.arr.deck.toHand.cards)).1
+  ((List.finRange n).foldl deal (Game.preblind w.dealer w.behind (.replicate n hero), w.arr.deck.toHand.cards)).1
 
 instance : Recall (Witness n) n where
   root w := w.base.post.post

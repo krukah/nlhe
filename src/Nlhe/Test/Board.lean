@@ -29,8 +29,8 @@ private def board (s : String) : Board := (Board.ofList? (cards s)).getD .empty
 #guard toString (board "Qh5dTdAh2c").undeal = "Qh 5d Td Ah"
 #guard toString (board "Qh5dTdAh2c").undeal.undeal = "Qh 5d Td"
 #guard (board "Qh5dTdAh2c").undeal.undeal.undeal = .empty
-#guard let b := board "Qh5dTdAh2c"; b.extends b ∧ b.extends b.undeal ∧ b.extends .empty ∧ !b.undeal.extends b
-#guard !(board "Qh5dTdAh").extends (board "Qh5d2s")
+#guard let b := board "Qh5dTdAh2c"; b.continues b ∧ b.continues b.undeal ∧ b.continues .empty ∧ !b.undeal.continues b
+#guard !(board "Qh5dTdAh").continues (board "Qh5d2s")
 #guard (board "Qh5dTdAh2c").toHand = Hand.ofList (cards "Qh5dTdAh2c")
 -- a repeated card or a size no street shows is not a board
 #guard (Board.ofList? (cards "QhQhTd")).isNone ∧ (Board.ofList? (cards "Qh5d")).isNone
