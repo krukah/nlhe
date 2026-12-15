@@ -20,8 +20,7 @@ theorem reachable_game {x : Node r 2} (reach : Rules.Reachable (Node.root r) x) 
     exact .act ih legal
 
 /-- What the table wins and loses at any node reached from the root totals nothing. -/
-theorem zero_sum {x : Node r 2} (reach : Rules.Reachable (Node.root r) x) :
-    (x.game.settlements.map Settlement.won).sum = 0 :=
+theorem zero_sum {x : Node r 2} (reach : Rules.Reachable (Node.root r) x) : ∑ i, x.game.payoff i = 0 :=
   Game.settlements_zero_sum_of_reachable (reachable_game reach)
 
 end Node

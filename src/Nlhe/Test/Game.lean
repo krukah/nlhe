@@ -24,7 +24,7 @@ private def root : Game 2 := Game.root
 #guard !root.isAllowed (.call 2) ∧ !root.isAllowed (.draw root.runout)
 -- everyone_folds_pref, stacks_after_fold
 #guard (root.act .fold).mustStop ∧ (root.act .fold).turn = .terminal
-#guard (root.act .fold).settlements.map (·.pnl.reward) = [0, 3]
+#guard (root.act .fold).settlements.toList.map (·.pnl.reward) = [0, 3]
 #guard (root.act .fold).payoff 0 = -1 ∧ (root.act .fold).payoff 1 = 1
 -- raise_reraise
 #guard ((root.act (.raise 3)).act (.raise 4)).turn = .choice 0
@@ -56,7 +56,7 @@ private def checked : List (Game 2) :=
 #guard checked.map (·.mustStop) = [false, false, false, false, false, false, false, false, true]
 #guard checked.map (·.isEveryoneTouched) = [false, true, false, true, false, true, true, false, true]
 #guard checked.all (·.total = 400)
-#guard (checked.getLast?.map fun g => (g.settlements.map (·.pnl.reward)).sum) = some 12
+#guard (checked.getLast?.map fun g => (g.settlements.toList.map (·.pnl.reward)).sum) = some 12
 -- postflop the big blind acts first
 #guard (runout ((root.act (.call 1)).act .check)).turn = .choice 1
 -- an illegal line is refused
@@ -68,7 +68,7 @@ private def checked : List (Game 2) :=
 #guard (play root3 [.call 2, .call 1, .check]).map (fun g => (g.mustDeal, g.pot)) = some (true, 6)
 -- three_player_fold_to_terminal
 #guard (play root3 [.fold, .fold]).map (·.mustStop) = some true
-#guard (play root3 [.fold, .fold]).map (fun g => g.settlements.map (·.won)) = some [0, -1, 1]
+#guard (play root3 [.fold, .fold]).map (fun g => g.settlements.toList.map (·.won)) = some [0, -1, 1]
 
 /-- `three_player_short_allin_min_raise_pins_lenient_rule` -/
 private def short : Option (Game 3) :=

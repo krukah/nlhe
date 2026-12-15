@@ -35,16 +35,9 @@ noncomputable def extensiveStep (x : Node r 2) (kids : (m : Rules.Move x) → _r
 noncomputable def extensive (x : Node r 2) : _root_.Game (Decision r) :=
   (Tree.full x).fold (β := fun _ => _root_.Game (Decision r)) extensiveStep
 
-theorem sum_payoff (g : Game 2) :
-    ∑ seat : Fin 2, (g.payoff seat : ℝ) = ((g.settlements.map Settlement.won).sum : Int) := by
-  have len : g.settlements.length = 2 := by
-    simp [Game.settlements, Showdown.settle, Showdown.run_length, Game.ledger]
-  match h : g.settlements, len with
-  | [a, b], _ => simp [Game.payoff, h]
-
 theorem sum_reward {x : Node r 2} (reach : Rules.Reachable (Node.root r) x) : ∑ seat, x.reward seat = 0 := by
   simp only [reward]
-  rw [sum_payoff, zero_sum reach]; simp
+  rw [← Int.cast_sum, zero_sum reach]; simp
 
 private theorem leaves_fold {x : Node r 2} (t : Tree x) (reach : Rules.Reachable (Node.root r) x) :
     (t.fold (β := fun _ => _root_.Game (Decision r)) extensiveStep).Zerosum := by

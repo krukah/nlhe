@@ -289,6 +289,9 @@ theorem run_length (ledger : List Settlement) : (run ledger).rewards.length = le
   obtain ⟨same, ⟨_, len⟩, _⟩ := tiers_spec ledger.length _ inv served
   exact len.trans (congrArg List.length same)
 
+theorem length_settle (ledger : List Settlement) : (settle ledger).length = ledger.length := by
+  simp [settle, run_length]
+
 theorem zip_reward : ∀ (ledger : List Settlement) (rewards : List Chips), rewards.length = ledger.length →
     ((List.zipWith Settlement.add ledger rewards).map (·.pnl.reward)).sum
       = (ledger.map (·.pnl.reward)).sum + rewards.sum

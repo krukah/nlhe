@@ -405,7 +405,8 @@ theorem Sound.reachable {start g : Game n} (sound : start.Sound) (reach : Reacha
   | act _ legal ih => exact ih.act legal
 
 /-- A sound hand's largest contribution belongs to a seat still in. -/
-theorem Sound.covered {g : Game n} (sound : g.Sound) : Showdown.Covered g.ledger := by
+theorem Sound.covered {g : Game n} (sound : g.Sound) : Showdown.Covered g.ledger.toList := by
+  rw [ledger, Vector.toList_map]
   obtain ⟨l, live, top⟩ := sound.fair.covered
   refine ⟨_, List.mem_map.mpr ⟨g.seat l, g.seat_mem l, rfl⟩, by simpa [Settlement.live, Settlement.ante] using live,
     fun q mem => ?_⟩
@@ -447,8 +448,7 @@ theorem sound_rootWith (holes : Vector Hole 2) : (rootWith holes).Sound := by
 
 /-- Every hand reached from the heads-up root by legal play is zero-sum, unconditionally. -/
 theorem settlements_zero_sum_of_reachable {holes : Vector Hole 2} {g : Game 2}
-    (reach : Reachable (rootWith holes) g) :
-    (g.settlements.map Settlement.won).sum = 0 :=
+    (reach : Reachable (rootWith holes) g) : ∑ i, g.payoff i = 0 :=
   g.settlements_zero_sum ((sound_rootWith holes).reachable reach).covered
 
 end Game
