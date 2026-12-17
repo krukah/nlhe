@@ -118,7 +118,7 @@ private def projectedList (o : Observation) : ℚ :=
     else ((HandIterator.of n o.toHand).toList.map fun r => (o.complete r).equity).sum) /
     (52 - o.toHand.size).choose n
 
-@[csimp] theorem projected_eq_projectedList : @projected = @projectedList := by
+theorem projected_eq_projectedList : @projected = @projectedList := by
   funext o
   rw [projected, projectedList, card_runouts, runouts, unseen, Hand.toFinset_complement]
   congr 1
@@ -128,6 +128,20 @@ private def projectedList (o : Observation) : ℚ :=
     exact congrArg (fun r => (o.complete r).equity) (Hand.toFinset_injective
       ((Hand.equivFinset.right_inv (∅ : Finset Card)).trans Hand.toFinset_empty.symm))
   · next pos => exact HandIterator.sum_toList_of (Nat.pos_of_ne_zero pos) (by omega) _ fun r => (o.complete r).equity
+
+/-- `projectedList` with each runout on its own task: `Task.spawn` is the value it computes, so
+only the schedule changes. -/
+private def projectedTasks (o : Observation) : ℚ :=
+  let n := 5 - o.board.size
+  (if n = 0 then (o.complete .empty).equity
+    else (((HandIterator.of n o.toHand).toList.map fun r => Task.spawn fun _ => (o.complete r).equity).map
+      Task.get).sum) / (52 - o.toHand.size).choose n
+
+@[csimp] theorem projected_eq_projectedTasks : @projected = @projectedTasks := by
+  rw [projected_eq_projectedList]
+  funext o
+  simp only [projectedList, projectedTasks, List.map_map]
+  rfl
 
 end Observation
 

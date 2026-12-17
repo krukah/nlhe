@@ -131,6 +131,10 @@ are out-of-line calls, so the twins move the rank masks onto `UInt16` and the ni
 | `Evaluator.ranking?` | 201 | 84 | both of the above (`Strength.of` 228 → 116, `won` 232 → 120 µs) |
 | `Strength.of` | 116 | 73 | the key on words, no `Ranking` or option built (`won` 120 → 79 µs) |
 | `Observation.won` | 79 µs | 45 µs | one `Iter.fold` over `HandIterator`, no list or `Hole` per opponent |
+| `Observation.projected` | 16.4 ms | 1.5 ms | a `Task.spawn` per runout, 18 cores; `Task.get ∘ Task.spawn` is the identity |
+
+`moreLeancArgs = ["-mcpu=native"]` on `Nlhe` changed nothing measurable (Lean already compiles
+its C at `-O3`), so the lakefile keeps its defaults.
 
 `lake exe keyspace`, wall time for all four regimes, best of three:
 
