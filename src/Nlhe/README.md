@@ -132,17 +132,18 @@ are out-of-line calls, so the twins move the rank masks onto `UInt16` and the ni
 | `Strength.of` | 116 | 73 | the key on words, no `Ranking` or option built (`won` 120 → 79 µs) |
 | `Observation.won` | 79 µs | 45 µs | one `Iter.fold` over `HandIterator`, no list or `Hole` per opponent |
 | `Observation.projected` | 16.4 ms | 1.5 ms | a `Task.spawn` per runout, 18 cores; `Task.get ∘ Task.spawn` is the identity |
+| `Evaluator.highest` | 36 | 5 | a 32,768-entry table built at startup by `Array.ofFn` from the walk (`Strength.of` 71 → 51, `won` 45 → 36 µs) |
 
 Against the engine itself: a scratch crate on `deuce` by path, `--release`, the same LCG hands, the
 lowest two cards as the pocket. Same machine, ns per hand:
 
 | | Engine | Here |
 |---|---:|---:|
-| `Strength::from(hand)` / `Strength.of?` | 30–37 | 71 |
-| `observation.equity()` / `won`, per hand of 2,000 | 19–21 µs | 45 µs |
+| `Strength::from(hand)` / `Strength.of?` | 30–37 | 51 |
+| `observation.equity()` / `won`, per hand of 2,000 | 19–21 µs | 36 µs |
 
-The two agree on the mean equity (0.278). What is left is the kicker walk and the four per-suit
-counts behind `flushSuit`: the engine has `popcnt` and `clz`, here a byte table and a shift loop.
+The two agree on the mean equity (0.278). Most of what is left is the four per-suit counts
+behind `flushSuit`, about 20 ns: the engine has `popcnt`, here seven byte lookups a count.
 
 `moreLeancArgs = ["-mcpu=native"]` on `Nlhe` changed nothing measurable (Lean already compiles
 its C at `-O3`), so the lakefile keeps its defaults.
