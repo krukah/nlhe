@@ -74,14 +74,14 @@ theorem
               counterfactual_walk_mine _ (lawful.player _),
               Ne.symm same,
               Tree.game,
-              Game.gather_mine _ _ _ _ _ same,
+              Game.gather_mine same,
               cast_sum (lawful.menus _),
               previous
             ]
         · simp [
             counterfactual_walk_them _ ((lawful.player node).trans_ne myturn),
             Tree.game,
-            Game.gather_them _ _ _ _ _ myturn,
+            Game.gather_them myturn,
             cast_sum (lawful.menus _),
             previous,
             plays node
