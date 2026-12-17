@@ -43,10 +43,34 @@ private def wonList (o : Observation) : Nat :=
   let hero := Strength.ofHole o.pocket o.board
   (o.villainList.map fun v => points hero (Strength.ofHole v o.board)).sum
 
-@[csimp] theorem won_eq_wonList : @won = @wonList := by
-  funext o
+theorem won_eq_wonList (o : Observation) : o.won = wonList o := by
   rw [won, ← toFinset_villainList, List.sum_toFinset _ (nodup_villainList o)]
   rfl
+
+/-- `won` as one fold over the opponent's two-card hands, straight off the iterator: no list, no
+`Hole`, each opponent evaluated from the word of its seven cards. -/
+private def wonFold (o : Observation) : Nat :=
+  let hero := Strength.ofHole o.pocket o.board
+  (HandIterator.of 2 o.toHand).iter.fold (fun acc x => acc + points hero (Evaluator.eval (x.union o.board))) 0
+
+private theorem foldl_holes (G : Hand → Nat) :
+    ∀ (l : List Hand) (acc : Nat), (∀ x ∈ l, x.size = 2) →
+      l.foldl (fun acc x => acc + G x) acc = acc + ((l.filterMap Hole.ofHand?).map fun v => G v.toHand).sum
+  | [], acc, _ => rfl
+  | x :: rest, acc, two => by
+    obtain ⟨v, eq⟩ : ∃ v, Hole.ofHand? x = some v :=
+      Option.isSome_iff_exists.mp (by simp [Hole.ofHand?, two x List.mem_cons_self])
+    rw [List.foldl_cons, foldl_holes G rest _ fun y mem => two y (List.mem_cons_of_mem _ mem), List.filterMap_cons, eq]
+    simp only [List.map_cons, List.sum_cons, (Hole.ofHand?_eq_some.mp eq)]
+    omega
+
+@[csimp] theorem won_eq_wonFold : @won = @wonFold := by
+  funext o
+  rw [won_eq_wonList, wonList, wonFold, HandIterator.iter, ← Std.Iter.foldl_toList]
+  change _ = List.foldl _ 0 (HandIterator.of 2 o.toHand).toList
+  rw [foldl_holes _ _ _ fun x mem => ((HandIterator.mem_toList_of two_pos (by decide) _ _).mp mem).1, Nat.zero_add,
+    villainList]
+  simp only [Strength.ofHole_eq_eval]
 
 /-- How many holes an opponent could hold: the engine's `combinations()`. -/
 def pockets (o : Observation) : Nat := (52 - o.toHand.size).choose 2

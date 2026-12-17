@@ -284,6 +284,8 @@ instance : Std.Iterators.Finite HandIterator Id := .of_finitenessRelation finite
 
 instance {n : Type → Type} [Monad n] : Std.IteratorLoop HandIterator Id n := .defaultImplementation
 
+instance : Std.LawfulIteratorLoop HandIterator Id Id := Std.instLawfulIteratorLoopDefaultImplementation _ _ _
+
 /-- Iterates the hands. -/
 def iter (it : HandIterator) : Std.Iter (α := HandIterator) Hand := ⟨it⟩
 

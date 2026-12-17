@@ -130,6 +130,7 @@ are out-of-line calls, so the twins move the rank masks onto `UInt16` and the ni
 | `Evaluator.oak` | 28 | 19 | top bit of `Hand.atLeast`, the ranks held `n` times, from one bitwise pass |
 | `Evaluator.ranking?` | 201 | 84 | both of the above (`Strength.of` 228 → 116, `won` 232 → 120 µs) |
 | `Strength.of` | 116 | 73 | the key on words, no `Ranking` or option built (`won` 120 → 79 µs) |
+| `Observation.won` | 79 µs | 45 µs | one `Iter.fold` over `HandIterator`, no list or `Hole` per opponent |
 
 `lake exe keyspace`, wall time for all four regimes, best of three:
 
@@ -223,7 +224,7 @@ No `sorry`; the axioms are Lean's standard three (`propext`, `Classical.choice`,
 | `Evaluator.oak_eq_oakBits`, `run_eq_runBits`, `highest_eq_highestBits`, `eligible_eq_eligibleBits`, `Hand.count_eq_countBits` | Each bit-level twin equals its definition |
 | `HandIterator.image_toList_of`, `mem_toList_of`, `nodup_toList_of` | The engine's Gosper iterator yields every `n`-card hand clear of its mask exactly once, in increasing word order: its image is `powersetCard n` of the unmasked cards |
 | `Observation.card_villains`, `toFinset_villainList` | The holes an opponent could hold number `C(52 - seen, 2)`, and the iterator walks exactly them |
-| `Observation.won_eq_wonList`, `projected_eq_projectedList` | Equity as a sum over `Finset Hole` of the opponent's holes equals the iterator's fold; over river runouts, a sum over `powersetCard` equals the iterator's fold (`HandIterator.sum_toList_of`), with the empty runout of a full board apart |
+| `Observation.won_eq_wonFold`, `projected_eq_projectedList` | Equity as a sum over `Finset Hole` of the opponent's holes equals the iterator's fold; over river runouts, a sum over `powersetCard` equals the iterator's fold (`HandIterator.sum_toList_of`), with the empty runout of a full board apart |
 | `Observation.equity_nonneg`, `equity_le_one` | Equity lies in `[0, 1]` |
 | `Game.legal_snap` | At a choice with no blind owed, snapping any betting action gives a legal one |
 | `Node.terminating` | The bet-grid game terminates: `Terminating (Node r n)` |
