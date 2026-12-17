@@ -2,7 +2,12 @@ import Nlhe
 
 open Nlhe
 
-private def root : Game 2 := Game.root
+private def
+  root
+  :
+    Game 2
+  :=
+    Game.root
 
 #guard (Regime.pluribus.sizes .pref 0).map toString = ["2bb", "3bb", "4bb", "5bb"]
 #guard (Regime.pluribus.sizes .flop 0).map toString = ["1:4", "1:2", "1:1", "2:1"]

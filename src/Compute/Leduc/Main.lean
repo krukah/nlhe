@@ -11,14 +11,23 @@ library's, cast: `Compute.Leduc.cast_solve`, `cast_average`, `cast_value`. No ex
 12000 epochs of floating-point CFR+ on an independent model give `-0.0851` at exploitability `0.040`. Exact CFR's
 numbers grow fast here: the default six epochs run in about three seconds, with ε's numerator past 3000 digits; eight
 take about seven seconds, past 22000. -/
-def leduc : Spec Example.Leduc.Spot Example.Leduc.Edge (Fin 2) where
-  name   := "Leduc hold'em"
-  rules  := Leduc.rules
-  tree   := Leduc.tree
-  first  := 0
-  bound  := 13
-  worth  := none
-  epochs := 6
+def
+  leduc
+  :
+    Spec Example.Leduc.Spot Example.Leduc.Edge (Fin 2)
+  where
+    name   := "Leduc hold'em"
+    rules  := Leduc.rules
+    tree   := Leduc.tree
+    first  := 0
+    bound  := 13
+    worth  := none
+    epochs := 6
 
-def main (args : List String) : IO UInt32 :=
-  leduc.main args
+def
+  main
+    (args : List String)
+  :
+    IO UInt32
+  :=
+    leduc.main args

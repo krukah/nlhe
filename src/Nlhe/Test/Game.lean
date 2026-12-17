@@ -2,14 +2,39 @@ import Nlhe
 
 open Nlhe
 
-private def play {n : Nat} (g : Game n) (line : List Action) : Option (Game n) := line.foldlM (fun g a => g.apply? a) g
+private def
+  play
+    {n    : Nat}
+    (g    : Game n)
+    (line : List Action)
+  :
+    Option (Game n)
+  :=
+    line.foldlM (fun g a => g.apply? a) g
 
 /-- Deals the next street off the top of the deck. -/
-private def runout {n : Nat} (g : Game n) : Game n := g.act (.draw (Game.runout g))
+private def
+  runout
+    {n : Nat}
+    (g : Game n)
+  :
+    Game n
+  :=
+    g.act (.draw (Game.runout g))
 
-private def root3 : Game 3 := Game.start 0 #v[buyin, buyin, buyin] #v[.placeholder 0, .placeholder 1, .placeholder 2]
+private def
+  root3
+  :
+    Game 3
+  :=
+    Game.start 0 #v[buyin, buyin, buyin] #v[.placeholder 0, .placeholder 1, .placeholder 2]
 
-private def root : Game 2 := Game.root
+private def
+  root
+  :
+    Game 2
+  :=
+    Game.root
 
 -- test_root
 #guard root.street = .pref ∧ root.actor.state = .betting ∧ root.pot = 3 ∧ root.turn = .choice root.dealer
@@ -38,17 +63,21 @@ private def root : Game 2 := Game.root
 #guard root.snap .check = .call 1 ∧ (root.act (.call 1)).snap .fold = .check
 
 /-- The line of `history_of_checks`: limp, check, check it down to a turn bet and call. -/
-private def checked : List (Game 2) :=
-  let a := root.act (.call 1)
-  let b := a.act .check
-  let c := runout b
-  let d := (c.act .check).act .check
-  let e := runout d
-  let f := (e.act .check).act (.raise 4)
-  let g := f.act (.call 4)
-  let h := runout g
-  let i := (h.act .check).act .check
-  [a, b, c, d, e, f, g, h, i]
+private def
+  checked
+  :
+    List (Game 2)
+  :=
+    let a := root.act (.call 1)
+    let b := a.act .check
+    let c := runout b
+    let d := (c.act .check).act .check
+    let e := runout d
+    let f := (e.act .check).act (.raise 4)
+    let g := f.act (.call 4)
+    let h := runout g
+    let i := (h.act .check).act .check
+    [a, b, c, d, e, f, g, h, i]
 
 #guard checked.map (·.pot) = [4, 4, 4, 4, 4, 8, 12, 12, 12]
 #guard checked.map (·.street) = [.pref, .pref, .flop, .flop, .turn, .turn, .turn, .rive, .rive]
@@ -71,15 +100,33 @@ private def checked : List (Game 2) :=
 #guard (play root3 [.fold, .fold]).map (fun g => g.settlements.toList.map (·.won)) = some [0, -1, 1]
 
 /-- `three_player_short_allin_min_raise_pins_lenient_rule` -/
-private def short : Option (Game 3) :=
-  play (Game.start 0 #v[200, 200, 13] #v[.placeholder 0, .placeholder 1, .placeholder 2])
-    [.raise 10, .call 9, .shove 11]
+private def
+  short
+  :
+    Option (Game 3)
+  :=
+    play (Game.start 0 #v[200, 200, 13] #v[.placeholder 0, .placeholder 1, .placeholder 2])
+      [.raise 10, .call 9, .shove 11]
 
 #guard short.map (·.turn) = some (.choice 0) ∧ short.map (·.toRaise) = some 6
 #guard short.map (·.total) = some 413
 
 -- the full game tree exists at the root, heads-up and three-handed
-example : Tree root := root.tree
-example : Tree root3 := root3.tree
+example
+  :
+    Tree root
+  :=
+    root.tree
+example
+  :
+    Tree root3
+  :=
+    root3.tree
 -- and below any state at all
-example (n : Nat) (g : Game n) : Tree g := g.tree
+example
+  (n : Nat)
+  (g : Game n)
+  :
+    Tree g
+  :=
+    g.tree

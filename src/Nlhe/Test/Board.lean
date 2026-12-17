@@ -4,9 +4,21 @@ open Nlhe
 
 /-! The engine's `ordered/lehmer.rs` and `hands/board.rs` tests. -/
 
-private def cards (s : String) : List Card := ((Card.parseAll? s).getD [])
+private def
+  cards
+    (s : String)
+  :
+    List Card
+  :=
+    ((Card.parseAll? s).getD [])
 
-private def board (s : String) : Board := (Board.ofList? (cards s)).getD .empty
+private def
+  board
+    (s : String)
+  :
+    Board
+  :=
+    (Board.ofList? (cards s)).getD .empty
 
 -- sorted is the identity; reversed is the top code; every order of five round-trips
 #guard Lehmer.of (cards "2c3d4h5s6c") = Lehmer.identity

@@ -6,10 +6,20 @@ open Nlhe
 `state/public.rs`), heads-up. -/
 
 /-- The engine's `Gist::river()`: a hand to the river, nearest edge first. -/
-private def river : List Edge :=
-  [.opening 1, .call, .draw, .check, .raise 2, .call, .draw, .check, .check, .draw, .check].reverse
+private def
+  river
+  :
+    List Edge
+  :=
+    [.opening 1, .call, .draw, .check, .raise 2, .call, .draw, .check, .check, .draw, .check].reverse
 
-private def edges (p : Path w) : List Edge := p.toList
+private def
+  edges
+    (p : Path w)
+  :
+    List Edge
+  :=
+    p.toList
 
 -- myopic.rs
 #guard edges (Myopic.recall river).subgame = [.check]

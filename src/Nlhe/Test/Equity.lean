@@ -4,7 +4,13 @@ open Nlhe
 
 /-! River equity counts every opposing pocket; before the river it is the mean over runouts. -/
 
-def view (s : String) : Observation := (Observation.parse? s).get!
+def
+  view
+    (s : String)
+  :
+    Observation
+  :=
+    (Observation.parse? s).get!
 
 #guard (view "AsKs~QsJsTs2d3c").pockets = 990
 #guard (view "AsKs~QsJsTs2d3c").equity = 1

@@ -2,7 +2,13 @@ import Nlhe
 
 open Nlhe
 
-def hand (s : String) : Hand := (Hand.parse? s).getD .empty
+def
+  hand
+    (s : String)
+  :
+    Hand
+  :=
+    (Hand.parse? s).getD .empty
 
 #guard (Card.ofIndex 39).rank = .jack ∧ (Card.ofIndex 39).suit = .s
 #guard toString (Card.ofIndex 0) = "2c" ∧ toString (Card.ofIndex 51) = "As"
@@ -39,6 +45,16 @@ def hand (s : String) : Hand := (Hand.parse? s).getD .empty
 #guard (HandIterator.of 3 .empty).toList.take 10 =
   [0b00111, 0b01011, 0b01101, 0b01110, 0b10011, 0b10101, 0b10110, 0b11001, 0b11010, 0b11100].map Hand.ofBits
 #guard (HandIterator.of 3 (Hand.ofBits 0b1111001).complement).toList =
-  [0b0011001, 0b0101001, 0b0110001, 0b0111000, 0b1001001, 0b1010001, 0b1011000, 0b1100001, 0b1101000,
-    0b1110000].map Hand.ofBits
+  [
+    0b0011001,
+    0b0101001,
+    0b0110001,
+    0b0111000,
+    0b1001001,
+    0b1010001,
+    0b1011000,
+    0b1100001,
+    0b1101000,
+    0b1110000
+  ].map Hand.ofBits
 #guard HandIterator.combinations 2 (Hand.ofBits 0xF) = 1128

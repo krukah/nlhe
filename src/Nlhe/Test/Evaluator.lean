@@ -2,7 +2,13 @@ import Nlhe
 
 open Nlhe
 
-def strength (s : String) : Strength := (((Hand.parse? s).getD .empty) |> Strength.of?).getD default
+def
+  strength
+    (s : String)
+  :
+    Strength
+  :=
+    (((Hand.parse? s).getD .empty) |> Strength.of?).getD default
 
 #guard (strength "AsKsQsJsTs").value = .straightFlush .ace
 #guard (strength "As2s3s4s5s 9h9d").value = .straightFlush .five
@@ -24,7 +30,15 @@ def strength (s : String) : Strength := (((Hand.parse? s).getD .empty) |> Streng
 
 /-! The engine's `evaluator.rs` and `strength.rs` tests. -/
 
-def is (s : String) (value : Ranking) (kicks : List Rank) : Bool := strength s == .mk value (.ofRanks kicks)
+def
+  is
+    (s     : String)
+    (value : Ranking)
+    (kicks : List Rank)
+  :
+    Bool
+  :=
+    strength s == .mk value (.ofRanks kicks)
 
 #guard is "As Kh Qd Jc 9s" (.highCard .ace) [.king, .queen, .jack, .nine]
 #guard is "As Ah Kd Qc Js" (.onePair .ace) [.king, .queen, .jack]
@@ -46,9 +60,22 @@ def is (s : String) (value : Ranking) (kicks : List Rank) : Bool := strength s =
 #guard is "As Ah Kd Kc Qs Qh Jd" (.twoPair .ace .king) [.queen]
 #guard is "As Ah Ad Kc Ks Kh Qd" (.fullHouse .ace .king) []
 
-def ladder : List String :=
-  ["As Kh Qd Jc 9s", "2s 2h Kd Qc Js", "2s 2h 3d 3c Js", "2s 2h 2d Qc Js", "2s 3h 4d 5c 6s",
-    "2s 4s 6s 8s Ts", "2s 2h 2d 3c 3s", "2s 2h 2d 2c 3s", "2s 3s 4s 5s 6s"]
+def
+  ladder
+  :
+    List String
+  :=
+    [
+      "As Kh Qd Jc 9s",
+      "2s 2h Kd Qc Js",
+      "2s 2h 3d 3c Js",
+      "2s 2h 2d Qc Js",
+      "2s 3h 4d 5c 6s",
+      "2s 4s 6s 8s Ts",
+      "2s 2h 2d 3c 3s",
+      "2s 2h 2d 2c 3s",
+      "2s 3s 4s 5s 6s"
+    ]
 
 #guard (ladder.zip ladder.tail).all fun (lo, hi) => strength hi > strength lo
 #guard strength "7c7h 2s5s5c7sKs" > strength "QsQh 2s5s5c7sKs"

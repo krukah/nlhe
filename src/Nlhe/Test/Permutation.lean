@@ -5,9 +5,21 @@ open Nlhe
 /-! The engine's `permutation.rs` tests. The inverse laws it tests over all twenty-four are
 `Permutation.map_inverse` and `Permutation.comp_inverse`, proved. -/
 
-def perm (images : Vector Suit 4) : Permutation := (Permutation.ofImages? images).getD 1
+def
+  perm
+    (images : Vector Suit 4)
+  :
+    Permutation
+  :=
+    (Permutation.ofImages? images).getD 1
 
-def cards (s : String) : Hand := (Hand.parse? s).getD .empty
+def
+  cards
+    (s : String)
+  :
+    Hand
+  :=
+    (Hand.parse? s).getD .empty
 
 #guard [Suit.c, .d, .h, .s].map (perm #v[.h, .s, .c, .d]).map = [.h, .s, .c, .d]
 #guard [Suit.c, .d, .h, .s].map (1 : Permutation).map = [.c, .d, .h, .s]

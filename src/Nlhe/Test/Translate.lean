@@ -4,9 +4,20 @@ open Nlhe
 
 /-! The engine's `translate/` tests, `Size::translate` and `Game::translate`. -/
 
-private def unit (xs : List ℚ) : Nlhe.Lattice Unit := (Lattice.ofList? (xs.map (·, ()))).get!
+private def
+  unit
+    (xs : List ℚ)
+  :
+    Nlhe.Lattice Unit
+  :=
+    (Lattice.ofList? (xs.map (·, ()))).get!
 
-private def named : Nlhe.Lattice String := (Lattice.ofList? [(2, "hi"), (1 / 2, "lo"), (1, "mid")]).get!
+private def
+  named
+  :
+    Nlhe.Lattice String
+  :=
+    (Lattice.ofList? [(2, "hi"), (1 / 2, "lo"), (1, "mid")]).get!
 
 -- construction sorts, and refuses empty or repeated scalars
 #guard (unit [1 / 2, 1, 2]).scalars = [1 / 2, 1, 2] ∧ (unit [1 / 2, 1, 2]).len = 3

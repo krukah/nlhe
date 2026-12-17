@@ -6,9 +6,21 @@ open Nlhe
 ones here; that every relabeling lands in one class, and only relabelings do, is
 `Observation.canonical_eq_iff`, proved. -/
 
-def obs (s : String) : Observation := (Observation.parse? s).get!
+def
+  obs
+    (s : String)
+  :
+    Observation
+  :=
+    (Observation.parse? s).get!
 
-def iso (s : String) : Isomorphism := .of (obs s)
+def
+  iso
+    (s : String)
+  :
+    Isomorphism
+  :=
+    .of (obs s)
 
 -- false positives and false negatives, on a fixed river
 #guard Permutation.all.all fun p => Isomorphism.of (p • obs "AsKh~Td9c2s7h3d") = iso "AsKh~Td9c2s7h3d"
@@ -32,8 +44,12 @@ def iso (s : String) : Isomorphism := .of (obs s)
 #guard (obs "AsKh").opponents.length = 1225
 
 /-- Every preflop observation. -/
-def preflop : List Observation :=
-  (HandIterator.of 2 .empty).toList.filterMap fun pocket => Observation.ofHands? pocket .empty
+def
+  preflop
+  :
+    List Observation
+  :=
+    (HandIterator.of 2 .empty).toList.filterMap fun pocket => Observation.ofHands? pocket .empty
 
 -- the engine's Street::Pref.n_isomorphisms: 1,326 pockets fall into 169 classes
 #guard preflop.length = 1326

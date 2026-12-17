@@ -5,7 +5,9 @@ namespace Nlhe
 
 /-- An exact transition: a betting decision with its chips, a deal with its cards, or a blind
 post. -/
-inductive Action where
+inductive
+  Action
+  where
   | draw (cards : Hand)
   | fold
   | call (chips : Chips)
@@ -17,30 +19,55 @@ inductive Action where
 
 namespace Action
 
-def isChance : Action → Bool
+def
+  isChance
+  :
+    Action → Bool
   | draw _ => true
   | _ => false
 
-def isChoice (a : Action) : Bool := !a.isChance
+def
+  isChoice
+    (a : Action)
+  :
+    Bool
+  :=
+    !a.isChance
 
-def isAggro : Action → Bool
+def
+  isAggro
+  :
+    Action → Bool
   | raise _ | shove _ => true
   | _ => false
 
-def isPassive : Action → Bool
+def
+  isPassive
+  :
+    Action → Bool
   | fold | check => true
   | _ => false
 
 /-- Chips the action commits. -/
-def chips : Action → Chips
+def
+  chips
+  :
+    Action → Chips
   | call c | raise c | shove c | blind c => c
   | _ => 0
 
-def symbol : Action → String
+def
+  symbol
+  :
+    Action → String
   | fold => "F" | check => "X" | draw h => toString h
   | call n => s!"C{n}" | blind n => s!"B{n}" | raise n => s!"R{n}" | shove n => s!"S{n}"
 
-instance : ToString Action := ⟨symbol⟩
+instance
+  :
+    ToString Action
+  :=
+    ⟨symbol⟩
 
 end Action
 end Nlhe
