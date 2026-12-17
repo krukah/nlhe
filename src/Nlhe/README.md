@@ -133,6 +133,17 @@ are out-of-line calls, so the twins move the rank masks onto `UInt16` and the ni
 | `Observation.won` | 79 µs | 45 µs | one `Iter.fold` over `HandIterator`, no list or `Hole` per opponent |
 | `Observation.projected` | 16.4 ms | 1.5 ms | a `Task.spawn` per runout, 18 cores; `Task.get ∘ Task.spawn` is the identity |
 
+Against the engine itself: a scratch crate on `deuce` by path, `--release`, the same LCG hands, the
+lowest two cards as the pocket. Same machine, ns per hand:
+
+| | Engine | Here |
+|---|---:|---:|
+| `Strength::from(hand)` / `Strength.of?` | 30–37 | 71 |
+| `observation.equity()` / `won`, per hand of 2,000 | 19–21 µs | 45 µs |
+
+The two agree on the mean equity (0.278). What is left is the kicker walk and the four per-suit
+counts behind `flushSuit`: the engine has `popcnt` and `clz`, here a byte table and a shift loop.
+
 `moreLeancArgs = ["-mcpu=native"]` on `Nlhe` changed nothing measurable (Lean already compiles
 its C at `-O3`), so the lakefile keeps its defaults.
 
