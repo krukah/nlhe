@@ -123,6 +123,9 @@ are out-of-line calls, so the twins move the rank masks onto `UInt16` and the ni
 | `Evaluator.eligible` | 55 | 5.2 | `UInt16` pool |
 | `Strength.of` | 1,178 | 295 | all of the above |
 | `Evaluator.kickers` | | 40 | `Kickers` as a `UInt16` (`Strength.of` 262 after) |
+| `Rank.ofMask?` | 20 | 16 | `UInt16.log2` of the masked word |
+| `Evaluator.oak` | 28 | 19 | top bit of `Hand.atLeast`, the ranks held `n` times, from one bitwise pass |
+| `Evaluator.ranking?` | 201 | 84 | both of the above (`Strength.of` 228 → 116, `won` 232 → 120 µs) |
 
 `lake exe keyspace`, wall time for all four regimes, best of three:
 

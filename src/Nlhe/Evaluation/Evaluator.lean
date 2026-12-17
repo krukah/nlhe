@@ -14,30 +14,27 @@ def wheel : Nat := 0b1000000001111
 def oak (h : Hand) (n : Nat) (skip : Option Rank := none) : Option Rank :=
   Rank.all.toList.reverse.find? fun r => some r != skip && h.count r ≥ n
 
-/-- The scan of `oak`, comparing against `skip` without boxing a rank. -/
-private def oakGo (h : Hand) (n : Nat) (skip : Option Rank) : List Rank → Option Rank
-  | [] => none
-  | r :: rest => if skip.all (· != r) && h.count r ≥ n then some r else oakGo h n skip rest
+/-- The ranks other than `skip`, as a 13-bit word. -/
+private def skipMask : Option Rank → UInt16
+  | none => 0x1FFF
+  | some s => (0x1FFF : UInt16) ^^^ ((1 : UInt16) <<< s.toFin.val.toUInt16)
 
-private theorem oakGo_eq (h : Hand) (n : Nat) (skip : Option Rank) (l : List Rank) :
-    oakGo h n skip l = l.find? fun r => some r != skip && h.count r ≥ n := by
-  have same : ∀ r, skip.all (· != r) = (some r != skip) := fun r => by
-    cases skip with
-    | none => rfl
-    | some s =>
-      refine Bool.eq_iff_iff.mpr ?_
-      rw [Option.all_some, bne_iff_ne, bne_iff_ne, ne_eq, ne_eq, Option.some.injEq, eq_comm]
-  induction l with
-  | nil => rfl
-  | cons r rest ih =>
-    rw [oakGo, List.find?_cons, same, ih]
-    cases (some r != skip && decide (h.count r ≥ n)) <;> rfl
+private theorem testBit_skipMask (skip : Option Rank) (r : Rank) :
+    (skipMask skip).toNat.testBit r.toFin = (some r != skip) := by
+  cases skip with
+  | none => revert r; decide
+  | some s => revert r s; decide
 
-private def oakBits (h : Hand) (n : Nat) (skip : Option Rank) : Option Rank := oakGo h n skip Rank.all.toList.reverse
+/-- `oak` as the top bit of the rank-count mask, the skipped rank cleared. -/
+private def oakBits (h : Hand) (n : Nat) (skip : Option Rank) : Option Rank :=
+  Rank.ofMask? (h.atLeast n &&& skipMask skip).toNat
 
 @[csimp] theorem oak_eq_oakBits : @oak = @oakBits := by
   funext h n skip
-  rw [oak, oakBits, oakGo_eq]
+  rw [oak, oakBits, Rank.ofMask?]
+  congr 1
+  funext r
+  rw [UInt16.toNat_and, Nat.testBit_and, Hand.testBit_atLeast, testBit_skipMask, Bool.and_comm]
 
 /-- The suit holding five or more cards. -/
 def flushSuit (h : Hand) : Option Suit := Suit.all.toList.find? fun suit => (h.of suit).size ≥ 5
