@@ -94,6 +94,9 @@ compiled program would otherwise enumerate 2^52 hands at startup.
 ## Trusted
 
 No `@[extern]` of our own, no `@[implemented_by]`, no `sorry`, no axioms beyond Lean's three.
+An `@[extern c inline "__builtin_popcountll(#1)"]` compiles to one instruction, but the
+interpreter has no native symbol for it, so every `#guard` that reaches it fails; it would take
+`precompileModules`, and with it Mathlib's, to run them. The popcounts stay table lookups.
 The runtime relies on Lean core's own externs, among them `UInt64.log2` (`lean_uint64_log2`, a
 shift loop in `lean.h`) behind `Hand.max`.
 
@@ -126,6 +129,7 @@ are out-of-line calls, so the twins move the rank masks onto `UInt16` and the ni
 | `Rank.ofMask?` | 20 | 16 | `UInt16.log2` of the masked word |
 | `Evaluator.oak` | 28 | 19 | top bit of `Hand.atLeast`, the ranks held `n` times, from one bitwise pass |
 | `Evaluator.ranking?` | 201 | 84 | both of the above (`Strength.of` 228 → 116, `won` 232 → 120 µs) |
+| `Strength.of` | 116 | 73 | the key on words, no `Ranking` or option built (`won` 120 → 79 µs) |
 
 `lake exe keyspace`, wall time for all four regimes, best of three:
 
