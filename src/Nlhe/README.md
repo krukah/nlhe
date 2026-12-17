@@ -143,6 +143,9 @@ engine's reads it off a popcount at every query.
 Equity over holes, `lake exe nlhe-bench`, 2,000 river observations: `won` walked the length-two
 sublists of the unseen cards and read each back as a `Hole` at 243 µs an observation; walking
 `Observation.villainList` through `HandIterator` takes 235–240 µs, same checksum.
+`projected` on 200 turn and flop observations: 89–91 ms an observation over sublists of the unseen
+cards (whose count also built the runout `Finset`), 87 ms through `HandIterator` with the count as
+`choose`, same checksum. Nearly all of it is `won` once per runout.
 
 ## Checked against the engine
 
@@ -213,7 +216,7 @@ No `sorry`; the axioms are Lean's standard three (`propext`, `Classical.choice`,
 | `Evaluator.oak_eq_oakBits`, `run_eq_runBits`, `highest_eq_highestBits`, `eligible_eq_eligibleBits`, `Hand.count_eq_countBits` | Each bit-level twin equals its definition |
 | `HandIterator.image_toList_of`, `mem_toList_of`, `nodup_toList_of` | The engine's Gosper iterator yields every `n`-card hand clear of its mask exactly once, in increasing word order: its image is `powersetCard n` of the unmasked cards |
 | `Observation.card_villains`, `toFinset_villainList` | The holes an opponent could hold number `C(52 - seen, 2)`, and the iterator walks exactly them |
-| `Observation.won_eq_wonList`, `projected_eq_projectedList` | Equity as a sum over `Finset Hole` of the opponent's holes equals the iterator's fold; over river runouts, a sum over `powersetCard` equals its list fold |
+| `Observation.won_eq_wonList`, `projected_eq_projectedList` | Equity as a sum over `Finset Hole` of the opponent's holes equals the iterator's fold; over river runouts, a sum over `powersetCard` equals the iterator's fold (`HandIterator.sum_toList_of`), with the empty runout of a full board apart |
 | `Observation.equity_nonneg`, `equity_le_one` | Equity lies in `[0, 1]` |
 | `Game.legal_snap` | At a choice with no blind owed, snapping any betting action gives a legal one |
 | `Node.terminating` | The bet-grid game terminates: `Terminating (Node r n)` |

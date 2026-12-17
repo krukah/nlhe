@@ -449,5 +449,12 @@ theorem image_toList_of {n : Nat} (pos : 0 < n) (le : n ≤ 52) (mask : Hand) :
     have back : (Hand.ofFinset s).toFinset = s := Hand.equivFinset.right_inv s
     exact ⟨Hand.ofFinset s, ⟨by rw [Hand.size, back, card], by rw [back]; exact clear⟩, back⟩
 
+/-- A sum over `powersetCard n` of the cards outside the mask is the iterator's fold. -/
+theorem sum_toList_of {β : Type} [AddCommMonoid β] {n : Nat} (pos : 0 < n) (le : n ≤ 52) (mask : Hand)
+    (f : Hand → β) : ∑ s ∈ mask.toFinsetᶜ.powersetCard n, f (Hand.ofFinset s) = ((of n mask).toList.map f).sum := by
+  rw [← image_toList_of pos le, Finset.sum_image fun a _ b _ same => Hand.toFinset_injective same,
+    ← List.sum_toFinset _ (nodup_toList_of pos le mask)]
+  exact Finset.sum_congr rfl fun h _ => congrArg f (Hand.equivFinset.left_inv h)
+
 end HandIterator
 end Nlhe

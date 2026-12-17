@@ -47,3 +47,7 @@ def main : IO Unit := do
   time "won" 1 (hs.extract 0 2000) fun h => match h.cards with
     | a :: b :: board => ((Observation.ofHands? (Hand.ofList [a, b]) (Hand.ofList board)).map (·.won)).getD 0
     | _ => 0
+  time "projected" 1 (hs.extract 0 200) fun h => match h.cards with
+    | a :: b :: _ :: board => ((Observation.ofHands? (Hand.ofList [a, b]) (Hand.ofList board)).map
+        fun o => (o.projected * 1000000).floor.toNat).getD 0
+    | _ => 0

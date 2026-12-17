@@ -48,21 +48,6 @@ private def wonList (o : Observation) : Nat :=
   rw [won, ← toFinset_villainList, List.sum_toFinset _ (nodup_villainList o)]
   rfl
 
-/-- A sum over the `n`-subsets of a hand's cards is a sum over the length-`n` sublists of its card
-list. -/
-theorem sum_powersetCard {β : Type} [AddCommMonoid β] (h : Hand) (n : Nat) (f : Hand → β) :
-    ∑ v ∈ h.toFinset.powersetCard n, f (Hand.ofFinset v) =
-      ((h.cards.sublistsLen n).map fun v => f (Hand.ofList v)).sum := by
-  have whole : h.toFinset = h.cards.toFinset := (Hand.toFinset_cards h).symm
-  have hands : ∀ l : List Card, Hand.ofFinset (l : Multiset Card).toFinset = Hand.ofList l := fun l =>
-    Hand.toFinset_injective (by rw [Hand.toFinset_ofList]; exact Hand.equivFinset.right_inv _)
-  rw [Finset.sum_eq_multiset_sum, Finset.powersetCard, Multiset.map_pmap]
-  simp only [Multiset.toFinset_eq]
-  rw [Multiset.pmap_eq_map _ (fun m : Multiset Card => f (Hand.ofFinset m.toFinset)), whole, List.toFinset_val,
-    (Hand.nodup_cards h).dedup, Multiset.powersetCard_coe, Multiset.map_coe, Multiset.sum_coe, List.map_map]
-  congr 1
-  exact List.map_congr_left fun l _ => congrArg f (hands l)
-
 /-- How many holes an opponent could hold: the engine's `combinations()`. -/
 def pockets (o : Observation) : Nat := (52 - o.toHand.size).choose 2
 
@@ -98,14 +83,27 @@ def runouts (o : Observation) : Finset (Finset Card) := o.unseen.toFinset.powers
 engine's `observation.simulate(trials)` samples. -/
 def projected (o : Observation) : ℚ := (∑ r ∈ o.runouts, (o.complete (Hand.ofFinset r)).equity) / o.runouts.card
 
-/-- `projected`'s sum over the runout sublists of the unseen cards. -/
+theorem card_runouts (o : Observation) : o.runouts.card = (52 - o.toHand.size).choose (5 - o.board.size) := by
+  rw [runouts, Finset.card_powersetCard, ← Hand.size, unseen, Hand.size_complement]
+
+/-- `projected` with the runouts walked by `HandIterator::from((n, observed))`; a full board has
+the one empty runout, which the iterator does not yield. -/
 private def projectedList (o : Observation) : ℚ :=
-  ((o.unseen.cards.sublistsLen (5 - o.board.size)).map fun r => (o.complete (Hand.ofList r)).equity).sum /
-    o.runouts.card
+  let n := 5 - o.board.size
+  (if n = 0 then (o.complete .empty).equity
+    else ((HandIterator.of n o.toHand).toList.map fun r => (o.complete r).equity).sum) /
+    (52 - o.toHand.size).choose n
 
 @[csimp] theorem projected_eq_projectedList : @projected = @projectedList := by
   funext o
-  rw [projected, projectedList, runouts, unseen, sum_powersetCard (f := fun r => (o.complete r).equity)]
+  rw [projected, projectedList, card_runouts, runouts, unseen, Hand.toFinset_complement]
+  congr 1
+  split
+  · next full =>
+    rw [full, Finset.powersetCard_zero, Finset.sum_singleton]
+    exact congrArg (fun r => (o.complete r).equity) (Hand.toFinset_injective
+      ((Hand.equivFinset.right_inv (∅ : Finset Card)).trans Hand.toFinset_empty.symm))
+  · next pos => exact HandIterator.sum_toList_of (Nat.pos_of_ne_zero pos) (by omega) _ fun r => (o.complete r).equity
 
 end Observation
 
