@@ -48,51 +48,31 @@ theorem
     ∃ i, (g.seat i).stake = g.maxStake
   :=
     by
-    have pos := g.dealer.pos
-    have attained : ∀ (l : List Nat) (a : Nat), l.foldl max a = a ∨ l.foldl max a ∈ l := by
-      intro l
-      induction l with
-      | nil =>
-        intro a
-        exact .inl rfl
-      | cons y l ih =>
-        intro a
-        rcases ih (max a y) with eq | mem
-        · rw [List.foldl_cons, eq]
-          rcases Nat.le_total a y with le | le
-          · exact .inr (by
-              rw [Nat.max_eq_right le]
-              exact List.mem_cons_self)
-          · exact .inl (Nat.max_eq_left le)
-        · exact .inr (List.mem_cons_of_mem _ mem)
-    rcases attained (g.seats.toList.map Seat.stake) 0 with zero | mem
-    · refine ⟨g.dealer, Nat.le_antisymm ?_ (by
-        unfold maxStake
-        rw [zero]
-        exact Nat.zero_le _)⟩
-      have := g.seat_stake_le_maxStake g.dealer
-      unfold maxStake at this ⊢
-      rw [zero] at this ⊢
-      exact this
+    have attained : g.maxStake ∈ 0 :: g.seats.toList.map Seat.stake := List.max?_mem rfl
+    rcases List.mem_cons.mp attained with zero | mem
+    · have := g.seat_stake_le_maxStake g.dealer
+      exact ⟨g.dealer, by chips⟩
     · obtain ⟨s, held, eq⟩ := List.mem_map.mp mem
       obtain ⟨i, lt, rfl⟩ := List.mem_iff_getElem.mp held
-      exact ⟨⟨i, by simpa using lt⟩, by simpa [seat, maxStake] using eq⟩
+      exact ⟨⟨i, by simpa using lt⟩, by simpa [seat] using eq⟩
 
 /-- Every residue is one to `n` steps ahead. -/
 theorem
   reach_ahead
     (a   : Nat)
-    (j   : Nat)
-    (lt  : j < n)
+    (i   : Nat)
+    (lt  : i < n)
   :
-    ∃ k, 1 ≤ k ∧ k ≤ n ∧ (a + k) % n = j
+    ∃ j, j < n ∧ (a + (j + 1)) % n = i
   :=
     by
-    obtain ⟨k, hk⟩ := reach n a j lt
+    obtain ⟨k, hk⟩ := reach n a i lt
     have pos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) lt
+    have below := Nat.mod_lt k pos
     by_cases zero : k % n = 0
-    · refine ⟨n, pos, Nat.le_refl _, ?_⟩
+    · refine ⟨n - 1, by omega, ?_⟩
       rw [
+        Nat.sub_add_cancel pos,
         ← hk,
         Nat.add_mod a k,
         zero,
@@ -100,29 +80,34 @@ theorem
         Nat.mod_mod,
         Nat.add_mod_right
       ]
-    · refine ⟨k % n, Nat.pos_of_ne_zero zero, Nat.le_of_lt (Nat.mod_lt _ pos), ?_⟩
-      rw [← hk, Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+    · refine ⟨k % n - 1, by omega, ?_⟩
+      rw [
+        Nat.sub_add_cancel (Nat.pos_of_ne_zero zero),
+        ← hk,
+        Nat.add_mod,
+        Nat.mod_mod,
+        ← Nat.add_mod
+      ]
 
 /-- `seek` stops on a betting seat if one lies within its fuel. -/
 theorem
   seek_betting
   :
-    ∀ (fuel : Nat) (g : Game n) (k : Nat), 1 ≤ k → k ≤ fuel →
-      (g.seatAt (g.ticker + k)).state = .betting → (seek fuel g).actor.state = .betting
-  | 0, _, _, lo, hi, _ => absurd hi (by chips)
-  | fuel + 1, g, k, lo, hi, bets => by
+    ∀ (fuel : Nat) (g : Game n) (j : Nat), j < fuel →
+      (g.seatAt (g.ticker + (j + 1))).state = .betting → (seek fuel g).actor.state = .betting
+  | 0, _, _, lt, _ => absurd lt (Nat.not_lt_zero _)
+  | fuel + 1, g, j, lt, bets => by
     rw [seek]
     split
     · assumption
     · rename_i idle
-      by_cases one : k = 1
-      · subst one
-        exact absurd bets idle
-      · refine seek_betting fuel _ (k - 1) (by chips) (by chips) ?_
-        have : g.ticker + 1 + (k - 1) = g.ticker + k := by chips
-        change (g.seatAt (g.ticker + 1 + (k - 1))).state = .betting
-        rw [this]
-        exact bets
+      cases j with
+      | zero => exact absurd bets idle
+      | succ j =>
+        refine seek_betting fuel _ j (by chips) ?_
+        have shift : g.ticker + 1 + (j + 1) = g.ticker + (j + 1 + 1) := by chips
+        change (g.seatAt (g.ticker + 1 + (j + 1))).state = .betting
+        rwa [shift]
 
 /-- An open round has a betting seat, and `nextPlayer` hands it the action. -/
 theorem
@@ -135,13 +120,13 @@ theorem
   :=
     by
     obtain ⟨i, bets⟩ := betting
-    obtain ⟨k, lo, hi, idx⟩ := reach_ahead (g.dealer.val + g.ticker) i.val i.isLt
-    have at_i : g.seatAt (g.ticker + k) = g.seat i := by
+    obtain ⟨j, lt, idx⟩ := reach_ahead (g.dealer.val + g.ticker) i.val i.isLt
+    have at_i : g.seatAt (g.ticker + (j + 1)) = g.seat i := by
       simp only [seatAt, seat]
       congr 2
       rw [← Nat.add_assoc, idx]
     simp only [nextPlayer, open_, Bool.false_eq_true, ↓reduceIte]
-    exact seek_betting n g k lo hi (at_i ▸ bets)
+    exact seek_betting n g j lt (at_i ▸ bets)
 
 theorem
   maxStake_congr
