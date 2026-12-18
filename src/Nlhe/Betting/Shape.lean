@@ -93,6 +93,34 @@ theorem
       simp only [code]
       omega)
 
+def
+  isChance
+  :
+    Shape → Bool
+  | draw => true
+  | _ => false
+
+def
+  isShove
+  :
+    Shape → Bool
+  | shove => true
+  | _ => false
+
+def
+  isRaise
+  :
+    Shape → Bool
+  | raise _ | opening _ => true
+  | _ => false
+
+def
+  isFolded
+  :
+    Shape → Bool
+  | fold => true
+  | _ => false
+
 end Edge.Shape
 
 end Nlhe

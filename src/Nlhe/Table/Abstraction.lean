@@ -1,5 +1,7 @@
 import Nlhe.Table.Act
 import Nlhe.Betting.Edge
+import Nlhe.Betting.Edge.Action
+import Nlhe.Betting.Edge.Kind
 
 namespace Nlhe
 namespace Game

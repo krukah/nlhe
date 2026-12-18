@@ -56,6 +56,8 @@ import Nlhe.Betting.Grid
 import Nlhe.Betting.Regime
 import Nlhe.Betting.Shape
 import Nlhe.Betting.Edge
+import Nlhe.Betting.Edge.Action
+import Nlhe.Betting.Edge.Kind
 import Nlhe.Table.State
 import Nlhe.Table.Seat
 import Nlhe.Table.Turn
