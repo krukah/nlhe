@@ -1,6 +1,7 @@
 import Nlhe.Settle.ZeroSum
 import Nlhe.Settle.ZeroSum.Capped
 import Nlhe.Settle.ZeroSum.Pots
+import Nlhe.Settle.ZeroSum.Tiers
 
 namespace Nlhe
 

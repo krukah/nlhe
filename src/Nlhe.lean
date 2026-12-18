@@ -120,6 +120,8 @@ import Nlhe.Settle.ZeroSum
 import Nlhe.Settle.ZeroSum.Settle
 import Nlhe.Settle.ZeroSum.Run
 import Nlhe.Settle.ZeroSum.Pots
+import Nlhe.Settle.ZeroSum.Tiers
+import Nlhe.Settle.ZeroSum.Enter
 import Nlhe.Settle.ZeroSum.Pay
 import Nlhe.Settle.ZeroSum.Capped
 import Nlhe.Info.Path
