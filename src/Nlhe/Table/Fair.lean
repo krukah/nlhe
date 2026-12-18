@@ -1,4 +1,5 @@
 import Nlhe.Table.Game.Seats
+import Nlhe.Table.Game.Seats.Next
 
 namespace Nlhe
 

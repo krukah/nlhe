@@ -2,6 +2,7 @@ import Nlhe.Cfr.Gridded
 import Nlhe.Table.Snap
 import Nlhe.Table.Termination
 import Nlhe.Table.Termination.Act
+import Nlhe.Table.Termination.Act.Before
 import Nlhe.Table.Termination.Measure
 
 /-! The bet-grid game ends: every edge on a menu is a legal action of the exact game, which

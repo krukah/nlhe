@@ -1,4 +1,5 @@
 import Nlhe.Cards.Permutation.Group
+import Nlhe.Cards.Hand.Relabel.Contains
 
 namespace Nlhe
 

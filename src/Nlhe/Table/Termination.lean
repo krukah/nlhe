@@ -3,6 +3,7 @@ import Nlhe.Table.Conservation
 import Nlhe.Cfr.Exact
 import Nlhe.Table.Termination.Measure
 import Nlhe.Table.Termination.Act
+import Nlhe.Table.Termination.Act.Before
 
 /-! Every hand ends. Each legal action lowers a six-part rank, compared left to right:
 
