@@ -43,6 +43,120 @@ def
     ofBits (if u.toFin ≤ t.toFin then y <<< (t.toFin.val - u.toFin.val).toUInt64
       else y >>> (u.toFin.val - t.toFin.val).toUInt64)
 
+theorem
+  suit_eq_iff
+    (c : Card)
+    (t : Suit)
+  :
+    c.suit = t ↔ c.index.val % 4 = t.toFin.val
+  :=
+    by
+    have ct := Card.suit_toFin c
+    exact ⟨fun eq => by rw [← ct, eq], fun eq => Suit.toFin_injective (Fin.ext (by rw [ct, eq]))⟩
+
+/-- Shifting suit `u` up to suit `t` moves each card to its rank in `t`. -/
+private theorem
+  testBit_shiftUp
+    (h  : Hand)
+    {u  : Suit}
+    {t  : Suit}
+    (c  : Card)
+    (le : u.toFin ≤ t.toFin)
+  :
+    ((h.bits &&& suitWord u) <<< (t.toFin.val - u.toFin.val).toUInt64).toNat.testBit c.index.val =
+      (decide (c.suit = t) && h.bits.toNat.testBit (4 * (c.index.val / 4) + u.toFin.val))
+  :=
+    by
+    have ct := Card.suit_toFin c
+    have st := u.toFin.isLt
+    have tt := t.toFin.isLt
+    have ci := c.index.isLt
+    have same := suit_eq_iff c t
+    rw [Fin.le_def] at le
+    have k : (t.toFin.val - u.toFin.val).toUInt64.toNat = t.toFin.val - u.toFin.val := by
+      rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega)]
+    rw [
+      UInt64.toNat_shiftLeft,
+      k,
+      Nat.mod_eq_of_lt (by omega : t.toFin.val - u.toFin.val < 64),
+      Nat.testBit_mod_two_pow,
+      Nat.testBit_shiftLeft,
+      UInt64.toNat_and,
+      Nat.testBit_and,
+      testBit_suitWord
+    ]
+    by_cases on : c.index.val % 4 = t.toFin.val
+    · have ge : c.index.val ≥ t.toFin.val - u.toFin.val := by omega
+      have eq :
+          c.index.val - (t.toFin.val - u.toFin.val)
+            = 4 * (c.index.val / 4) + u.toFin.val := by omega
+      have fits :
+          4 * (c.index.val / 4) + u.toFin.val < 52 ∧
+            (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
+      have small : c.index.val < 64 := by omega
+      simp only [
+        eq,
+        decide_eq_true fits,
+        decide_eq_true small,
+        decide_eq_true ge,
+        decide_eq_true (same.mpr on),
+        Bool.true_and,
+        Bool.and_true
+      ]
+    · rw [decide_eq_false (mt same.mp on), Bool.false_and]
+      by_cases ge : c.index.val ≥ t.toFin.val - u.toFin.val
+      · have off :
+            ¬(c.index.val - (t.toFin.val - u.toFin.val) < 52 ∧
+              (c.index.val - (t.toFin.val - u.toFin.val)) % 4 = u.toFin.val) := by omega
+        simp only [decide_eq_false off, Bool.and_false]
+      · simp only [decide_eq_false ge, Bool.false_and, Bool.and_false]
+
+/-- Shifting suit `u` down to suit `t` moves each card to its rank in `t`. -/
+private theorem
+  testBit_shiftDown
+    (h  : Hand)
+    {u  : Suit}
+    {t  : Suit}
+    (c  : Card)
+    (gt : ¬u.toFin ≤ t.toFin)
+  :
+    ((h.bits &&& suitWord u) >>> (u.toFin.val - t.toFin.val).toUInt64).toNat.testBit c.index.val =
+      (decide (c.suit = t) && h.bits.toNat.testBit (4 * (c.index.val / 4) + u.toFin.val))
+  :=
+    by
+    have ct := Card.suit_toFin c
+    have st := u.toFin.isLt
+    have tt := t.toFin.isLt
+    have ci := c.index.isLt
+    have same := suit_eq_iff c t
+    rw [Fin.le_def] at gt
+    have k : (u.toFin.val - t.toFin.val).toUInt64.toNat = u.toFin.val - t.toFin.val := by
+      rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega)]
+    rw [
+      UInt64.toNat_shiftRight,
+      k,
+      Nat.mod_eq_of_lt (by omega : u.toFin.val - t.toFin.val < 64),
+      Nat.testBit_shiftRight,
+      UInt64.toNat_and,
+      Nat.testBit_and,
+      testBit_suitWord
+    ]
+    by_cases on : c.index.val % 4 = t.toFin.val
+    · have :
+          u.toFin.val - t.toFin.val + c.index.val
+            = 4 * (c.index.val / 4) + u.toFin.val := by omega
+      have fits :
+          4 * (c.index.val / 4) + u.toFin.val < 52 ∧
+            (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
+      rw [this]
+      simp only [decide_eq_true (same.mpr on), decide_eq_true fits]
+      simp
+    · have off :
+          ¬(u.toFin.val - t.toFin.val + c.index.val < 52 ∧
+            (u.toFin.val - t.toFin.val + c.index.val) % 4 = u.toFin.val) := by omega
+      simp [decide_eq_false off, decide_eq_false (mt same.mp on)]
+
+
 @[simp]
 theorem
   contains_moveSuit
@@ -54,82 +168,12 @@ theorem
     (h.moveSuit u t).contains c = (decide (c.suit = t) && h.contains (Card.of c.rank u))
   :=
     by
-    have ct := Card.suit_toFin c
-    have st := u.toFin.isLt
-    have tt := t.toFin.isLt
-    have ci := c.index.isLt
     have index : (Card.of c.rank u).index.val = 4 * (c.index.val / 4) + u.toFin.val := by
       rw [Card.index_of, Card.rank_toFin]
-    have same : c.suit = t ↔ c.index.val % 4 = t.toFin.val :=
-      ⟨fun eq => by rw [← ct, eq], fun eq => Suit.toFin_injective (Fin.ext (by rw [ct, eq]))⟩
     rw [moveSuit, contains_ofBits, contains_eq, index]
     split
-    · next le =>
-      rw [Fin.le_def] at le
-      have k : (t.toFin.val - u.toFin.val).toUInt64.toNat = t.toFin.val - u.toFin.val := by
-        rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega)]
-      rw [
-        UInt64.toNat_shiftLeft,
-        k,
-        Nat.mod_eq_of_lt (by omega : t.toFin.val - u.toFin.val < 64),
-        Nat.testBit_mod_two_pow,
-        Nat.testBit_shiftLeft,
-        UInt64.toNat_and,
-        Nat.testBit_and,
-        testBit_suitWord
-      ]
-      by_cases on : c.index.val % 4 = t.toFin.val
-      · have ge : c.index.val ≥ t.toFin.val - u.toFin.val := by omega
-        have eq :
-            c.index.val - (t.toFin.val - u.toFin.val)
-              = 4 * (c.index.val / 4) + u.toFin.val := by omega
-        have fits :
-            4 * (c.index.val / 4) + u.toFin.val < 52 ∧
-              (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
-        have small : c.index.val < 64 := by omega
-        simp only [
-          eq,
-          decide_eq_true fits,
-          decide_eq_true small,
-          decide_eq_true ge,
-          decide_eq_true (same.mpr on),
-          Bool.true_and,
-          Bool.and_true
-        ]
-      · rw [decide_eq_false (mt same.mp on), Bool.false_and]
-        by_cases ge : c.index.val ≥ t.toFin.val - u.toFin.val
-        · have off :
-              ¬(c.index.val - (t.toFin.val - u.toFin.val) < 52 ∧
-                (c.index.val - (t.toFin.val - u.toFin.val)) % 4 = u.toFin.val) := by omega
-          simp only [decide_eq_false off, Bool.and_false]
-        · simp only [decide_eq_false ge, Bool.false_and, Bool.and_false]
-    · next gt =>
-      rw [Fin.le_def] at gt
-      have k : (u.toFin.val - t.toFin.val).toUInt64.toNat = u.toFin.val - t.toFin.val := by
-        rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega)]
-      rw [
-        UInt64.toNat_shiftRight,
-        k,
-        Nat.mod_eq_of_lt (by omega : u.toFin.val - t.toFin.val < 64),
-        Nat.testBit_shiftRight,
-        UInt64.toNat_and,
-        Nat.testBit_and,
-        testBit_suitWord
-      ]
-      by_cases on : c.index.val % 4 = t.toFin.val
-      · have :
-            u.toFin.val - t.toFin.val + c.index.val
-              = 4 * (c.index.val / 4) + u.toFin.val := by omega
-        have fits :
-            4 * (c.index.val / 4) + u.toFin.val < 52 ∧
-              (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
-        rw [this]
-        simp only [decide_eq_true (same.mpr on), decide_eq_true fits]
-        simp
-      · have off :
-            ¬(u.toFin.val - t.toFin.val + c.index.val < 52 ∧
-              (u.toFin.val - t.toFin.val + c.index.val) % 4 = u.toFin.val) := by omega
-        simp [decide_eq_false off, decide_eq_false (mt same.mp on)]
+    · exact testBit_shiftUp h c ‹_›
+    · exact testBit_shiftDown h c ‹_›
 
 /-- Every suit `u` moved to `f u`: the engine's `Permutation::image` when `f` is a relabeling. -/
 def
