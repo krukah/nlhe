@@ -54,7 +54,14 @@ theorem
     have one : v.street.words.length = 1 := by simp [Myopic.words]
     have earlier := takeWords_append v.earlier.words []
     rw [List.append_nil] at earlier
-    simp only [unpack, words, Myopic.unpack_append, List.drop_left' one, earlier, Path.ofWords_words]
+    simp only [
+      unpack,
+      words,
+      Myopic.unpack_append,
+      List.drop_left' one,
+      earlier,
+      Path.ofWords_words
+    ]
 
 instance
   :

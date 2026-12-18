@@ -162,7 +162,13 @@ theorem
     by
     have off : ∀ j, j < 13 → m.testBit j = false := fun j lt => by
       have := Nat.testBit_mod_two_pow m 13 j
-      rw [show 2 ^ 13 = 8192 from rfl, zero, Nat.zero_testBit, decide_eq_true lt, Bool.true_and] at this
+      rw [
+        show 2 ^ 13 = 8192 from rfl,
+        zero,
+        Nat.zero_testBit,
+        decide_eq_true lt,
+        Bool.true_and
+      ] at this
       exact this.symm
     rw [ofMask?, reverse_all]
     simp [toFin, off]
@@ -178,7 +184,13 @@ private theorem
   :=
     by
     rw [ofMask?, reverse_all]
-    fin_cases k <;> simp [toFin, top, above, ofFin, all]
+    fin_cases k <;> simp [
+      toFin,
+      top,
+      above,
+      ofFin,
+      all
+    ]
 
 theorem
   ofMask?_eq_log2

@@ -307,7 +307,13 @@ theorem
         rw [toHand_eq, Hand.toFinset_ofList, ← Hand.toFinset_cards] at apart
         exact Finset.disjoint_left.mp apart (List.mem_toFinset.mpr here) (List.mem_toFinset.mpr there)
       have length : (b.toList ++ cards.cards).length = s.nBoard := by
-        rw [List.length_append, b.length_toList, Hand.length_cards, fits, Street.nBoard_next hs]
+        rw [
+          List.length_append,
+          b.length_toList,
+          Hand.length_cards,
+          fits,
+          Street.nBoard_next hs
+        ]
       have sized : Street.ofBoard? (b.toList ++ cards.cards).length = some s := by
         rw [length, Street.ofBoard?_nBoard]
       have nodup : (b.toList ++ cards.cards).Nodup :=
@@ -512,7 +518,14 @@ theorem
   :=
     by
     apply Hand.toFinset_injective
-    rw [toHand_eq, toHand_eq, toList_permute, Permutation.toFinset_image, Hand.toFinset_ofList, Hand.toFinset_ofList]
+    rw [
+      toHand_eq,
+      toHand_eq,
+      toList_permute,
+      Permutation.toFinset_image,
+      Hand.toFinset_ofList,
+      Hand.toFinset_ofList
+    ]
     ext c
     simp
 
@@ -539,7 +552,14 @@ theorem
   :=
     by
     apply Hand.toFinset_injective
-    rw [toHand_eq, toHand_eq, reorder, toList_ofValid, Hand.toFinset_ofList, Hand.toFinset_ofList]
+    rw [
+      toHand_eq,
+      toHand_eq,
+      reorder,
+      toList_ofValid,
+      Hand.toFinset_ofList,
+      Hand.toFinset_ofList
+    ]
     exact List.toFinset_eq_of_perm _ _ perm
 
 /-- Each street's cards low to high, streets in order: only the flop has more than one. -/

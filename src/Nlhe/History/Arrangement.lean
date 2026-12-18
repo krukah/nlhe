@@ -266,7 +266,14 @@ private theorem
     a.board.toHand.overlaps a.deck.toHand = false
   :=
     by
-    rw [overlaps_false, deck, Deck.toHand_ofHand, Hand.toFinset_complement, toHand, Hand.toFinset_union]
+    rw [
+      overlaps_false,
+      deck,
+      Deck.toHand_ofHand,
+      Hand.toFinset_complement,
+      toHand,
+      Hand.toFinset_union
+    ]
     exact disjoint_compl_right_iff.mpr Finset.subset_union_right
 
 /-- At most seven cards are seen. -/
@@ -323,7 +330,14 @@ def
     ofParts a.pocket (a.board.fill s a.deck.toHand a.board_apart_deck (a.enough s)) (by
       rw [overlaps_false]
       refine Finset.disjoint_of_subset_right (Board.toFinset_fill_subset _ _ _ _ _) ?_
-      rw [Finset.disjoint_union_right, deck, Deck.toHand_ofHand, Hand.toFinset_complement, toHand, Hand.toFinset_union]
+      rw [
+        Finset.disjoint_union_right,
+        deck,
+        Deck.toHand_ofHand,
+        Hand.toFinset_complement,
+        toHand,
+        Hand.toFinset_union
+      ]
       exact ⟨a.disjoint, disjoint_compl_right_iff.mpr Finset.subset_union_left⟩)
 
 @[simp]

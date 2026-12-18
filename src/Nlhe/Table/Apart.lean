@@ -179,7 +179,13 @@ theorem
     g.Apart
   :=
     fun i => by
-      rw [empty, overlaps_false, Board.toHand_eq, Board.toList_empty, Hand.toFinset_ofList]
+      rw [
+        empty,
+        overlaps_false,
+        Board.toHand_eq,
+        Board.toList_empty,
+        Hand.toFinset_ofList
+      ]
       exact Finset.disjoint_empty_right _
 
 /-- Every hand reached from the heads-up root keeps each hole off the board. -/

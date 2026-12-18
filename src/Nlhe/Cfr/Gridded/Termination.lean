@@ -87,7 +87,14 @@ theorem
         · rename_i allowed
           obtain rfl : e = .draw := by simpa using mem
           refine ⟨_, allowed, ?_⟩
-          simp only [Game.follow, stop, Bool.false_eq_true, ↓reduceIte, Edge.isChance, deal]
+          simp only [
+            Game.follow,
+            stop,
+            Bool.false_eq_true,
+            ↓reduceIte,
+            Edge.isChance,
+            deal
+          ]
           rfl
         · simp at mem
       · rename_i deal
@@ -97,7 +104,15 @@ theorem
         have choice : x.game.isChoice = true := by simp [Game.isChoice, stop, deal]
         obtain ⟨a, some, dealt, owed⟩ := actionize_some x.game chance
         refine ⟨_, Game.legal_snap choice posted a dealt owed, ?_⟩
-        simp only [Game.follow, stop, chance, dealOut_idle x.game deal, Bool.false_eq_true, ↓reduceIte, some]
+        simp only [
+          Game.follow,
+          stop,
+          chance,
+          dealOut_idle x.game deal,
+          Bool.false_eq_true,
+          ↓reduceIte,
+          some
+        ]
 
 theorem
   follow_before

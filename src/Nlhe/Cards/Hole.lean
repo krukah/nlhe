@@ -130,7 +130,9 @@ def
     Hole
   :=
     ⟨(Hand.ofCard (Card.ofIndex ⟨2 * i.val, by omega⟩)).union (Hand.ofCard (Card.ofIndex ⟨2 * i.val + 1, by omega⟩)), by
-      have ne : Card.ofIndex ⟨2 * i.val, by omega⟩ ≠ Card.ofIndex ⟨2 * i.val + 1, by omega⟩ := fun eq => by
+      have ne :
+          Card.ofIndex ⟨2 * i.val, by omega⟩
+            ≠ Card.ofIndex ⟨2 * i.val + 1, by omega⟩ := fun eq => by
         have := congrArg (·.index.val) eq
         simp at this
       simp [Hand.size, Finset.card_pair ne]⟩

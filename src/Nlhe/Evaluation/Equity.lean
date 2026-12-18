@@ -115,7 +115,13 @@ theorem
   :=
     by
     funext o
-    rw [won_eq_wonList, wonList, wonFold, HandIterator.iter, ← Std.Iter.foldl_toList]
+    rw [
+      won_eq_wonList,
+      wonList,
+      wonFold,
+      HandIterator.iter,
+      ← Std.Iter.foldl_toList
+    ]
     change _ = List.foldl _ 0 (HandIterator.of 2 o.toHand).toList
     rw [
       foldl_holes _ _ _ fun x mem => ((HandIterator.mem_toList_of two_pos (by decide) _ _).mp mem).1,
@@ -151,7 +157,13 @@ theorem
     o.won ≤ 2 * o.pockets
   :=
     by
-    rw [won, pockets, ← card_villains, mul_comm, ← smul_eq_mul]
+    rw [
+      won,
+      pockets,
+      ← card_villains,
+      mul_comm,
+      ← smul_eq_mul
+    ]
     exact Finset.sum_le_card_nsmul _ _ _ fun _ _ => points_le _ _
 
 /-- Exact equity on the river: the engine's `observation.equity()`. -/
@@ -224,7 +236,13 @@ theorem
     o.runouts.card = (52 - o.toHand.size).choose (5 - o.board.size)
   :=
     by
-    rw [runouts, Finset.card_powersetCard, ← Hand.size, unseen, Hand.size_complement]
+    rw [
+      runouts,
+      Finset.card_powersetCard,
+      ← Hand.size,
+      unseen,
+      Hand.size_complement
+    ]
 
 /-- `projected` with the runouts walked by `HandIterator::from((n, observed))`; a full board has
 the one empty runout, which the iterator does not yield. -/
@@ -246,7 +264,14 @@ theorem
   :=
     by
     funext o
-    rw [projected, projectedList, card_runouts, runouts, unseen, Hand.toFinset_complement]
+    rw [
+      projected,
+      projectedList,
+      card_runouts,
+      runouts,
+      unseen,
+      Hand.toFinset_complement
+    ]
     congr 1
     split
     · next full =>

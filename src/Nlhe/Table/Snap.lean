@@ -53,7 +53,13 @@ theorem
   :=
     by
     have := g.stake_le_maxStake
-    simp only [mayCheck, choice, Bool.true_and, beq_eq_false_iff_ne, ne_eq] at cannot
+    simp only [
+      mayCheck,
+      choice,
+      Bool.true_and,
+      beq_eq_false_iff_ne,
+      ne_eq
+    ] at cannot
     simp only [mayFold, choice, Bool.true_and, toCall]
     exact decide_eq_true (by chips)
 
@@ -71,7 +77,13 @@ theorem
     g.Legal (.shove g.toShove)
   :=
     by
-    simp [Legal, isAllowed, choice, posted, may]
+    simp [
+      Legal,
+      isAllowed,
+      choice,
+      posted,
+      may
+    ]
 
 theorem
   legal_call
@@ -80,7 +92,13 @@ theorem
     g.Legal (.call g.toCall)
   :=
     by
-    simp [Legal, isAllowed, choice, posted, may]
+    simp [
+      Legal,
+      isAllowed,
+      choice,
+      posted,
+      may
+    ]
 
 theorem
   legal_check
@@ -89,7 +107,13 @@ theorem
     g.Legal .check
   :=
     by
-    simp [Legal, isAllowed, choice, posted, may]
+    simp [
+      Legal,
+      isAllowed,
+      choice,
+      posted,
+      may
+    ]
 
 theorem
   legal_fold
@@ -98,7 +122,13 @@ theorem
     g.Legal .fold
   :=
     by
-    simp [Legal, isAllowed, choice, posted, may]
+    simp [
+      Legal,
+      isAllowed,
+      choice,
+      posted,
+      may
+    ]
 
 theorem
   legal_passive
@@ -135,12 +165,25 @@ theorem
     split
     · exact legal_snapShove choice posted
     · rename_i unbound
-      simp only [Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true', not_or, Bool.not_eq_false] at unbound
+      simp only [
+        Bool.or_eq_true,
+        decide_eq_true_eq,
+        Bool.not_eq_true',
+        not_or,
+        Bool.not_eq_false
+      ] at unbound
       have bound := unbound.2
       simp only [mayRaise, choice, Bool.true_and, decide_eq_true_eq] at bound
       split
       · simp [Legal, isAllowed, unbound.2, bound]
-      · simp only [Legal, isAllowed, unbound.2, Bool.true_and, Bool.and_eq_true, decide_eq_true_eq]
+      · simp only [
+          Legal,
+          isAllowed,
+          unbound.2,
+          Bool.true_and,
+          Bool.and_eq_true,
+          decide_eq_true_eq
+        ]
         chips
 
 /-- The nearest legal action to any wager is legal. -/

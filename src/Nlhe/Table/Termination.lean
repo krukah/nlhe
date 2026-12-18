@@ -194,7 +194,13 @@ theorem
   :=
     by
     unfold Before rank
-    rw [e₁, e₂, e₃, e₄, e₅]
+    rw [
+      e₁,
+      e₂,
+      e₃,
+      e₄,
+      e₅
+    ]
     exact .right _ (.right _ (.right _ (.right _ (.right _ h))))
 
 /-- What the pot, the board and the seats determine. -/
@@ -208,7 +214,18 @@ theorem
       ∧ g'.posture = g.posture
   :=
     by
-    simp [streetsLeft, street, behind, census, tally, posture, mustPost, seats, pot, board]
+    simp [
+      streetsLeft,
+      street,
+      behind,
+      census,
+      tally,
+      posture,
+      mustPost,
+      seats,
+      pot,
+      board
+    ]
 
 theorem
   owesAt_congr
@@ -219,7 +236,14 @@ theorem
     g'.OwesAt t = g.OwesAt t
   :=
     by
-    simp [OwesAt, seatAt, seat, maxStake, seats, dealer]
+    simp [
+      OwesAt,
+      seatAt,
+      seat,
+      maxStake,
+      seats,
+      dealer
+    ]
 
 end Order
 
@@ -233,7 +257,14 @@ theorem
   :=
     by
     have := sum_set (g.seats.toList.map φ) g.actorIdx.val (by simp) (φ (f g.actor))
-    simpa [setActor, tally, actor, seat, Vector.toList_set, List.map_set] using this
+    simpa [
+      setActor,
+      tally,
+      actor,
+      seat,
+      Vector.toList_set,
+      List.map_set
+    ] using this
 
 /-- Rewriting the actor to itself changes nothing. -/
 theorem
@@ -547,7 +578,13 @@ theorem
     · obtain ⟨c, onBoard, dealt⟩ := Finset.not_disjoint_iff.mp ((Hand.overlaps_iff _ _).mp h)
       have := sub dealt
       rw [Hand.mem_toFinset] at onBoard
-      rw [deck, Deck.toHand_ofHand, Hand.mem_toFinset, Hand.contains_complement, contains_foldl _ _ c onBoard] at this
+      rw [
+        deck,
+        Deck.toHand_ofHand,
+        Hand.mem_toFinset,
+        Hand.contains_complement,
+        contains_foldl _ _ c onBoard
+      ] at this
       exact absurd this (by decide)
 
 /-- Every legal action lowers the rank. -/
@@ -563,7 +600,13 @@ theorem
     have afford := legal.afford
     cases a with
     | check =>
-      simp only [Legal, isAllowed, mayCheck, Bool.and_eq_true, beq_iff_eq] at legal
+      simp only [
+        Legal,
+        isAllowed,
+        mayCheck,
+        Bool.and_eq_true,
+        beq_iff_eq
+      ] at legal
       exact idle_before g (not_alright legal.1.1) fun owes => owes.2 legal.2.2.symm
     | fold =>
       simp only [Legal, isAllowed, Bool.and_eq_true, Bool.not_eq_true'] at legal
@@ -574,13 +617,28 @@ theorem
         simp [mustPost, street, pot, board]
       simp [posture, this]
     | call chips =>
-      simp only [Legal, isAllowed, mayCall, mayFold, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at legal
+      simp only [
+        Legal,
+        isAllowed,
+        mayCall,
+        mayFold,
+        Bool.and_eq_true,
+        beq_iff_eq,
+        decide_eq_true_eq
+      ] at legal
       exact bet_before g chips afford (by
         have := legal.1.2.1.2
         have := legal.2
         chips)
     | shove chips =>
-      simp only [Legal, isAllowed, mayShove, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at legal
+      simp only [
+        Legal,
+        isAllowed,
+        mayShove,
+        Bool.and_eq_true,
+        beq_iff_eq,
+        decide_eq_true_eq
+      ] at legal
       exact bet_before g chips afford (by
         have := legal.1.2.2
         have := legal.2

@@ -72,7 +72,13 @@ theorem
     rw [oak, oakBits, Rank.ofMask?]
     congr 1
     funext r
-    rw [UInt16.toNat_and, Nat.testBit_and, Hand.testBit_atLeast, testBit_skipMask, Bool.and_comm]
+    rw [
+      UInt16.toNat_and,
+      Nat.testBit_and,
+      Hand.testBit_atLeast,
+      testBit_skipMask,
+      Bool.and_comm
+    ]
 
 /-- The suit holding five or more cards. -/
 def
@@ -131,17 +137,26 @@ theorem
   :=
     by
     funext ranks
-    have low : ∀ i, ranks.toUInt16.toNat.testBit i = (decide (i < 16) && ranks.testBit i) := fun i => by
+    have low :
+        ∀ i, ranks.toUInt16.toNat.testBit i = (decide (i < 16) && ranks.testBit i) := fun i => by
       rw [Nat.toUInt16_eq, UInt16.toNat_ofNat', Nat.testBit_mod_two_pow]
-    have shifted : ∀ (k : UInt16) i, k.toNat < 16 → (ranks.toUInt16 <<< k).toNat.testBit i =
-        (decide (i < 16) && decide (k.toNat ≤ i) && ranks.testBit (i - k.toNat)) := fun k i small => by
-      rw [UInt16.toNat_shiftLeft, Nat.testBit_mod_two_pow, Nat.testBit_shiftLeft, low, Nat.mod_eq_of_lt small]
+    have shifted :
+        ∀ (k : UInt16) i, k.toNat < 16 → (ranks.toUInt16 <<< k).toNat.testBit i =
+          (decide (i < 16) && decide (k.toNat ≤ i) && ranks.testBit (i - k.toNat)) := fun k i small => by
+      rw [
+        UInt16.toNat_shiftLeft,
+        Nat.testBit_mod_two_pow,
+        Nat.testBit_shiftLeft,
+        low,
+        Nat.mod_eq_of_lt small
+      ]
       by_cases hi : i < 16
       · have : i - k.toNat < 16 := by omega
         simp [hi, this]
       · simp [hi]
-    have bits : (ranks &&& ranks <<< 1 &&& ranks <<< 2 &&& ranks <<< 3 &&& ranks <<< 4) &&& 0b1111111111111 =
-        (ranks.toUInt16 &&& ranks.toUInt16 <<< 1 &&& ranks.toUInt16 <<< 2 &&& ranks.toUInt16 <<< 3 &&&
+    have bits :
+        (ranks &&& ranks <<< 1 &&& ranks <<< 2 &&& ranks <<< 3 &&& ranks <<< 4) &&& 0b1111111111111
+          = (ranks.toUInt16 &&& ranks.toUInt16 <<< 1 &&& ranks.toUInt16 <<< 2 &&& ranks.toUInt16 <<< 3 &&&
           ranks.toUInt16 <<< 4 &&& 0x1FFF).toNat := by
       apply Nat.eq_of_testBit_eq
       intro i
@@ -165,13 +180,29 @@ theorem
       have four : (4 : UInt16).toNat = 4 := rfl
       by_cases small : i < 13
       · have : i < 16 := by omega
-        simp [small, this, one, two, three, four, Bool.and_assoc]
+        simp [
+          small,
+          this,
+          one,
+          two,
+          three,
+          four,
+          Bool.and_assoc
+        ]
       · simp [small]
-    have wheels : (wheel &&& ranks = wheel) ↔ ((0x100F : UInt16) &&& ranks.toUInt16 == 0x100F) = true := by
+    have wheels :
+        (wheel &&& ranks = wheel)
+          ↔ ((0x100F : UInt16) &&& ranks.toUInt16 == 0x100F) = true := by
       have lower : wheel &&& ranks = ((0x100F : UInt16) &&& ranks.toUInt16).toNat := by
         apply Nat.eq_of_testBit_eq
         intro i
-        rw [UInt16.toNat_and, Nat.testBit_and, Nat.testBit_and, low, show (0x100F : UInt16).toNat = wheel from rfl]
+        rw [
+          UInt16.toNat_and,
+          Nat.testBit_and,
+          Nat.testBit_and,
+          low,
+          show (0x100F : UInt16).toNat = wheel from rfl
+        ]
         by_cases small : i < 16
         · simp [small]
         · have : wheel.testBit i = false := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (by decide)
@@ -360,7 +391,9 @@ private theorem
       cases n with
       | zero => simp [highestGo]
       | succ n =>
-        have held : (mask &&& 1 <<< r.toFin.val.toUInt16 != 0) = mask.toNat.testBit r.toFin.val := by
+        have held :
+            (mask &&& 1 <<< r.toFin.val.toUInt16 != 0)
+              = mask.toNat.testBit r.toFin.val := by
           have := Hand.and_two_pow_eq_zero mask.toNat r.toFin.val
           rw [
             ← Nat.one_shiftLeft,
@@ -384,7 +417,15 @@ private theorem
             UInt16.toNat_or,
             bit_toNat
           ]
-        · simp only [highestGo, held, on, ih, List.filter_cons, Bool.false_eq_true, ite_false]
+        · simp only [
+            highestGo,
+            held,
+            on,
+            ih,
+            List.filter_cons,
+            Bool.false_eq_true,
+            ite_false
+          ]
 
 private def
   highestBits
@@ -402,7 +443,8 @@ theorem
   :=
     by
     funext mask n
-    have low : ∀ r : Rank, mask.toUInt16.toNat.testBit r.toFin.val = mask.testBit r.toFin.val := fun r => by
+    have low :
+        ∀ r : Rank, mask.toUInt16.toNat.testBit r.toFin.val = mask.testBit r.toFin.val := fun r => by
       rw [
         Nat.toUInt16_eq,
         UInt16.toNat_ofNat',
@@ -410,7 +452,13 @@ theorem
         decide_eq_true (Nat.lt_trans r.toFin.isLt (by decide)),
         Bool.true_and
       ]
-    simp only [highest, highestBits, highestGo_eq, low, UInt16.toNat_zero]
+    simp only [
+      highest,
+      highestBits,
+      highestGo_eq,
+      low,
+      UInt16.toNat_zero
+    ]
 
 /-- `highest` of every 13-bit mask for one to four kickers, built once at startup. -/
 private def
@@ -506,8 +554,9 @@ theorem
   :=
     by
     funext h value
-    have pool : ∀ x : UInt16,
-        (x &&& (0x1FFF ^^^ usedBits value)).toNat = x.toNat &&& (0b1111111111111 ^^^ value.used) := fun x => by
+    have pool :
+        ∀ x : UInt16,
+          (x &&& (0x1FFF ^^^ usedBits value)).toNat = x.toNat &&& (0b1111111111111 ^^^ value.used) := fun x => by
       rw [UInt16.toNat_and, UInt16.toNat_xor, usedBits_toNat]
       rfl
     unfold eligible eligibleBits
@@ -743,7 +792,17 @@ private theorem
     all_goals by_cases t0 : oakMask h 3 none = 0
     all_goals simp_all [Option.pure_def, Rank.ofMask?_eq_ite, run_zero]
     all_goals subst eq
-    all_goals simp [Ranking.key, enc, kick, kickers, Ranking.nKickers, eligible, Ranking.used, hf, Kickers.empty]
+    all_goals simp [
+      Ranking.key,
+      enc,
+      kick,
+      kickers,
+      Ranking.nKickers,
+      eligible,
+      Ranking.used,
+      hf,
+      Kickers.empty
+    ]
 
 /-! The same key on machine words: masks in `UInt16`, the key in `UInt32`, no options. -/
 
@@ -865,7 +924,15 @@ private theorem
       obtain ⟨_, rfl⟩ := ‹_ ∧ Rank.five = _›
       rfl
     · have pos : bits.toNat % 8192 ≠ 0 := by rwa [Nat.mod_eq_of_lt lt, Ne, toNat_eq_zero]
-      simp only [bne_iff_ne, ne_eq, zero, not_false_eq_true, ↓reduceIte, Rank.ofMask?_eq_ite, pos]
+      simp only [
+        bne_iff_ne,
+        ne_eq,
+        zero,
+        not_false_eq_true,
+        ↓reduceIte,
+        Rank.ofMask?_eq_ite,
+        pos
+      ]
       rw [
         Nat.mod_eq_of_lt lt,
         toFin_ofTop lt,
@@ -1058,7 +1125,13 @@ private theorem
     · have zero : runW h.ranks = 0 := by
         have := run_runW h.ranks
         rwa [hr] at this
-      simp only [zero, ne_eq, not_true_eq_false, ↓reduceIte, oakMask_none]
+      simp only [
+        zero,
+        ne_eq,
+        not_true_eq_false,
+        ↓reduceIte,
+        oakMask_none
+      ]
       simp only [oakMask_ofTop h 2 l2, toNat_eq_zero]
       split_ifs
       all_goals simp only [
@@ -1125,7 +1198,14 @@ private theorem
     · have zero : runW (flushW h) = 0 := by
         have := run_runW (flushW h)
         rwa [hr] at this
-      simp only [zero, ne_eq, not_true_eq_false, ↓reduceIte, oakMask_none, Nat.mod_eq_of_lt lf]
+      simp only [
+        zero,
+        ne_eq,
+        not_true_eq_false,
+        ↓reduceIte,
+        oakMask_none,
+        Nat.mod_eq_of_lt lf
+      ]
       simp only [oakMask_ofTop h 2 l3, toNat_eq_zero]
       split_ifs
       all_goals simp only [

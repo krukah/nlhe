@@ -97,7 +97,16 @@ theorem
     (h.ranksOf u).card + (h.ranksOf v).card ≤ h.size
   :=
     by
-    rw [← size_of, ← size_of, size, size, size, toFinset_of, toFinset_of, ← Finset.card_union_of_disjoint]
+    rw [
+      ← size_of,
+      ← size_of,
+      size,
+      size,
+      size,
+      toFinset_of,
+      toFinset_of,
+      ← Finset.card_union_of_disjoint
+    ]
     · exact Finset.card_le_card (Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _))
     · exact Finset.disjoint_filter.mpr fun _ _ is is' => apart (is.symm.trans is')
 
@@ -128,7 +137,13 @@ theorem
     by
     ext r
     have moved : Card.of r (p.map u) = p.act (Card.of r u) := by simp [act]
-    rw [Hand.mem_ranksOf, Hand.mem_ranksOf, toFinset_image, moved, p.act_injective.mem_finset_image]
+    rw [
+      Hand.mem_ranksOf,
+      Hand.mem_ranksOf,
+      toFinset_image,
+      moved,
+      p.act_injective.mem_finset_image
+    ]
 
 end Permutation
 
@@ -148,7 +163,8 @@ theorem
     rcases a.eq_empty_or_nonempty with rfl | full
     · exact (Finset.card_eq_zero.mp card.symm).symm
     have full' : b.Nonempty := Finset.card_pos.mp (card ▸ full.card_pos)
-    have ends : ∀ s : Finset Rank, (full : s.Nonempty) → s.card ≤ 2 → s = {s.min' full, s.max' full} := by
+    have ends :
+        ∀ s : Finset Rank, (full : s.Nonempty) → s.card ≤ 2 → s = {s.min' full, s.max' full} := by
       intro s full two
       refine (Finset.eq_of_subset_of_card_le (by simp [Finset.insert_subset_iff, Finset.min'_mem, Finset.max'_mem])
         ?_).symm
@@ -431,8 +447,9 @@ theorem
     (position o u : Nat) < atMost o (stat o u)
   :=
     by
-    have sub : (Finset.univ.filter fun t => key o t < key o u) ⊆
-        (Finset.univ.filter fun t => stat o t ≤ stat o u).erase u := by
+    have sub :
+        (Finset.univ.filter fun t => key o t < key o u)
+          ⊆ (Finset.univ.filter fun t => stat o t ≤ stat o u).erase u := by
       intro t held
       have lt := (Finset.mem_filter.mp held).2
       unfold key at lt
@@ -515,8 +532,9 @@ theorem
     by
     have onto : ∀ q : Permutation, Function.Surjective q.map := fun q =>
       Finite.injective_iff_surjective.mp fun _ _ => q.map_injective
-    have meet : ∀ slot, ∃ v w, (relabeling o).map v = slot ∧ (relabeling (p • o)).map (p.map w) = slot ∧
-        o.pocket.toHand.ranksOf v = o.pocket.toHand.ranksOf w ∧ o.board.ranksOf v = o.board.ranksOf w := by
+    have meet :
+        ∀ slot, ∃ v w, (relabeling o).map v = slot ∧ (relabeling (p • o)).map (p.map w) = slot ∧
+          o.pocket.toHand.ranksOf v = o.pocket.toHand.ranksOf w ∧ o.board.ranksOf v = o.board.ranksOf w := by
       intro slot
       obtain ⟨v, hv⟩ := onto (relabeling o) slot
       obtain ⟨w', hw'⟩ := onto (relabeling (p • o)) slot
@@ -530,14 +548,27 @@ theorem
       rw [stat_smul, below_smul] at w₁
       rw [stat_smul, atMost_smul] at w₂
       exact eq_of_place (below_le_position o v) (position_lt_atMost o v) (place ▸ w₁) (place ▸ w₂)
-    have part : ∀ (q : Permutation) (h : Hand) (u : Suit), (q.image h).ranksOf (q.map u) = h.ranksOf u :=
+    have part :
+        ∀ (q : Permutation) (h : Hand) (u : Suit), (q.image h).ranksOf (q.map u) = h.ranksOf u :=
       Permutation.ranksOf_image
     refine ext (Hole.ext (Hand.eq_of_ranksOf fun slot => ?_)) (Hand.eq_of_ranksOf fun slot => ?_) <;>
       obtain ⟨v, w, hv, hw, pocket, board⟩ := meet slot
     · calc _ = (p • o).pocket.toHand.ranksOf (p.map w) := by
-            rw [canonical, pocket_smul, Hole.toHand_smul, ← hw, part]
+            rw [
+              canonical,
+              pocket_smul,
+              Hole.toHand_smul,
+              ← hw,
+              part
+            ]
         _ = o.pocket.toHand.ranksOf v := by rw [pocket_smul, Hole.toHand_smul, part, pocket]
-        _ = _ := by rw [canonical, pocket_smul, Hole.toHand_smul, ← hv, part]
+        _ = _ := by rw [
+          canonical,
+          pocket_smul,
+          Hole.toHand_smul,
+          ← hv,
+          part
+        ]
     · calc _ = (p • o).board.ranksOf (p.map w) := by rw [canonical, board_smul, ← hw, part]
         _ = o.board.ranksOf v := by rw [board_smul, part, board]
         _ = _ := by rw [canonical, board_smul, ← hv, part]
@@ -562,7 +593,13 @@ theorem
     constructor
     · intro same
       refine ⟨(relabeling b)⁻¹ * relabeling a, ?_⟩
-      rw [mul_smul, ← canonical, same, canonical, inv_smul_smul]
+      rw [
+        mul_smul,
+        ← canonical,
+        same,
+        canonical,
+        inv_smul_smul
+      ]
     · rintro ⟨p, rfl⟩
       exact (canonical_smul p a).symm
 
@@ -611,14 +648,21 @@ theorem
     have onto : Function.Surjective (relabeling o).map :=
       Finite.injective_iff_surjective.mp fun _ _ => (relabeling o).map_injective
     have slot : ∀ v, ((relabeling o).map v).toFin = position o v := fun v => by rw [map_relabeling, Suit.toFin_ofFin]
-    have sorted : ∀ a b : Suit, a.toFin < b.toFin → key (canonical o) a < key (canonical o) b := by
+    have sorted :
+        ∀ a b : Suit, a.toFin < b.toFin → key (canonical o) a < key (canonical o) b := by
       intro a b lt
       obtain ⟨v, rfl⟩ := onto a
       obtain ⟨w, rfl⟩ := onto b
       rw [slot, slot] at lt
       have := position_lt_iff.mp lt
       unfold key at this ⊢
-      rw [canonical, stat_smul, stat_smul, slot, slot]
+      rw [
+        canonical,
+        stat_smul,
+        stat_smul,
+        slot,
+        slot
+      ]
       have := (position o v).isLt
       have := (position o w).isLt
       have : (position o v : Nat) < position o w := lt

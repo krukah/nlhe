@@ -100,7 +100,14 @@ private theorem
   :=
     by
     have nodup : (d.lowest 2).Nodup := (Hand.nodup_cards _).sublist (List.take_sublist _ _)
-    rw [Hand.size, Hand.toFinset_ofList, List.toFinset_card_of_nodup nodup, lowest, List.length_take, Hand.length_cards]
+    rw [
+      Hand.size,
+      Hand.toFinset_ofList,
+      List.toFinset_card_of_nodup nodup,
+      lowest,
+      List.length_take,
+      Hand.length_cards
+    ]
     exact min_eq_left two
 
 /-- The two lowest cards left, as a hole, and the deck without them: a deterministic deal for walks
@@ -127,7 +134,13 @@ theorem
       rw [Hand.toFinset_ofList, List.mem_toFinset] at held
       exact (Hand.mem_toFinset).mpr ((Hand.mem_cards _ _).mp (List.mem_of_mem_take held))
     have := d.size_lowest two
-    simp only [lowestHole, size, Hand.size, Hand.toFinset_inter, Hand.toFinset_complement] at this ⊢
+    simp only [
+      lowestHole,
+      size,
+      Hand.size,
+      Hand.toFinset_inter,
+      Hand.toFinset_complement
+    ] at this ⊢
     rw [← Finset.sdiff_eq_inter_compl, Finset.card_sdiff_of_subset (by exact sub)]
     change _ - (Hand.ofList (d.lowest 2)).toFinset.card = _
     rw [this]

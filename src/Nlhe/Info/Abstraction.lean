@@ -208,7 +208,8 @@ theorem
     have := s.nAbstractions_le
     have street : a.bits.toNat / 256 = s.toNat := by omega
     have index : a.bits.toNat % 256 = i := by omega
-    have fits : a.bits.toNat / 256 ≤ 3 ∧ a.bits.toNat % 256 < (Street.ofIndex (a.bits.toNat / 256)).nAbstractions := by
+    have fits :
+        a.bits.toNat / 256 ≤ 3 ∧ a.bits.toNat % 256 < (Street.ofIndex (a.bits.toNat / 256)).nAbstractions := by
       rw [street, index, Street.ofIndex_toNat]
       exact ⟨s.toNat_le, lt⟩
     rw [ofUInt16?, toUInt16]
@@ -278,7 +279,13 @@ theorem
       simp only [top, Street.nAbstractions] at this ⊢
       omega
     apply Fin.ext
-    simp only [quantize, floatize, div_mul_cancel₀ _ pos, round_natCast, Int.toNat_natCast]
+    simp only [
+      quantize,
+      floatize,
+      div_mul_cancel₀ _ pos,
+      round_natCast,
+      Int.toNat_natCast
+    ]
     exact min_eq_left le
 
 instance

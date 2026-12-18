@@ -38,7 +38,14 @@ theorem
   :=
     by
     have := sum_set (g.seats.toList.map Seat.stack) g.actorIdx.val (by simp) (f g.actor).stack
-    simpa [setActor, behind, actor, seat, Vector.toList_set, List.map_set] using this
+    simpa [
+      setActor,
+      behind,
+      actor,
+      seat,
+      Vector.toList_set,
+      List.map_set
+    ] using this
 
 theorem
   setActor_pot
@@ -126,7 +133,9 @@ theorem
     (g.bet chips).total = g.total
   :=
     by
-    have moved : (g.setActor (·.bet chips)).behind + g.actor.stack = g.behind + (g.actor.stack - chips) :=
+    have moved :
+        (g.setActor (·.bet chips)).behind + g.actor.stack
+          = g.behind + (g.actor.stack - chips) :=
       setActor_behind g (·.bet chips)
     rw [bet, allIn_total]
     change (g.setActor (·.bet chips)).pot + chips + (g.setActor (·.bet chips)).behind = g.pot + g.behind
@@ -151,7 +160,14 @@ theorem
   :=
     by
     have same : Seat.stack ∘ Seat.resetStake = Seat.stack := rfl
-    simp [nextStreet, total, behind, Vector.toList_map, List.map_map, same]
+    simp [
+      nextStreet,
+      total,
+      behind,
+      Vector.toList_map,
+      List.map_map,
+      same
+    ]
 
 /-- A legal action never commits more than the actor has behind. -/
 theorem
@@ -174,7 +190,14 @@ theorem
       simp only [Legal, isAllowed, Bool.and_eq_true, beq_iff_eq] at legal
       exact Nat.le_of_eq legal.2
     | call chips =>
-      simp only [Legal, isAllowed, mayCall, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at legal
+      simp only [
+        Legal,
+        isAllowed,
+        mayCall,
+        Bool.and_eq_true,
+        beq_iff_eq,
+        decide_eq_true_eq
+      ] at legal
       have := legal.1.2.2
       have := legal.2
       simp only [Action.chips, toShove] at *

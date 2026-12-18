@@ -46,7 +46,14 @@ theorem
       have low : (e.code.val + 32 * pack rest) % 32 = e.code.val := by omega
       have high : (e.code.val + 32 * pack rest) / 32 = pack rest := by omega
       rw [pack, unpack]
-      simp only [nonzero, ↓reduceDIte, low, Edge.ofCode?_code, high, ih]
+      simp only [
+        nonzero,
+        ↓reduceDIte,
+        low,
+        Edge.ofCode?_code,
+        high,
+        ih
+      ]
 
 theorem
   pack_lt
@@ -266,7 +273,13 @@ theorem
     have list : (⟨words, edges, fits, eq⟩ : Path w).toList = edges := by
       simp only [toList, Path.words, eq, flatMap_stow fits]
     subst eq
-    simp only [ofList, list, capacity, Nat.sub_eq_zero_of_le fits, List.drop_zero]
+    simp only [
+      ofList,
+      list,
+      capacity,
+      Nat.sub_eq_zero_of_le fits,
+      List.drop_zero
+    ]
 
 theorem
   ofWords_words

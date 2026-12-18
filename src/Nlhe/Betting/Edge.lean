@@ -555,7 +555,14 @@ theorem
   :=
     by
     have := e.valid
-    simp only [ofCode?, code, this, and_self, ↓reduceDIte, Option.some.injEq]
+    simp only [
+      ofCode?,
+      code,
+      this,
+      and_self,
+      ↓reduceDIte,
+      Option.some.injEq
+    ]
     exact code_injective (Fin.ext (by simp [code]))
 
 theorem

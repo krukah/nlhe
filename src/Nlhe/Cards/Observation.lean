@@ -124,7 +124,13 @@ theorem
     ofHole? o.pocket o.board = some o
   :=
     by
-    simp [ofHole?, o.sizes, o.apart, Observation.pocket, Observation.board]
+    simp [
+      ofHole?,
+      o.sizes,
+      o.apart,
+      Observation.pocket,
+      Observation.board
+    ]
 
 theorem
   ofHole?_some
@@ -348,7 +354,9 @@ theorem
     o.villains.card = (52 - o.toHand.size).choose 2
   :=
     by
-    have image : o.villains.image (Hand.toFinset ∘ Hole.toHand) = o.toHand.toFinsetᶜ.powersetCard 2 := by
+    have image :
+        o.villains.image (Hand.toFinset ∘ Hole.toHand)
+          = o.toHand.toFinsetᶜ.powersetCard 2 := by
       ext s
       simp only [
         villains,

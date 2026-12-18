@@ -25,11 +25,31 @@ theorem
     | leaf reward =>
       rfl
     | roll odds child previous =>
-      simp [Tree.walk, Tree.value, sum, Function.comp_def, previous]
+      simp [
+        Tree.walk,
+        Tree.value,
+        sum,
+        Function.comp_def,
+        previous
+      ]
     | move node child previous =>
       by_cases mine : rules.player node = player
-      · simp [Tree.walk, Tree.value, sum, Function.comp_def, mine, previous]
-      · simp [Tree.walk, Tree.value, sum, Function.comp_def, mine, previous]
+      · simp [
+          Tree.walk,
+          Tree.value,
+          sum,
+          Function.comp_def,
+          mine,
+          previous
+        ]
+      · simp [
+          Tree.walk,
+          Tree.value,
+          sum,
+          Function.comp_def,
+          mine,
+          previous
+        ]
 
 variable
   [DecidableEq E]
@@ -64,11 +84,29 @@ theorem
       simp [gather, tally, sum]
     | cons entry rest previous =>
       by_cases same : entry.1 = node
-      · simp only [gather, same, tally, sum, List.map_cons, List.sum_cons, List.map_append, List.sum_append, ite_true]
+      · simp only [
+          gather,
+          same,
+          tally,
+          sum,
+          List.map_cons,
+          List.sum_cons,
+          List.map_append,
+          List.sum_append,
+          ite_true
+        ]
         split_ifs
         · ring
         · ring
-      · simp only [gather, same, tally, sum, List.map_cons, List.sum_cons, ite_false] at previous ⊢
+      · simp only [
+          gather,
+          same,
+          tally,
+          sum,
+          List.map_cons,
+          List.sum_cons,
+          ite_false
+        ] at previous ⊢
         rw [previous]
         ring
 
@@ -110,7 +148,14 @@ theorem
     | nil =>
       simp [sum]
     | cons head rest previous =>
-      simp only [List.foldl_cons, previous, tally_merge, sum, List.map_cons, List.sum_cons]
+      simp only [
+        List.foldl_cons,
+        previous,
+        tally_merge,
+        sum,
+        List.map_cons,
+        List.sum_cons
+      ]
       ring
 
 /-- At a chance node, a walk's counterfactual values are its children's, scaled by the odds. -/

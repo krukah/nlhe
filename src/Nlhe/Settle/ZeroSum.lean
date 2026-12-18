@@ -201,7 +201,15 @@ theorem
         | false =>
           have := ih bonus rs len'
           have skip : (p :: rest).filter s.wins = rest.filter s.wins := List.filter_cons_of_neg (by simp [won])
-          simp only [pay, won, Bool.false_eq_true, ↓reduceIte, List.sum_cons, skip, this]
+          simp only [
+            pay,
+            won,
+            Bool.false_eq_true,
+            ↓reduceIte,
+            List.sum_cons,
+            skip,
+            this
+          ]
           chips
 
 theorem
@@ -274,8 +282,10 @@ theorem
     have above : s.distributing < p.pnl.risked := by
       simp only [wins, mark, Bool.and_eq_true] at won
       exact of_decide_eq_true won.2
-    have winner : (({ s.mark with distributing := p.pnl.risked } : Showdown).ledger.filter
-        ({ s.mark with distributing := p.pnl.risked } : Showdown).wins).length ≠ 0 :=
+    have winner :
+        (({ s.mark with distributing := p.pnl.risked } : Showdown).ledger.filter
+          ({ s.mark with distributing := p.pnl.risked } : Showdown).wins).length
+          ≠ 0 :=
       Nat.ne_of_gt (List.length_pos_of_mem (List.mem_filter.mpr ⟨mem, won⟩))
     obtain ⟨sum, len⟩ := distribute_sum { s.mark with distributing := p.pnl.risked } inv.2 winner
     have ledger : (s.level p.pnl.risked).ledger = s.ledger := distribute_ledger _
@@ -352,7 +362,15 @@ theorem
       refine ⟨rfl, rfl, inv, Nat.le_refl _, fun _ => .inr fun p mem live best => ?_⟩
       have empty := List.map_eq_nil_iff.mp (List.min?_eq_none_iff.mp next)
       have lost := List.filter_eq_nil_iff.mp empty p mem
-      simp only [wins, mark, live, best, Bool.true_and, beq_self_eq_true, decide_eq_true_eq] at lost
+      simp only [
+        wins,
+        mark,
+        live,
+        best,
+        Bool.true_and,
+        beq_self_eq_true,
+        decide_eq_true_eq
+      ] at lost
       exact Nat.le_of_not_lt lost
     | some amount =>
       obtain ⟨p, inTier, rfl⟩ := List.mem_map.mp (List.min?_eq_some_iff.mp next).1
@@ -405,7 +423,13 @@ theorem
         have paid := paid.resolve_left complete
         have below : ∀ b, s.best = some b → best < b := by
           intro b eq
-          simp only [candidate, eq, Option.all_some, Bool.and_eq_true, decide_eq_true_eq] at cand₀
+          simp only [
+            candidate,
+            eq,
+            Option.all_some,
+            Bool.and_eq_true,
+            decide_eq_true_eq
+          ] at cand₀
           rw [← key₀]
           exact cand₀.2
         have served' : Served (s.enter best) := by
@@ -441,7 +465,14 @@ theorem
             | some b =>
               have := below b old
               have := field.2
-              simp only [candidate, old, field.1, Option.all_some, Bool.true_and, decide_eq_true_eq]
+              simp only [
+                candidate,
+                old,
+                field.1,
+                Option.all_some,
+                Bool.true_and,
+                decide_eq_true_eq
+              ]
               omega
           · simp [candidate, show (s.enter best).best = some best from tier, key₀]
         obtain ⟨ledger', inv'', last'⟩ := tiers_spec fuel (s.enter best) inv' served'
@@ -508,7 +539,13 @@ theorem
   | _ :: _, [], len => by simp at len
   | p :: ledger, r :: rewards, len => by
     have := zip_reward ledger rewards (by simpa using len)
-    simp only [List.zipWith_cons_cons, List.map_cons, List.sum_cons, Settlement.add, this]
+    simp only [
+      List.zipWith_cons_cons,
+      List.map_cons,
+      List.sum_cons,
+      Settlement.add,
+      this
+    ]
     chips
 
 theorem
@@ -521,7 +558,13 @@ theorem
   | _ :: _, [], len => by simp at len
   | p :: ledger, r :: rewards, len => by
     have := zip_risked ledger rewards (by simpa using len)
-    simp only [risked, List.zipWith_cons_cons, List.map_cons, List.sum_cons, Settlement.add] at *
+    simp only [
+      risked,
+      List.zipWith_cons_cons,
+      List.map_cons,
+      List.sum_cons,
+      Settlement.add
+    ] at *
     rw [this]
 
 theorem
@@ -535,7 +578,13 @@ theorem
     induction ledger with
     | nil => rfl
     | cons p rest ih =>
-      simp only [risked, List.map_cons, List.sum_cons, Settlement.won, PnL.won] at *
+      simp only [
+        risked,
+        List.map_cons,
+        List.sum_cons,
+        Settlement.won,
+        PnL.won
+      ] at *
       rw [ih]
       unfold Chips
       omega

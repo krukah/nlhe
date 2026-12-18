@@ -107,7 +107,14 @@ theorem
     have pos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) lt
     by_cases zero : k % n = 0
     · refine ⟨n, pos, Nat.le_refl _, ?_⟩
-      rw [← hk, Nat.add_mod a k, zero, Nat.add_zero, Nat.mod_mod, Nat.add_mod_right]
+      rw [
+        ← hk,
+        Nat.add_mod a k,
+        zero,
+        Nat.add_zero,
+        Nat.mod_mod,
+        Nat.add_mod_right
+      ]
     · refine ⟨k % n, Nat.pos_of_ne_zero zero, Nat.le_of_lt (Nat.mod_lt _ pos), ?_⟩
       rw [← hk, Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
 
@@ -293,7 +300,9 @@ theorem
       have mine : g.actor.stake ≤ g.actor.spent := fair.stake_le g.actorIdx
       have theirs := fair.stake_le m
       have gap : g.actor.spent - g.actor.stake + g.actor.stake = g.actor.spent := Nat.sub_add_cancel mine
-      have gap' : (g.seat m).spent - (g.seat m).stake + (g.seat m).stake = (g.seat m).spent :=
+      have gap' :
+          (g.seat m).spent - (g.seat m).stake + (g.seat m).stake
+            = (g.seat m).spent :=
         Nat.sub_add_cancel theirs
       rw [← actor_eq_seat] at prior
       chips
@@ -309,7 +318,8 @@ theorem
     g.fold.Fair
   :=
     by
-    have seat_fold : ∀ i, g.fold.seat i = if i = g.actorIdx then g.actor.withState .folding else g.seat i :=
+    have seat_fold :
+        ∀ i, g.fold.seat i = if i = g.actorIdx then g.actor.withState .folding else g.seat i :=
       g.seat_setActor _
     have stakes : g.fold.maxStake = g.maxStake := maxStake_congr fun i => by
       rw [seat_fold]
@@ -396,7 +406,8 @@ theorem
   :=
     by
     set b := if (g.actor.bet chips).stack = 0 then (g.actor.bet chips).withState .shoving else g.actor.bet chips
-    have hb : b.stake = g.actor.stake + chips ∧ b.spent = g.actor.spent + chips ∧ b.state ≠ .folding := by
+    have hb :
+        b.stake = g.actor.stake + chips ∧ b.spent = g.actor.spent + chips ∧ b.state ≠ .folding := by
       simp only [b]
       split <;> simp [Seat.bet, Seat.withState, bets]
     have seat' : ∀ i, (g.bet chips).seat i = if i = g.actorIdx then b else g.seat i := g.seat_bet chips
@@ -582,7 +593,13 @@ theorem
     have untouched' : g.nextStreet.isEveryoneCalling = false := by
       simp [isEveryoneCalling, isEveryoneTouched, nextStreet, fresh]
     simp only [isEveryoneAlright, untouched, untouched', Bool.false_or] at closed ⊢
-    simp only [isEveryoneFolding, isEveryoneShoving, live_nextStreet, List.length_map, List.all_map] at closed ⊢
+    simp only [
+      isEveryoneFolding,
+      isEveryoneShoving,
+      live_nextStreet,
+      List.length_map,
+      List.all_map
+    ] at closed ⊢
     exact closed
 
 /-- A deal keeps the hand sound: the round it closes was matched, and the new one starts at a

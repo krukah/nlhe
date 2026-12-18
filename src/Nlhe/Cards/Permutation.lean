@@ -376,8 +376,9 @@ theorem
     ∃ p, ofImages? (Vector.ofFn fun i => f (Suit.ofFin i)) = some p ∧ ∀ u, p.map u = f u
   :=
     by
-    have rows : ∀ p : Permutation, (table[p.index.val]'p.index.isLt == Vector.ofFn fun i => f (Suit.ofFin i)) = true ↔
-        ∀ u, p.map u = f u := by
+    have rows :
+        ∀ p : Permutation, (table[p.index.val]'p.index.isLt == Vector.ofFn fun i => f (Suit.ofFin i)) = true ↔
+          ∀ u, p.map u = f u := by
       intro p
       rw [beq_iff_eq, Vector.ext_iff]
       constructor

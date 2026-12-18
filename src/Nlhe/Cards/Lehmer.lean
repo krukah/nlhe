@@ -108,7 +108,15 @@ theorem
       have mod : code (c :: rest) % rest.length.factorial = code rest := by
         simp only [code]
         rw [Nat.mul_add_mod_of_lt small]
-      simp only [List.length_cons, pick, div, mod, count, get, erase]
+      simp only [
+        List.length_cons,
+        pick,
+        div,
+        mod,
+        count,
+        get,
+        erase
+      ]
       congr 1
       refine ih (sorted.sublist (List.erase_sublist)) ?_
       simpa using perm.erase c

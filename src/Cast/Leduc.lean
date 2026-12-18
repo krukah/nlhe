@@ -96,12 +96,19 @@ theorem
     Regret.current (fun edge => (deal mine hers edge : ℝ)) = Example.Leduc.deal mine hers
   :=
     by
-    have left : ∀ mine hers : Example.Leduc.Card,
-        (Finset.univ.filter fun left : Example.Leduc.Card => left ≠ mine ∧ left ≠ hers).card =
-        if mine = hers then 5 else 4 :=
+    have left :
+        ∀ mine hers : Example.Leduc.Card,
+          (Finset.univ.filter fun left : Example.Leduc.Card => left ≠ mine ∧ left ≠ hers).card =
+          if mine = hers then 5 else 4 :=
       by decide
     refine (congrArg Regret.current (funext (Sum.rec (fun card => ?_) fun _ => ?_))).trans (Regret.current_density _)
-    · simp [deal, Example.Leduc.deal, left, apply_ite Rat.cast, apply_ite Nat.cast]
+    · simp [
+        deal,
+        Example.Leduc.deal,
+        left,
+        apply_ite Rat.cast,
+        apply_ite Nat.cast
+      ]
     · simp [deal, Example.Leduc.deal]
 
 /-- A rational payment between the players, cast, is the library's. -/

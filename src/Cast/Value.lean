@@ -29,8 +29,22 @@ theorem
     | leaf reward =>
       rfl
     | roll odds child previous =>
-      simp [Tree.value, Tree.game, Game.value, cast_sum lawful.edges, previous, cast_matching lawful.edges odds]
+      simp [
+        Tree.value,
+        Tree.game,
+        Game.value,
+        cast_sum lawful.edges,
+        previous,
+        cast_matching lawful.edges odds
+      ]
     | move info child previous =>
-      simp [Tree.value, Tree.game, Game.value, cast_sum (lawful.menus info), previous, plays info]
+      simp [
+        Tree.value,
+        Tree.game,
+        Game.value,
+        cast_sum (lawful.menus info),
+        previous,
+        plays info
+      ]
 
 end Compute

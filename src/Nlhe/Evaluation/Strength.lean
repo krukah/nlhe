@@ -134,7 +134,13 @@ def
     ⟨k.toUInt32, by
       obtain ⟨s, rfl⟩ := valid
       obtain ⟨w, v, kk, eq⟩ := s
-      exact ⟨v, kk, by rw [Nat.toUInt32_eq, UInt32.toNat_ofNat', key, Nat.mod_eq_of_lt w.toNat_lt, eq]⟩⟩
+      exact ⟨v, kk, by rw [
+        Nat.toUInt32_eq,
+        UInt32.toNat_ofNat',
+        key,
+        Nat.mod_eq_of_lt w.toNat_lt,
+        eq
+      ]⟩⟩
 
 theorem
   key_ofKey
@@ -154,7 +160,15 @@ theorem
     Function.Injective key
   :=
     fun a b same => by
-      rw [← mk_value_kicks a, ← mk_value_kicks b, Strength.value, Strength.kicks, Strength.value, Strength.kicks, same]
+      rw [
+        ← mk_value_kicks a,
+        ← mk_value_kicks b,
+        Strength.value,
+        Strength.kicks,
+        Strength.value,
+        Strength.kicks,
+        same
+      ]
 
 @[ext]
 theorem

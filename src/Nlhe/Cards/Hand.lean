@@ -176,7 +176,14 @@ theorem
   :=
     by
     apply UInt64.toNat_inj.mp
-    rw [toBits, ofBits, UInt64.toNat_and, deck_toNat, Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt small]
+    rw [
+      toBits,
+      ofBits,
+      UInt64.toNat_and,
+      deck_toNat,
+      Nat.and_two_pow_sub_one_eq_mod,
+      Nat.mod_eq_of_lt small
+    ]
 
 @[simp]
 theorem
@@ -363,7 +370,15 @@ theorem
     (ofFinset s).contains c = decide (c ∈ s)
   :=
     by
-    simp only [ofFinset, contains_ofList, List.mem_filter, List.mem_map, List.mem_finRange, true_and, decide_eq_true_eq]
+    simp only [
+      ofFinset,
+      contains_ofList,
+      List.mem_filter,
+      List.mem_map,
+      List.mem_finRange,
+      true_and,
+      decide_eq_true_eq
+    ]
     exact decide_eq_decide.mpr
       ⟨fun ⟨_, mem⟩ => by simpa using mem, fun mem => ⟨⟨c.index, Card.ofIndex_index c⟩, by simpa using mem⟩⟩
 
@@ -972,7 +987,14 @@ theorem
     h.count r = (h.toFinset.filter (·.rank = r)).card
   :=
     by
-    simp only [count, size, toFinset_inter, toFinset_ofRank, Finset.inter_filter, Finset.inter_univ]
+    simp only [
+      count,
+      size,
+      toFinset_inter,
+      toFinset_ofRank,
+      Finset.inter_filter,
+      Finset.inter_univ
+    ]
 
 /-- Set bits of each nibble, packed four bits apiece into one word. -/
 private def
@@ -1023,10 +1045,17 @@ theorem
     have shift : ((4 * r.toFin.val).toUInt64.toNat % 64) = 4 * r.toFin.val := by
       have := r.toFin.isLt
       rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
-    have cards : h.toFinset.filter (·.rank = r) =
-        (Finset.univ.filter fun u : Suit => h.contains (Card.of r u)).image (Card.of r) := by
+    have cards :
+        h.toFinset.filter (·.rank = r)
+          = (Finset.univ.filter fun u : Suit => h.contains (Card.of r u)).image (Card.of r) := by
       ext c
-      simp only [Finset.mem_filter, mem_toFinset, Finset.mem_image, Finset.mem_univ, true_and]
+      simp only [
+        Finset.mem_filter,
+        mem_toFinset,
+        Finset.mem_image,
+        Finset.mem_univ,
+        true_and
+      ]
       constructor
       · rintro ⟨held, rfl⟩
         exact ⟨c.suit, by rwa [Card.of_rank_suit], Card.of_rank_suit c⟩
@@ -1129,9 +1158,12 @@ theorem
       ]
       by_cases on : c.index.val % 4 = t.toFin.val
       · have ge : c.index.val ≥ t.toFin.val - u.toFin.val := by omega
-        have eq : c.index.val - (t.toFin.val - u.toFin.val) = 4 * (c.index.val / 4) + u.toFin.val := by omega
-        have fits : 4 * (c.index.val / 4) + u.toFin.val < 52 ∧
-            (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
+        have eq :
+            c.index.val - (t.toFin.val - u.toFin.val)
+              = 4 * (c.index.val / 4) + u.toFin.val := by omega
+        have fits :
+            4 * (c.index.val / 4) + u.toFin.val < 52 ∧
+              (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
         have small : c.index.val < 64 := by omega
         simp only [
           eq,
@@ -1144,8 +1176,9 @@ theorem
         ]
       · rw [decide_eq_false (mt same.mp on), Bool.false_and]
         by_cases ge : c.index.val ≥ t.toFin.val - u.toFin.val
-        · have off : ¬(c.index.val - (t.toFin.val - u.toFin.val) < 52 ∧
-              (c.index.val - (t.toFin.val - u.toFin.val)) % 4 = u.toFin.val) := by omega
+        · have off :
+              ¬(c.index.val - (t.toFin.val - u.toFin.val) < 52 ∧
+                (c.index.val - (t.toFin.val - u.toFin.val)) % 4 = u.toFin.val) := by omega
           simp only [decide_eq_false off, Bool.and_false]
         · simp only [decide_eq_false ge, Bool.false_and, Bool.and_false]
     · next gt =>
@@ -1162,14 +1195,18 @@ theorem
         testBit_suitWord
       ]
       by_cases on : c.index.val % 4 = t.toFin.val
-      · have : u.toFin.val - t.toFin.val + c.index.val = 4 * (c.index.val / 4) + u.toFin.val := by omega
-        have fits : 4 * (c.index.val / 4) + u.toFin.val < 52 ∧
-            (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
+      · have :
+            u.toFin.val - t.toFin.val + c.index.val
+              = 4 * (c.index.val / 4) + u.toFin.val := by omega
+        have fits :
+            4 * (c.index.val / 4) + u.toFin.val < 52 ∧
+              (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
         rw [this]
         simp only [decide_eq_true (same.mpr on), decide_eq_true fits]
         simp
-      · have off : ¬(u.toFin.val - t.toFin.val + c.index.val < 52 ∧
-            (u.toFin.val - t.toFin.val + c.index.val) % 4 = u.toFin.val) := by omega
+      · have off :
+            ¬(u.toFin.val - t.toFin.val + c.index.val < 52 ∧
+              (u.toFin.val - t.toFin.val + c.index.val) % 4 = u.toFin.val) := by omega
         simp [decide_eq_false off, decide_eq_false (mt same.mp on)]
 
 /-- Every suit `u` moved to `f u`: the engine's `Permutation::image` when `f` is a relabeling. -/
@@ -1192,7 +1229,14 @@ theorem
   :=
     by
     apply Bool.eq_iff_iff.mpr
-    simp only [relabel, contains_union, contains_moveSuit, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+    simp only [
+      relabel,
+      contains_union,
+      contains_moveSuit,
+      Bool.or_eq_true,
+      Bool.and_eq_true,
+      decide_eq_true_eq
+    ]
     constructor
     · rintro (((⟨eq, held⟩ | ⟨eq, held⟩) | (⟨eq, held⟩ | ⟨eq, held⟩)))
       exacts [⟨_, eq.symm, held⟩, ⟨_, eq.symm, held⟩, ⟨_, eq.symm, held⟩, ⟨_, eq.symm, held⟩]
@@ -1377,7 +1421,13 @@ private theorem
     have shift : ((4 * r.toFin.val).toUInt64.toNat % 64) = 4 * r.toFin.val := by
       have := r.toFin.isLt
       rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
-    rw [congrFun (congrFun count_eq_countBits h) r, countBits, countNibble_eq, UInt64.toNat_shiftRight, shift]
+    rw [
+      congrFun (congrFun count_eq_countBits h) r,
+      countBits,
+      countNibble_eq,
+      UInt64.toNat_shiftRight,
+      shift
+    ]
     simp only [
       Bits.ones,
       Finset.sum_range_succ,
@@ -1426,12 +1476,20 @@ theorem
     ]
     have lt := r.toFin.isLt
     generalize r.toFin.val = k at lt ⊢
-    have nib : ∀ i, i < 4 → (0x1111111111111 : UInt64).toNat.testBit (4 * k + i) = decide (i = 0) := fun i small => by
+    have nib :
+        ∀ i, i < 4 → (0x1111111111111 : UInt64).toNat.testBit (4 * k + i) = decide (i = 0) := fun i small => by
       rw [testBit_nibbles ⟨4 * k + i, by omega⟩]
       exact decide_eq_decide.mpr (show 4 * k + i < 52 ∧ (4 * k + i) % 4 = 0 ↔ i = 0 by omega)
     have nib0 := nib 0 (by decide)
     rw [Nat.add_zero] at nib0
-    simp only [UInt64.toNat_and, Nat.testBit_and, nib0, nib 1 (by decide), nib 2 (by decide), nib 3 (by decide)]
+    simp only [
+      UInt64.toNat_and,
+      Nat.testBit_and,
+      nib0,
+      nib 1 (by decide),
+      nib 2 (by decide),
+      nib 3 (by decide)
+    ]
     simp only [
       decide_true,
       Bool.and_true,
@@ -1602,7 +1660,13 @@ private theorem
           rw [byte_toNat]
           exact Nat.mod_lt _ (by decide : 2 ^ 8 > 0)
         have ⟨below, set⟩ := lowBit8_spec ⟨_, bound⟩
-        simp only [scan, zero, ↓reduceIte, lowBits, Array.getElem_ofFn]
+        simp only [
+          scan,
+          zero,
+          ↓reduceIte,
+          lowBits,
+          Array.getElem_ofFn
+        ]
         have set := set byte
         have small : lowBit8 (x &&& 255).toNat < 8 := by
           by_contra big
@@ -1865,7 +1929,13 @@ theorem
       simp only [List.not_mem_nil, false_iff, Bool.not_eq_true]
       rw [min_eq_none.mp eq, contains_empty]
     | case2 h d eq ih =>
-      rw [cards, eq, List.mem_cons, ih, contains_remove]
+      rw [
+        cards,
+        eq,
+        List.mem_cons,
+        ih,
+        contains_remove
+      ]
       by_cases same : d = c
       · subst same
         simp [min_mem eq]
@@ -1913,7 +1983,13 @@ theorem
     h.cards.Nodup
   :=
     by
-    rw [List.nodup_iff_le_length_dedup, ← List.card_toFinset, toFinset_cards, length_cards, size]
+    rw [
+      List.nodup_iff_le_length_dedup,
+      ← List.card_toFinset,
+      toFinset_cards,
+      length_cards,
+      size
+    ]
 
 /-- The engine's `Iterator for Hand`: a hand is its own iterator, yielding and removing its
 lowest card until it is empty. -/
