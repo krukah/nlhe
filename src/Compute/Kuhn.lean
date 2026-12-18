@@ -1,5 +1,6 @@
 import Compute.Exploit
 import Mccfr.Example.Kuhn.Spot
+import Mccfr.Example.Kuhn.Edge
 namespace Compute.Kuhn
 
 local notation "ℚ" => Rat

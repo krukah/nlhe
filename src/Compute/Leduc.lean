@@ -1,5 +1,7 @@
 import Compute.Exploit
 import Mccfr.Example.Leduc.Spot
+import Mccfr.Example.Leduc.Legal
+import Mccfr.Example.Leduc.Edge
 import Mccfr.Example.Leduc.Strength
 namespace Compute.Leduc
 

@@ -1,4 +1,9 @@
 import Nlhe.Table.Covered
+import Nlhe.Table.Reachable
+import Nlhe.Table.Sound
+import Nlhe.Table.Fair.Street
+import Nlhe.Table.Fair
+import Nlhe.Table.Game.Seats
 import Nlhe.History.Arrangement
 
 /-!

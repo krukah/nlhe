@@ -36,6 +36,11 @@ import Nlhe.Table.Payout
 import Nlhe.Table.Abstraction
 import Nlhe.Table.Snap
 import Nlhe.Table.Covered
+import Nlhe.Table.Reachable
+import Nlhe.Table.Sound
+import Nlhe.Table.Fair.Street
+import Nlhe.Table.Fair
+import Nlhe.Table.Game.Seats
 import Nlhe.Table.Apart
 import Nlhe.Settle.PnL
 import Nlhe.Settle.Settlement
