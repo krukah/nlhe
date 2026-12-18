@@ -216,6 +216,17 @@ private theorem
     exact below ⟨j, by omega⟩ lt
 
 theorem
+  toNat_ne_zero
+    {x       : UInt64}
+    (nonzero : x ≠ 0)
+  :
+    x.toNat ≠ 0
+  :=
+    fun eq => nonzero (UInt64.toNat_inj.mp (by
+      rw [eq]
+      rfl))
+
+theorem
   scan_spec
   :
     ∀ k (x : UInt64), x.toNat < 2 ^ (8 * k) → x.toNat ≠ 0 → Lowest x.toNat (scan k x)
@@ -229,14 +240,10 @@ theorem
     | succ k ih =>
       intro x lt nonzero
       by_cases zero : x &&& 255 = 0
-      · have byte : (x &&& 255).toNat = 0 := by
-          rw [zero]
-          rfl
+      · have byte : (x &&& 255).toNat = 0 := congrArg UInt64.toNat zero
         simp only [scan, zero, ↓reduceIte]
         exact lowest_skip byte (ih _ (shift_lt lt) (shift_ne_zero byte nonzero))
-      · have byte : (x &&& 255).toNat ≠ 0 := fun eq => zero (UInt64.toNat_inj.mp (by
-          rw [eq]
-          rfl))
+      · have byte : (x &&& 255).toNat ≠ 0 := toNat_ne_zero zero
         simp only [
           scan,
           zero,
@@ -253,9 +260,7 @@ theorem
   :
     h.bits.toNat ≠ 0
   :=
-    fun eq => nonzero (UInt64.toNat_inj.mp (by
-      rw [eq]
-      rfl))
+    toNat_ne_zero nonzero
 
 theorem
   scan_lt

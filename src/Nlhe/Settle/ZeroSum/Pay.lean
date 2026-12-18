@@ -44,10 +44,9 @@ theorem
       cases rewards with
       | nil => simp at len
       | cons r rs =>
-        have len' : rs.length = rest.length := by simpa using len
         cases won : s.wins p with
         | true =>
-          have := ih (bonus - 1) rs len'
+          have := ih (bonus - 1) rs (by simpa using len)
           simp only [
             pay,
             won,
@@ -60,15 +59,14 @@ theorem
           ]
           by_cases odd : bonus > 0 <;> simp only [odd, ↓reduceIte] <;> chips
         | false =>
-          have := ih bonus rs len'
-          have skip : (p :: rest).filter s.wins = rest.filter s.wins := List.filter_cons_of_neg (by simp [won])
+          have := ih bonus rs (by simpa using len)
           simp only [
             pay,
             won,
             Bool.false_eq_true,
             ↓reduceIte,
             List.sum_cons,
-            skip,
+            List.filter_cons_of_neg (by simp [won] : ¬s.wins p),
             this
           ]
           chips

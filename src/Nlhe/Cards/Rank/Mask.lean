@@ -101,6 +101,16 @@ private theorem
       Nat.mod_mod_of_dvd _ (by decide)
     ]
 
+theorem
+  masked_eq_zero_iff
+    {mask : Nat}
+  :
+    mask.toUInt16 &&& 0x1FFF = 0 ↔ mask % 8192 = 0
+  :=
+    by
+    rw [← UInt16.toNat_inj, masked_toNat]
+    rfl
+
 /-- `ofMask?` by the highest set bit of a sixteen-bit word. -/
 private def
   ofMaskBits
@@ -127,13 +137,9 @@ theorem
     unfold ofMaskBits
     dsimp only
     split
-    · next zero => exact ofMask?_eq_none (by
-        rw [← masked_toNat, zero]
-        rfl)
+    · next zero => exact ofMask?_eq_none (masked_eq_zero_iff.mp zero)
     · next nonzero =>
-      have pos : mask % 8192 ≠ 0 := fun eq => nonzero (UInt16.toNat_inj.mp (by
-        rw [masked_toNat, eq]
-        rfl))
+      have pos : mask % 8192 ≠ 0 := mt masked_eq_zero_iff.mpr nonzero
       rw [ofMask?_eq_log2 pos]
       congr 3
       exact (congrArg Nat.log2 (masked_toNat mask)).symm

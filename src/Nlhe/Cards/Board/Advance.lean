@@ -67,6 +67,27 @@ theorem
       Street.ofBoard?_nBoard
     ]
 
+/-- A deal of the next street's size, missing the board, advances it to that street. -/
+theorem
+  advance?_of_next
+    {b     : Board}
+    {cards : Hand}
+    {s     : Street}
+    (next  : b.street.next? = some s)
+    (fits  : cards.size = s.nRevealed)
+    (fresh : b.toHand.overlaps cards = false)
+  :
+    ∃ b', b.advance? cards = some b' ∧ b.street.next? = some b'.street
+  :=
+    by
+    have nodup := nodup_toList_append fresh (List.Sublist.refl cards.cards)
+    have sized := ofBoard?_append_cards next fits
+    have some := Option.isSome_iff_exists.mpr ⟨s, sized⟩
+    refine ⟨ofValid _ nodup some, ?_, ?_⟩
+    · simp only [advance?, next, fits, ↓reduceIte]
+      exact ofList?_of_valid nodup some
+    · rw [next, street_ofValid nodup some sized]
+
 /-- A deal of new cards of the right size advances the board to the next street. -/
 theorem
   advance?_some
@@ -78,18 +99,11 @@ theorem
     ∃ b', b.advance? cards = some b' ∧ b.street.next? = some b'.street
   :=
     by
-    unfold advance?
-    split
-    · next hs => simp [hs] at fits
-    · next s hs =>
-      rw [hs, Option.any_some, beq_iff_eq] at fits
-      have nodup := nodup_toList_append fresh (List.Sublist.refl cards.cards)
-      have sized := ofBoard?_append_cards hs fits
-      have some := Option.isSome_iff_exists.mpr ⟨s, sized⟩
-      refine ⟨ofValid _ nodup some, ?_, ?_⟩
-      · simp only [fits, ↓reduceIte]
-        exact ofList?_of_valid nodup some
-      · rw [hs, street_ofValid nodup some sized]
+    cases next : b.street.next? with
+    | none => simp [next] at fits
+    | some s =>
+      rw [next, Option.any_some, beq_iff_eq] at fits
+      simpa only [next] using advance?_of_next next fits fresh
 
 theorem
   sized_take

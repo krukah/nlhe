@@ -19,9 +19,7 @@ theorem
   :=
     by
     cases a with
-    | draw _ => exact Nat.zero_le _
-    | fold => exact Nat.zero_le _
-    | check => exact Nat.zero_le _
+    | draw _ | fold | check => exact Nat.zero_le _
     | raise chips =>
       obtain ⟨-, -, under⟩ := legal_raise_iff.mp legal
       exact Nat.le_of_lt under
