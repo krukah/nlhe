@@ -31,6 +31,128 @@ theorem
       rw [← actor_eq_seat] at prior
       chips
 
+theorem
+  seat_fold
+    (g : Game n)
+    (i : Fin n)
+  :
+    g.fold.seat i = if i = g.actorIdx then g.actor.withState .folding else g.seat i
+  :=
+    g.seat_setActor _ i
+
+theorem
+  seat_fold_other
+    {g     : Game n}
+    {i     : Fin n}
+    (other : i ≠ g.actorIdx)
+  :
+    g.fold.seat i = g.seat i
+  :=
+    by
+    simp [seat_fold, other]
+
+theorem
+  stake_fold
+    (g : Game n)
+    (i : Fin n)
+  :
+    (g.fold.seat i).stake = (g.seat i).stake
+  :=
+    by
+    rw [seat_fold]
+    split
+    · subst_vars
+      rfl
+    · rfl
+
+theorem
+  spent_fold
+    (g : Game n)
+    (i : Fin n)
+  :
+    (g.fold.seat i).spent = (g.seat i).spent
+  :=
+    by
+    rw [seat_fold]
+    split
+    · subst_vars
+      rfl
+    · rfl
+
+theorem
+  maxStake_fold
+    (g : Game n)
+  :
+    g.fold.maxStake = g.maxStake
+  :=
+    maxStake_congr (stake_fold g)
+
+theorem
+  Fair.stake_le_fold
+    {g    : Game n}
+    (fair : g.Fair)
+    (i    : Fin n)
+  :
+    (g.fold.seat i).stake ≤ (g.fold.seat i).spent
+  :=
+    by
+    rw [stake_fold, spent_fold]
+    exact fair.stake_le i
+
+theorem
+  Fair.prior_le_fold
+    {g     : Game n}
+    (fair  : g.Fair)
+    (bets  : g.actor.state = .betting)
+    (i     : Fin n)
+    (j     : Fin n)
+    (moves : (g.fold.seat j).state = .betting ∨ 0 < (g.fold.seat j).stake)
+  :
+    (g.fold.seat i).spent - (g.fold.seat i).stake ≤ (g.fold.seat j).spent - (g.fold.seat j).stake
+  :=
+    by
+    rw [stake_fold, spent_fold, stake_fold, spent_fold]
+    by_cases mover : j = g.actorIdx
+    · exact mover ▸ fair.prior_le i _ (.inl bets)
+    · exact fair.prior_le i j (seat_fold_other mover ▸ moves)
+
+theorem
+  Fair.folded_fold
+    {g     : Game n}
+    (fair  : g.Fair)
+    (owes  : g.actor.stake < g.maxStake)
+    (i     : Fin n)
+    (folds : (g.fold.seat i).state = .folding)
+  :
+    (g.fold.seat i).stake = 0 ∨ (g.fold.seat i).stake < g.fold.maxStake
+  :=
+    by
+    rw [maxStake_fold, stake_fold]
+    by_cases mover : i = g.actorIdx
+    · exact mover ▸ .inr owes
+    · exact fair.folded i (seat_fold_other mover ▸ folds)
+
+/-- The folder owes chips, so the seat that covers every other is someone else, still in. -/
+theorem
+  Fair.covered_fold
+    {g    : Game n}
+    (fair : g.Fair)
+    (owes : g.actor.stake < g.maxStake)
+  :
+    ∃ l, (g.fold.seat l).state ≠ .folding ∧ ∀ i, (g.fold.seat i).spent ≤ (g.fold.seat l).spent
+  :=
+    by
+    obtain ⟨m, -, short⟩ := fair.short owes
+    obtain ⟨l, live, top⟩ := fair.covered
+    have other : l ≠ g.actorIdx := by
+      rintro rfl
+      exact absurd (top m) (Nat.not_le_of_lt short)
+    refine ⟨l, ?_, fun i => ?_⟩
+    · rw [seat_fold_other other]
+      exact live
+    · rw [spent_fold, spent_fold]
+      exact top i
+
 /-- Folding keeps the seats fair: the folder owes chips, so it never held the top total. -/
 theorem
   Fair.fold
@@ -41,51 +163,12 @@ theorem
   :
     g.fold.Fair
   :=
-    by
-    have seat_fold :
-        ∀ i, g.fold.seat i = if i = g.actorIdx then g.actor.withState .folding else g.seat i :=
-      g.seat_setActor _
-    have stakes : g.fold.maxStake = g.maxStake := maxStake_congr fun i => by
-      rw [seat_fold]
-      split
-      · subst_vars
-        rfl
-      · rfl
-    obtain ⟨m, live_m, short⟩ := fair.short owes
-    obtain ⟨l, live, top⟩ := fair.covered
-    have other : l ≠ g.actorIdx := fun eq => by
-      have := top m
-      rw [eq, ← actor_eq_seat] at this
-      chips
-    refine ⟨fun i => ?_, fun i j premise => ?_, fun i folds => ?_, ⟨l, ?_, fun i => ?_⟩⟩
-    · rw [seat_fold]
-      split
-      · rw [actor_eq_seat]
-        exact fair.stake_le _
-      · exact fair.stake_le i
-    · rw [seat_fold, seat_fold]
-      rw [seat_fold] at premise
-      split at premise
-      · rename_i eq
-        subst eq
-        have := fair.prior_le i g.actorIdx (.inl bets)
-        split <;> simp_all [Seat.withState, ← actor_eq_seat]
-      · have := fair.prior_le i j premise
-        split <;> simp_all [Seat.withState, ← actor_eq_seat]
-    · rw [stakes]
-      rw [seat_fold] at folds ⊢
-      split
-      · exact .inr owes
-      · rename_i other
-        simp only [other, ↓reduceIte] at folds
-        exact fair.folded i folds
-    · simp only [seat_fold, other, ↓reduceIte]
-      exact live
-    · simp only [seat_fold, other, ↓reduceIte]
-      split
-      · rw [actor_eq_seat]
-        exact top _
-      · exact top i
+    {
+      stake_le := fair.stake_le_fold
+      prior_le := fair.prior_le_fold bets
+      folded   := fair.folded_fold owes
+      covered  := fair.covered_fold owes
+    }
 
 end Game
 end Nlhe
