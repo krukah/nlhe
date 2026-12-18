@@ -15,7 +15,7 @@ private theorem
   :=
     by
     rw [
-      overlaps_false,
+      Hand.overlaps_eq_false_iff,
       deck,
       Deck.toHand_ofHand,
       Hand.toFinset_complement,
@@ -76,7 +76,7 @@ def
     Arrangement
   :=
     ofParts a.pocket (a.board.fill s a.deck.toHand a.board_apart_deck (a.enough s)) (by
-      rw [overlaps_false]
+      rw [Hand.overlaps_eq_false_iff]
       refine Finset.disjoint_of_subset_right (Board.toFinset_fill_subset _ _ _ _ _) ?_
       rw [
         Finset.disjoint_union_right,

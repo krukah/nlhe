@@ -137,6 +137,21 @@ theorem
     exact (Option.eq_some_iff_get_eq.mp eq').2
 
 theorem
+  street_ofValid
+    {l     : List Card}
+    {s     : Street}
+    (nodup : l.Nodup)
+    (sized : (Street.ofBoard? l.length).isSome)
+    (eq    : Street.ofBoard? l.length = some s)
+  :
+    (ofValid l nodup sized).street = s
+  :=
+    by
+    apply street_eq
+    rw [toList_ofValid]
+    exact eq
+
+theorem
   length_toList
     (b : Board)
   :

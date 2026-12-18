@@ -14,6 +14,16 @@ def
     if h : l.Nodup ∧ (Street.ofBoard? l.length).isSome then some (ofValid l h.1 h.2) else none
 
 theorem
+  ofList?_of_valid
+    {l     : List Card}
+    (nodup : l.Nodup)
+    (sized : (Street.ofBoard? l.length).isSome)
+  :
+    ofList? l = some (ofValid l nodup sized)
+  :=
+    dite_eq_left_of_eq_true (eq_true ⟨nodup, sized⟩)
+
+theorem
   toList_ofList?
     {l  : List Card}
     {b  : Board}

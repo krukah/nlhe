@@ -63,10 +63,7 @@ theorem
   :
     Disjoint o.pocket.toHand.toFinset o.board.toFinset
   :=
-    by
-    have := o.apart
-    rw [← Bool.not_eq_true, Hand.overlaps_iff, not_not] at this
-    exact this
+    Hand.overlaps_eq_false_iff.mp o.apart
 
 @[ext]
 theorem
@@ -101,7 +98,7 @@ instance
       simp
       rfl,
       by
-        rw [← Bool.not_eq_true, Hand.overlaps_iff, Hand.toFinset_empty, not_not]
+        rw [Hand.overlaps_eq_false_iff, Hand.toFinset_empty]
         exact Finset.disjoint_empty_right _⟩⟩
 
 instance

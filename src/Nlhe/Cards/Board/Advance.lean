@@ -29,6 +29,44 @@ def
     | none => none
     | some s => if cards.size = s.nRevealed then b.deal? cards.cards else none
 
+/-- Cards drawn from a hand the board misses repeat no card. -/
+theorem
+  nodup_toList_append
+    {b     : Board}
+    {h     : Hand}
+    {l     : List Card}
+    (fresh : b.toHand.overlaps h = false)
+    (sub   : l.Sublist h.cards)
+  :
+    (b.toList ++ l).Nodup
+  :=
+    by
+    have apart := Hand.overlaps_eq_false_iff.mp fresh
+    rw [toHand_eq, Hand.toFinset_ofList, ← Hand.toFinset_cards] at apart
+    refine List.nodup_append.mpr ⟨b.nodup_toList, (Hand.nodup_cards _).sublist sub, fun c here d there same => ?_⟩
+    exact Finset.disjoint_left.mp apart (List.mem_toFinset.mpr here) (List.mem_toFinset.mpr (same ▸ sub.subset there))
+
+/-- Dealing the next street's count of cards reaches the next street's board size. -/
+theorem
+  ofBoard?_append_cards
+    {b     : Board}
+    {s     : Street}
+    {cards : Hand}
+    (next  : b.street.next? = some s)
+    (fits  : cards.size = s.nRevealed)
+  :
+    Street.ofBoard? (b.toList ++ cards.cards).length = some s
+  :=
+    by
+    rw [
+      List.length_append,
+      b.length_toList,
+      Hand.length_cards,
+      fits,
+      Street.nBoard_next next,
+      Street.ofBoard?_nBoard
+    ]
+
 /-- A deal of new cards of the right size advances the board to the next street. -/
 theorem
   advance?_some
@@ -45,41 +83,13 @@ theorem
     · next hs => simp [hs] at fits
     · next s hs =>
       rw [hs, Option.any_some, beq_iff_eq] at fits
-      simp only [fits, ↓reduceIte]
-      have apart : Disjoint b.toHand.toFinset cards.toFinset :=
-        not_not.mp ((Hand.overlaps_iff _ _).not.mp (by
-          rw [fresh]
-          decide))
-      have disjoint : ∀ c ∈ b.toList, c ∉ cards.cards := fun c here there => by
-        rw [toHand_eq, Hand.toFinset_ofList, ← Hand.toFinset_cards] at apart
-        exact Finset.disjoint_left.mp apart (List.mem_toFinset.mpr here) (List.mem_toFinset.mpr there)
-      have length : (b.toList ++ cards.cards).length = s.nBoard := by
-        rw [
-          List.length_append,
-          b.length_toList,
-          Hand.length_cards,
-          fits,
-          Street.nBoard_next hs
-        ]
-      have sized : Street.ofBoard? (b.toList ++ cards.cards).length = some s := by
-        rw [length, Street.ofBoard?_nBoard]
-      have nodup : (b.toList ++ cards.cards).Nodup :=
-        List.nodup_append.mpr ⟨b.nodup_toList, Hand.nodup_cards _,
-          fun c here d there same => disjoint c here (same ▸ there)⟩
-      have some : (Street.ofBoard? (b.toList ++ cards.cards).length).isSome := by
-        rw [sized]
-        rfl
+      have nodup := nodup_toList_append fresh (List.Sublist.refl cards.cards)
+      have sized := ofBoard?_append_cards hs fits
+      have some := Option.isSome_iff_exists.mpr ⟨s, sized⟩
       refine ⟨ofValid _ nodup some, ?_, ?_⟩
-      · unfold deal? ofList?
-        split
-        · rfl
-        · next no => exact absurd ⟨nodup, some⟩ no
-      · rw [
-          hs,
-          street_eq (by
-            rw [toList_ofValid]
-            exact sized)
-        ]
+      · simp only [fits, ↓reduceIte]
+        exact ofList?_of_valid nodup some
+      · rw [hs, street_ofValid nodup some sized]
 
 theorem
   sized_take

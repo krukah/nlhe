@@ -32,7 +32,7 @@ theorem
     fun i => by
       rw [
         empty,
-        overlaps_false,
+        Hand.overlaps_eq_false_iff,
         Board.toHand_eq,
         Board.toList_empty,
         Hand.toFinset_ofList

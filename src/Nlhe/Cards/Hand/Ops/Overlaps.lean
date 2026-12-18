@@ -52,6 +52,16 @@ theorem
     ]
 
 theorem
+  overlaps_eq_false_iff
+    {a : Hand}
+    {b : Hand}
+  :
+    a.overlaps b = false ↔ Disjoint a.toFinset b.toFinset
+  :=
+    by
+    rw [← Bool.not_eq_true, overlaps_iff, not_not]
+
+theorem
   subset_iff
     (a : Hand)
     (b : Hand)

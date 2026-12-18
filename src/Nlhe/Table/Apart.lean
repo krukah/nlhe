@@ -76,16 +76,6 @@ def
   :=
     ∀ i, (g.seat i).cards.toHand.overlaps g.board.toHand = false
 
-theorem
-  overlaps_false
-    {a : Hand}
-    {b : Hand}
-  :
-    a.overlaps b = false ↔ Disjoint a.toFinset b.toFinset
-  :=
-    by
-    rw [← Bool.not_eq_true, Hand.overlaps_iff, not_not]
-
 /-- Each seat's cards are counted out of the deck. -/
 private theorem
   subset_foldl
@@ -162,8 +152,13 @@ theorem
       · rename_i b' advanced
         rw [nextStreet, nextPlayer_board]
         change (g.seat i).cards.toHand.overlaps b'.toHand = false
-        rw [Board.toHand_advance? advanced, overlaps_false, Hand.toFinset_union, Finset.disjoint_union_right]
-        exact ⟨overlaps_false.mp (apart i), (g.disjoint_deck i).mono_right sub⟩
+        rw [
+          Board.toHand_advance? advanced,
+          Hand.overlaps_eq_false_iff,
+          Hand.toFinset_union,
+          Finset.disjoint_union_right
+        ]
+        exact ⟨Hand.overlaps_eq_false_iff.mp (apart i), (g.disjoint_deck i).mono_right sub⟩
 
 end Game
 end Nlhe

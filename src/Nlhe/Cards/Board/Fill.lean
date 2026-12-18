@@ -52,15 +52,7 @@ def
   :=
     if behind : b.street.nBoard ≤ s.nBoard then
       ofValid (b.toList ++ pool.cards.take (s.nBoard - b.street.nBoard))
-        (List.nodup_append.mpr ⟨b.nodup_toList, (Hand.nodup_cards _).sublist (List.take_sublist _ _),
-          fun c here d there same => by
-            have apart : Disjoint b.toHand.toFinset pool.toFinset :=
-              not_not.mp ((Hand.overlaps_iff _ _).not.mp (by
-                rw [fresh]
-                decide))
-            rw [toHand_eq, Hand.toFinset_ofList, ← Hand.toFinset_cards] at apart
-            exact Finset.disjoint_left.mp apart (List.mem_toFinset.mpr here)
-              (List.mem_toFinset.mpr (same ▸ List.mem_of_mem_take there))⟩)
+        (nodup_toList_append fresh (List.take_sublist _ _))
         (by
           rw [
             List.length_append,

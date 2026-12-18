@@ -27,16 +27,6 @@ structure
 
 namespace Arrangement
 
-theorem
-  overlaps_false
-    {a : Hand}
-    {b : Hand}
-  :
-    a.overlaps b = false ↔ Disjoint a.toFinset b.toFinset
-  :=
-    by
-    rw [← Bool.not_eq_true, Hand.overlaps_iff, not_not]
-
 /-- What the cards show their holder, order forgotten: the engine's `observation`. -/
 def
   observation
@@ -116,7 +106,7 @@ theorem
   :
     Disjoint a.pocket.toHand.toFinset a.board.toHand.toFinset
   :=
-    overlaps_false.mp a.apart
+    Hand.overlaps_eq_false_iff.mp a.apart
 
 end Arrangement
 
