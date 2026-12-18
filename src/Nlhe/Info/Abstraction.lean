@@ -12,7 +12,7 @@ structure
   Abstraction
   where
     ofBits ::
-    bits  : UInt16
+    bits          : UInt16
     private valid : ∃ s : Street, ∃ i < s.nAbstractions, bits.toNat = s.toNat * 256 + i
 
 namespace Abstraction

@@ -11,7 +11,7 @@ structure
   Strength
   where
     ofWord ::
-    word  : UInt32
+    word          : UInt32
     private valid : ∃ v : Ranking, ∃ k : Kickers, word.toNat = v.key * 8192 + k.toNat
 
 namespace Strength
