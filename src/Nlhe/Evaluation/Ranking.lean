@@ -1,4 +1,5 @@
 import Nlhe.Cards.Rank
+import Nlhe.Cards.Rank.Mask
 
 namespace Nlhe
 

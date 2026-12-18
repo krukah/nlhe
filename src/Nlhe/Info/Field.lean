@@ -1,5 +1,6 @@
 import Nlhe.Info.Live
 import Nlhe.Table.Game
+import Nlhe.Table.Game.Options
 
 namespace Nlhe
 

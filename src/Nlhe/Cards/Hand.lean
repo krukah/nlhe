@@ -1,4 +1,5 @@
 import Nlhe.Cards.Card
+import Nlhe.Cards.Card.Of
 import Nlhe.Cards.Bits
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Max
