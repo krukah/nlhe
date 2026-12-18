@@ -20,6 +20,8 @@ import Nlhe.Cards.Permutation.Image
 import Nlhe.Cards.Permutation.Equiv
 import Nlhe.Cards.Hole
 import Nlhe.Cards.Observation
+import Nlhe.Cards.Observation.Futures
+import Nlhe.Cards.Observation.Relabel
 import Nlhe.Cards.Isomorphism
 import Nlhe.Cards.Observation.Canonical
 import Nlhe.Cards.Observation.Below

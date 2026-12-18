@@ -1,4 +1,5 @@
 import Nlhe.Cards.Observation
+import Nlhe.Cards.Observation.Relabel
 import Mathlib.GroupTheory.GroupAction.Defs
 import Nlhe.Cards.Hand.RanksOf
 import Nlhe.Cards.Observation.Key

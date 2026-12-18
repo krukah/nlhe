@@ -1,4 +1,5 @@
 import Nlhe.History.Witness
+import Nlhe.Cards.Observation.Futures
 
 namespace Nlhe
 

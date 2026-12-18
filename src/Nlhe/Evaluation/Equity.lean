@@ -1,4 +1,5 @@
 import Nlhe.Cards.Observation
+import Nlhe.Cards.Observation.Futures
 import Nlhe.Evaluation.Evaluator
 import Nlhe.Evaluation.Evaluator.Eval
 import Nlhe.Evaluation.Evaluator.Strength
