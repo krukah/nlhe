@@ -1,4 +1,4 @@
-import Nlhe.Cards.Observation
+import Nlhe.Cards.Observation.Parts
 import Mathlib.GroupTheory.GroupAction.Defs
 import Nlhe.Cards.Observation.Position
 import Nlhe.Cards.Observation.Canonical

@@ -1,6 +1,7 @@
 import Nlhe.Cards.Permutation
 import Nlhe.Cards.Permutation.Image
 import Nlhe.Cards.Hand.Iter
+import Nlhe.Cards.Hand.Finset.Equiv
 
 namespace Nlhe
 

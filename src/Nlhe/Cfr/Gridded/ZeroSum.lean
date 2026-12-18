@@ -1,6 +1,7 @@
 import Nlhe.Tree.Reachable
 import Nlhe.Cfr.Gridded.Termination
 import Nlhe.Table.Apart
+import Nlhe.Table.Apart.Reachable
 
 /-! The bet-grid game is zero-sum: every node reached from the root through the menus is a hand
 reached from the heads-up root by legal play. -/

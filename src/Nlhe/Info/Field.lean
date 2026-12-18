@@ -1,4 +1,6 @@
 import Nlhe.Info.Live
+import Nlhe.Info.Live.UInt16
+import Nlhe.Info.Live.OfList
 import Nlhe.Table.Game
 import Nlhe.Table.Game.Legal
 

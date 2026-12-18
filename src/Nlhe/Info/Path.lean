@@ -1,4 +1,5 @@
 import Nlhe.Betting.Edge
+import Nlhe.Betting.Edge.Equiv
 import Nlhe.Betting.Edge.Action
 import Nlhe.Betting.Edge.Kind
 import Mathlib.Data.List.Basic

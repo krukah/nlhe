@@ -90,95 +90,6 @@ instance
       if same : a.pocket = b.pocket ∧ a.board = b.board then isTrue (ext same.1 same.2)
       else isFalse fun eq => same (eq ▸ ⟨rfl, rfl⟩)
 
-/-- A hole and a board of a street's size, apart. -/
-def
-  ofHole?
-    (pocket : Hole)
-    (board  : Hand)
-  :
-    Option Observation
-  :=
-    if valid : (Street.ofBoard? board.size).isSome ∧ pocket.toHand.overlaps board = false then
-      some ⟨pocket, board, valid.1, valid.2⟩
-    else none
-
-theorem
-  sized
-    (o : Observation)
-  :
-    (Street.ofBoard? o.board.size).isSome
-  :=
-    o.sizes
-
-theorem
-  overlaps_pocket_board
-    (o : Observation)
-  :
-    o.pocket.toHand.overlaps o.board = false
-  :=
-    o.apart
-
-@[simp]
-theorem
-  ofHole?_pocket_board
-    (o : Observation)
-  :
-    ofHole? o.pocket o.board = some o
-  :=
-    by
-    simp [
-      ofHole?,
-      o.sizes,
-      o.apart,
-      Observation.pocket,
-      Observation.board
-    ]
-
-theorem
-  ofHole?_some
-    {pocket : Hole}
-    {board  : Hand}
-    {o      : Observation}
-    (eq     : ofHole? pocket board = some o)
-  :
-    o.pocket = pocket ∧ o.board = board
-  :=
-    by
-    unfold ofHole? at eq
-    split at eq
-    · cases eq
-      exact ⟨rfl, rfl⟩
-    · cases eq
-
-/-- The engine's `Observation::from((pocket, board))`, checking what it asserts. -/
-def
-  ofHands?
-    (pocket : Hand)
-    (board  : Hand)
-  :
-    Option Observation
-  :=
-    (Hole.ofHand? pocket).bind (ofHole? · board)
-
-/-- Observations are a hole and a board of a street's size, apart. -/
-def
-  equivParts
-  :
-    Observation ≃
-      {x : Hole × Hand // (Street.ofBoard? x.2.size).isSome ∧ x.1.toHand.overlaps x.2 = false}
-  where
-    toFun o := ⟨(o.pocket, o.board), o.sizes, o.apart⟩
-    invFun x := ⟨x.1.1, x.1.2, x.2.1, x.2.2⟩
-    left_inv _ := rfl
-    right_inv _ := rfl
-
-/-- For proofs only. -/
-noncomputable instance
-  :
-    Fintype Observation
-  :=
-    Fintype.ofEquiv _ equivParts.symm
-
 /-- Every card seen: the engine's `Hand::from(observation)`. -/
 def
   toHand
@@ -187,18 +98,6 @@ def
     Hand
   :=
     o.pocket.toHand.union o.board
-
-/-- Reads `"AsKh~Td9c2s"`, pocket then board. -/
-def
-  parse?
-    (s : String)
-  :
-    Option Observation
-  :=
-    match s.splitOn "~" with
-    | [pocket       ] => do ofHands? (← Hand.parse? pocket) .empty
-    | [pocket, board] => do ofHands? (← Hand.parse? pocket) (← Hand.parse? board)
-    | _ => none
 
 /-- A pocket before the flop. -/
 instance

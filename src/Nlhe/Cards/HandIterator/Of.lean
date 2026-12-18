@@ -1,6 +1,8 @@
 import Nlhe.Cards.HandIterator
+import Nlhe.Cards.HandIterator.Finite
 import Nlhe.Cards.HandIterator.Skips
 import Nlhe.Cards.HandIterator.Yields
+import Nlhe.Cards.Hand.Finset.Equiv
 
 namespace Nlhe
 

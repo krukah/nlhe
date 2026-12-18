@@ -1,4 +1,4 @@
-import Nlhe.Betting.Edge
+import Nlhe.Betting.Edge.Equiv
 
 namespace Nlhe
 

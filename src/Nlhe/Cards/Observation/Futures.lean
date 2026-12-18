@@ -1,4 +1,5 @@
 import Nlhe.Cards.Observation
+import Nlhe.Cards.Observation.OfHole
 
 namespace Nlhe
 

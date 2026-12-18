@@ -1,4 +1,5 @@
 import Nlhe
+import Nlhe.Cards.Observation.Parse
 
 open Nlhe
 
