@@ -84,6 +84,9 @@ import Nlhe.Settle.ZeroSum.Pots
 import Nlhe.Settle.ZeroSum.Pay
 import Nlhe.Settle.ZeroSum.Capped
 import Nlhe.Info.Path
+import Nlhe.Info.Path.Push
+import Nlhe.Info.Subgame
+import Nlhe.Info.Pack
 import Nlhe.Info.Live
 import Nlhe.Info.Field
 import Nlhe.Info.Hindsight.Hindsight

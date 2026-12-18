@@ -1,4 +1,7 @@
 import Nlhe.Info.Path
+import Nlhe.Info.Path.Push
+import Nlhe.Info.Subgame
+import Nlhe.Info.Pack
 import Nlhe.Units
 
 namespace Nlhe

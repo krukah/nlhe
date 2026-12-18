@@ -1,4 +1,6 @@
 import Nlhe.Info.Path
+import Nlhe.Info.Path.Push
+import Nlhe.Info.Subgame
 import Nlhe.Table.Act
 import Nlhe.Table.Translate
 import Nlhe.History.Stride
