@@ -35,9 +35,7 @@ theorem
     by
     intro p mem live out
     rw [kept] at mem
-    have low : ¬ p.strength.key < best := fun lt => by
-      rw [(candidate_some entered).mpr ⟨live, lt⟩] at out
-      contradiction
+    have low : ¬ p.strength.key < best := fun lt => by simp [(candidate_some entered).mpr ⟨live, lt⟩] at out
     by_cases same : p.strength.key = best
     · exact paid p mem live (by rw [same])
     · refine Nat.le_trans (served p mem live ?_) rises
@@ -47,20 +45,32 @@ theorem
         have := highest _ (List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨mem, field⟩, rfl⟩)
         omega
 
+/-- The strongest key belongs to a candidate. -/
+theorem
+  exists_of_strongest
+    {s    : Showdown}
+    {best : Nat}
+    (top  : s.strongest = some best)
+  :
+    ∃ p ∈ s.ledger, s.candidate p = true ∧ p.strength.key = best
+  :=
+    by
+    obtain ⟨p, inField, key⟩ := List.mem_map.mp (List.max?_eq_some_iff.mp top).1
+    obtain ⟨mem, cand⟩ := List.mem_filter.mp inField
+    exact ⟨p, mem, cand, key⟩
+
 /-- Entering a tier leaves fewer candidates: the tier's own hand is no longer one. -/
 theorem
   countP_enter_lt
     {s       : Showdown}
     {best    : Nat}
-    {p₀      : Settlement}
     (entered : (s.enter best).best = some best)
-    (mem₀    : p₀ ∈ s.ledger)
-    (cand₀   : s.candidate p₀ = true)
-    (key₀    : p₀.strength.key = best)
+    (top     : s.strongest = some best)
   :
     s.ledger.countP (s.enter best).candidate < s.ledger.countP s.candidate
   :=
     by
+    obtain ⟨p₀, mem₀, cand₀, key₀⟩ := exists_of_strongest top
     have below : ∀ b, s.best = some b → best < b := fun b old => key₀ ▸ ((candidate_some old).mp cand₀).2
     refine countP_lt (fun p _ field => ?_) mem₀ cand₀ ?_
     · obtain ⟨live, lt⟩ := (candidate_some entered).mp field
