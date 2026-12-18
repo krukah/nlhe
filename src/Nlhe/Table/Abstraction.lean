@@ -1,4 +1,5 @@
 import Nlhe.Table.Act
+import Nlhe.Table.Act.Root
 import Nlhe.Betting.Edge
 import Nlhe.Betting.Edge.Action
 import Nlhe.Betting.Edge.Kind

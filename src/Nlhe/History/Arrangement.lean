@@ -7,6 +7,7 @@ import Nlhe.Cards.Board.Seq
 import Nlhe.Cards.Board.Permute
 import Nlhe.Cards.Board.Fill
 import Nlhe.Cards.Deck
+import Nlhe.Cards.Deck.Deal
 import Nlhe.Table.Game
 import Nlhe.Table.Game.Legal
 

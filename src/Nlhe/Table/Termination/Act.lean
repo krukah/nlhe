@@ -1,5 +1,6 @@
 import Nlhe.Least
 import Nlhe.Table.Conservation
+import Nlhe.Table.Conservation.Afford
 import Nlhe.Cfr.Exact
 import Nlhe.Table.Termination.Measure
 import Nlhe.Table.Termination.Order

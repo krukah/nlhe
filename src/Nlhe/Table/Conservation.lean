@@ -1,4 +1,6 @@
 import Nlhe.Table.Act
+import Nlhe.Table.Act.Root
+import Nlhe.Table.Conservation.Afford
 
 namespace Nlhe
 namespace Game
@@ -160,72 +162,6 @@ theorem
       List.map_map,
       same
     ]
-
-/-- A legal action never commits more than the actor has behind. -/
-theorem
-  Legal.afford
-    {g     : Game n}
-    {a     : Action}
-    (legal : g.Legal a)
-  :
-    a.chips ≤ g.actor.stack
-  :=
-    by
-    cases a with
-    | draw _ => exact Nat.zero_le _
-    | fold => exact Nat.zero_le _
-    | check => exact Nat.zero_le _
-    | raise chips =>
-      obtain ⟨-, -, under⟩ := legal_raise_iff.mp legal
-      exact Nat.le_of_lt under
-    | shove chips =>
-      obtain ⟨-, -, -, rfl⟩ := legal_shove_iff.mp legal
-      exact le_refl _
-    | call chips =>
-      obtain ⟨-, -, may, rfl⟩ := legal_call_iff.mp legal
-      simp only [mayCall, Bool.and_eq_true, decide_eq_true_eq] at may
-      have := may.2
-      simp only [Action.chips, toShove] at *
-      chips
-    | blind chips =>
-      obtain ⟨-, -, rfl⟩ := legal_blind_iff.mp legal
-      simp only [Action.chips, toPost]
-      split <;> exact Nat.min_le_right _ _
-
-/-- Chip conservation: no legal action creates or destroys a chip. Every chip in play at the
-root is in play at every state below it. -/
-theorem
-  act_total
-    {g     : Game n}
-    {a     : Action}
-    (legal : g.Legal a)
-  :
-    (g.act a).total = g.total
-  :=
-    by
-    have afford := legal.afford
-    cases a with
-    | check => exact nextPlayer_total g
-    | fold => exact (nextPlayer_total _).trans (fold_total g)
-    | call chips => exact (nextPlayer_total _).trans (bet_total g chips afford)
-    | blind chips => exact (nextPlayer_total _).trans (bet_total g chips afford)
-    | raise chips => exact (nextPlayer_total _).trans (bet_total g chips afford)
-    | shove chips => exact (nextPlayer_total _).trans (bet_total g chips afford)
-    | draw cards =>
-      simp only [act]
-      split
-      · rfl
-      · exact (nextStreet_total _).trans (nextPlayer_total _)
-
-theorem
-  apply_total
-    (g     : Game n)
-    (a     : Action)
-    (legal : g.Legal a)
-  :
-    (g.apply a legal).total = g.total
-  :=
-    act_total legal
 
 end Game
 end Nlhe

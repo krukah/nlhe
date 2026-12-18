@@ -1,4 +1,6 @@
 import Nlhe.Table.Game.Everyone
+import Nlhe.Cards.Deck.Deal
+import Nlhe.Cards.Deck.Lowest
 
 namespace Nlhe
 
