@@ -1,6 +1,7 @@
 import Nlhe.Cards.Hand
 import Nlhe.Cards.Hand.Finset
 import Nlhe.Cards.Hand.Suit
+import Nlhe.Cards.Hand.Of
 
 namespace Nlhe
 

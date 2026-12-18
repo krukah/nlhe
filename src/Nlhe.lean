@@ -15,8 +15,14 @@ import Nlhe.Cards.Hand.AtLeast
 import Nlhe.Cards.Hand.Ranks
 import Nlhe.Cards.Hand.Relabel
 import Nlhe.Cards.Hand.Suit
+import Nlhe.Cards.Hand.Count
+import Nlhe.Cards.Hand.Of
+import Nlhe.Cards.Hand.OfRank
 import Nlhe.Cards.Hand.Size
 import Nlhe.Cards.Hand.Ops
+import Nlhe.Cards.Hand.Ops.Overlaps
+import Nlhe.Cards.Hand.Ops.ToFinset
+import Nlhe.Cards.Hand.Ops.Contains
 import Nlhe.Cards.Hand.Finset
 import Nlhe.Cards.Hand.Iter
 import Nlhe.Cards.Permutation
@@ -50,6 +56,9 @@ import Nlhe.Cards.Deck
 import Nlhe.Evaluation.Ranking
 import Nlhe.Evaluation.Kickers
 import Nlhe.Evaluation.Strength
+import Nlhe.Evaluation.Strength.Order
+import Nlhe.Evaluation.Strength.Equiv
+import Nlhe.Evaluation.Strength.Key
 import Nlhe.Evaluation.Evaluator
 import Nlhe.Evaluation.Evaluator.Eval
 import Nlhe.Evaluation.Evaluator.Key
@@ -59,6 +68,9 @@ import Nlhe.Evaluation.Evaluator.KeyWord.Top
 import Nlhe.Evaluation.Evaluator.KeyNat
 import Nlhe.Evaluation.Evaluator.Strength
 import Nlhe.Evaluation.Evaluator.Highest
+import Nlhe.Evaluation.Evaluator.Highest.Eligible
+import Nlhe.Evaluation.Evaluator.Highest.Table
+import Nlhe.Evaluation.Evaluator.Highest.Bits
 import Nlhe.Evaluation.Evaluator.Ranking
 import Nlhe.Evaluation.Equity
 import Nlhe.Evaluation.Equity.Projected
@@ -88,6 +100,8 @@ import Nlhe.Table.Reachable
 import Nlhe.Table.Sound
 import Nlhe.Table.Fair.Street
 import Nlhe.Table.Fair
+import Nlhe.Table.Fair.Bet
+import Nlhe.Table.Fair.Fold
 import Nlhe.Table.Game.Seats
 import Nlhe.Table.Apart
 import Nlhe.Settle.PnL

@@ -3,6 +3,7 @@ import Nlhe.Cards.Hand.Finset
 import Nlhe.Cards.Hand.Ops
 import Nlhe.Cards.Hand.Size
 import Nlhe.Cards.Hand.Suit
+import Nlhe.Cards.Hand.Of
 
 namespace Nlhe
 

@@ -3,6 +3,7 @@ import Nlhe.Cards.Observation.Futures
 import Nlhe.Evaluation.Evaluator
 import Nlhe.Evaluation.Evaluator.Eval
 import Nlhe.Evaluation.Evaluator.Strength
+import Nlhe.Evaluation.Strength.Order
 import Nlhe.Evaluation.Evaluator.Ranking
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic

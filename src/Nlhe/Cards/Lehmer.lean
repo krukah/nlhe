@@ -2,8 +2,10 @@ import Nlhe.Cards.Hand
 import Nlhe.Cards.Hand.Cards
 import Nlhe.Cards.Hand.Min
 import Nlhe.Cards.Hand.Suit
+import Nlhe.Cards.Hand.Of
 import Nlhe.Cards.Hand.Size
 import Nlhe.Cards.Hand.Ops
+import Nlhe.Cards.Hand.Ops.Contains
 import Nlhe.Cards.Hand.Finset
 import Mathlib.Data.List.Perm.Basic
 import Nlhe.Cards.Pick

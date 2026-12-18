@@ -1,6 +1,6 @@
 import Nlhe.Units
 import Nlhe.Table.State
-import Nlhe.Evaluation.Strength
+import Nlhe.Evaluation.Strength.Order
 import Nlhe.Settle.PnL
 
 namespace Nlhe

@@ -1,4 +1,6 @@
 import Nlhe.Table.Fair.Street
+import Nlhe.Table.Fair.Bet
+import Nlhe.Table.Fair.Fold
 
 namespace Nlhe
 

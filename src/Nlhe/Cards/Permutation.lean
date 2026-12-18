@@ -1,6 +1,7 @@
 import Nlhe.Cards.Hand
 import Nlhe.Cards.Hand.Relabel
 import Nlhe.Cards.Hand.Suit
+import Nlhe.Cards.Hand.Of
 import Nlhe.Cards.Hand.Size
 import Nlhe.Cards.Hand.Finset
 import Mathlib.GroupTheory.Perm.Basic

@@ -1,6 +1,8 @@
 import Nlhe.Cards.Hand
 import Nlhe.Cards.Hand.Finset
 import Nlhe.Cards.Hand.Ops
+import Nlhe.Cards.Hand.Ops.ToFinset
+import Nlhe.Cards.Hand.Ops.Contains
 import Nlhe.Cards.Hand.Size
 import Nlhe.Cards.Hand.Min
 import Nlhe.Cards.Card.Parse
