@@ -129,21 +129,13 @@ theorem
   :=
     by
     unfold snapRaise
-    split
+    split_ifs with unbound low
     · exact legal_snapShove choice posted
-    · rename_i unbound
-      simp only [
-        Bool.or_eq_true,
-        decide_eq_true_eq,
-        Bool.not_eq_true',
-        not_or,
-        Bool.not_eq_false
-      ] at unbound
-      obtain ⟨below, may⟩ := unbound
-      have room := (mayRaise_iff.mp may).2
-      split
-      · exact legal_raise_iff.mpr ⟨may, le_refl _, room⟩
-      · exact legal_raise_iff.mpr ⟨may, by chips, by chips⟩
+    all_goals
+      have open_ : ¬g.toShove ≤ chips ∧ g.mayRaise = true := by simpa using unbound
+      obtain ⟨below, may⟩ := open_
+    · exact legal_raise_iff.mpr ⟨may, le_refl _, (mayRaise_iff.mp may).2⟩
+    · exact legal_raise_iff.mpr ⟨may, by chips, by chips⟩
 
 theorem
   legal_snapCall

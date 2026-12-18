@@ -56,6 +56,15 @@ def
   :=
     if g.isEveryoneAlright then g else seek n g
 
+theorem
+  nextPlayer_of_alright
+    {g       : Game n}
+    (alright : g.isEveryoneAlright = true)
+  :
+    g.nextPlayer = g
+  :=
+    ite_eq_left alright
+
 def
   addPot
     (g     : Game n)

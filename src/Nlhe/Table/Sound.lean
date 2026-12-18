@@ -48,14 +48,50 @@ theorem
       · have := nextPlayer_actor h (exists_betting h alright) alright
         rw [actor_eq_seat, seat_nextStreet]
         exact this
-      · have same : h.nextPlayer = h := by
-          unfold Game.nextPlayer
-          rw [alright]
-          rfl
-        rw [same, isEveryoneAlright_nextStreet alright rfl] at open_
+      · rw [nextPlayer_of_alright alright, isEveryoneAlright_nextStreet alright rfl] at open_
         cases open_
 
 /-! ### Legal play -/
+
+/-- A wager by the player to act keeps the hand sound. -/
+theorem
+  Sound.bet
+    {g      : Game n}
+    (sound  : g.Sound)
+    (choice : g.isChoice = true)
+    (chips  : Chips)
+  :
+    (g.bet chips).nextPlayer.Sound
+  :=
+    Sound.nextPlayer (sound.fair.bet (sound.actor (not_alright choice)) chips)
+
+/-- A fold by the player to act, owing chips, keeps the hand sound. -/
+theorem
+  Sound.fold
+    {g      : Game n}
+    (sound  : g.Sound)
+    (choice : g.isChoice = true)
+    (may    : g.mayFold = true)
+  :
+    g.fold.nextPlayer.Sound
+  :=
+    Sound.nextPlayer (sound.fair.fold (sound.actor (not_alright choice)) (toCall_pos_iff.mp (mayFold_iff.mp may).2))
+
+/-- A deal, when the hand must deal, keeps the hand sound. -/
+theorem
+  Sound.act_draw
+    {g     : Game n}
+    (sound : g.Sound)
+    {cards : Hand}
+    (deal  : g.mustDeal = true)
+  :
+    (g.act (.draw cards)).Sound
+  :=
+    by
+    simp only [Game.act]
+    split
+    · exact sound
+    · exact sound.draw (mustDeal_iff.mp deal).2 _
 
 /-- Every legal action keeps the hand sound. -/
 theorem
@@ -68,31 +104,18 @@ theorem
     (g.act a).Sound
   :=
     by
-    have bets : g.isChoice = true → g.actor.state = .betting := fun choice => sound.actor (not_alright choice)
     cases a with
     | check => exact Sound.nextPlayer sound.fair
     | fold =>
       obtain ⟨choice, -, may⟩ := legal_fold_iff.mp legal
-      have owes := toCall_pos_iff.mp (mayFold_iff.mp may).2
-      exact Sound.nextPlayer (sound.fair.fold (bets choice) owes)
+      exact sound.fold choice may
     | raise chips =>
       obtain ⟨may, -, -⟩ := legal_raise_iff.mp legal
-      exact Sound.nextPlayer (sound.fair.bet (bets (mayRaise_iff.mp may).1) chips)
-    | call chips =>
-      obtain ⟨choice, -⟩ := legal_call_iff.mp legal
-      exact Sound.nextPlayer (sound.fair.bet (bets choice) chips)
-    | blind chips =>
-      obtain ⟨choice, -⟩ := legal_blind_iff.mp legal
-      exact Sound.nextPlayer (sound.fair.bet (bets choice) chips)
-    | shove chips =>
-      obtain ⟨choice, -⟩ := legal_shove_iff.mp legal
-      exact Sound.nextPlayer (sound.fair.bet (bets choice) chips)
-    | draw cards =>
-      obtain ⟨deal, -⟩ := legal_draw_iff.mp legal
-      simp only [Game.act]
-      split
-      · exact sound
-      · exact sound.draw (mustDeal_iff.mp deal).2 _
+      exact sound.bet (mayRaise_iff.mp may).1 chips
+    | call chips => exact sound.bet (legal_call_iff.mp legal).1 chips
+    | blind chips => exact sound.bet (legal_blind_iff.mp legal).1 chips
+    | shove chips => exact sound.bet (legal_shove_iff.mp legal).1 chips
+    | draw cards => exact sound.act_draw (legal_draw_iff.mp legal).1
 
 end Game
 end Nlhe
