@@ -27,6 +27,13 @@ import Nlhe.Evaluation.Ranking
 import Nlhe.Evaluation.Kickers
 import Nlhe.Evaluation.Strength
 import Nlhe.Evaluation.Evaluator
+import Nlhe.Evaluation.Evaluator.Eval
+import Nlhe.Evaluation.Evaluator.Key
+import Nlhe.Evaluation.Evaluator.KeyWord
+import Nlhe.Evaluation.Evaluator.KeyNat
+import Nlhe.Evaluation.Evaluator.Strength
+import Nlhe.Evaluation.Evaluator.Highest
+import Nlhe.Evaluation.Evaluator.Ranking
 import Nlhe.Evaluation.Equity
 import Nlhe.Betting.Action
 import Nlhe.Betting.Odds

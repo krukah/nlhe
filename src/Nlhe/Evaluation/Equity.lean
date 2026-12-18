@@ -1,5 +1,8 @@
 import Nlhe.Cards.Observation
 import Nlhe.Evaluation.Evaluator
+import Nlhe.Evaluation.Evaluator.Eval
+import Nlhe.Evaluation.Evaluator.Strength
+import Nlhe.Evaluation.Evaluator.Ranking
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset

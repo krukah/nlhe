@@ -1,6 +1,7 @@
 import Nlhe.Table.Act
 import Nlhe.Settle.ZeroSum
 import Nlhe.Evaluation.Evaluator
+import Nlhe.Evaluation.Evaluator.Eval
 
 namespace Nlhe
 namespace Game
