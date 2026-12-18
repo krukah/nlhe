@@ -163,8 +163,7 @@ theorem
   :
     Function.Injective toNat
   :=
-    fun a b h => by
-      rw [← ofIndex_toNat a, ← ofIndex_toNat b, h]
+    Function.LeftInverse.injective ofIndex_toNat
 
 /-- Abstraction buckets on this street: the engine's `n_abstractions`, 169 preflop classes, 256
 flop and turn clusters, 101 river equities. -/

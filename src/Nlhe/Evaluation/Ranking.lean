@@ -109,8 +109,7 @@ theorem
   :
     Function.Injective key
   :=
-    fun a b same => by
-      rw [← ofKey_key a, same, ofKey_key]
+    Function.LeftInverse.injective ofKey_key
 
 /-- Kickers that break ties within this category. A flush is compared over all five of its
 cards, so it needs four; a straight's top card determines the rest. -/

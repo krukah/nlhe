@@ -76,8 +76,7 @@ theorem
   :
     Function.Injective toFin
   :=
-    fun a b same => by
-      rw [← ofFin_toFin a, same, ofFin_toFin]
+    Function.LeftInverse.injective ofFin_toFin
 
 /-- Ranks are `Fin 13`. -/
 def

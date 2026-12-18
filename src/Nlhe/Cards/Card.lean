@@ -69,8 +69,7 @@ theorem
   :
     Function.Injective index
   :=
-    fun a b same => by
-      rw [← ofIndex_index a, same, ofIndex_index]
+    Function.LeftInverse.injective ofIndex_index
 
 /-- Two cards with the same index are the same card. -/
 @[ext]
