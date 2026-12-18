@@ -125,42 +125,5 @@ def
         ++ (if g.mayFold then [.fold] else [])
         ++ (if g.mayCheck then [.check] else [])
 
-/-- Whether an action is legal here. A raise is bounded by the minimum raise and the stack, a
-deal by the deck and the street; every other action must be the canonical one. -/
-def
-  isAllowed
-    (g : Game n)
-  :
-    Action → Bool
-  | .raise chips => g.mayRaise && decide (g.toRaise ≤ chips) && decide (chips < g.toShove)
-  | .draw cards =>
-    g.mustDeal && !g.mustStop && cards.subset g.deck.toHand
-      && (g.street.next?.any fun s => cards.size == s.nRevealed)
-  | .blind chips => g.isChoice && g.mustPost && chips == g.toPost
-  | .shove chips => g.isChoice && !g.mustPost && g.mayShove && chips == g.toShove
-  | .call chips => g.isChoice && !g.mustPost && g.mayCall && chips == g.toCall
-  | .fold => g.isChoice && !g.mustPost && g.mayFold
-  | .check => g.isChoice && !g.mustPost && g.mayCheck
-
-/-- Legality as a proposition, so a move can carry its own proof. -/
-def
-  Legal
-    (g : Game n)
-    (a : Action)
-  :
-    Prop
-  :=
-    g.isAllowed a = true
-
-instance
-  (g : Game n)
-  (a : Action)
-  :
-    Decidable (g.Legal a)
-  :=
-    by
-      unfold Legal
-      infer_instance
-
 end Game
 end Nlhe

@@ -1,5 +1,5 @@
 import Nlhe.Table.Game
-import Nlhe.Table.Game.Options
+import Nlhe.Table.Game.Legal
 import Nlhe.Table.Game.Everyone
 import Nlhe.Cards.Board.Advance
 

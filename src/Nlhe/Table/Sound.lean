@@ -67,30 +67,35 @@ theorem
   :=
     by
     have bets : g.isChoice = true → g.actor.state = .betting := fun choice => sound.actor (not_alright choice)
-    have bare := legal
-    unfold Legal isAllowed at legal
     cases a with
     | check => exact Sound.nextPlayer sound.fair
     | fold =>
-      simp only [mayFold, toCall, Bool.and_eq_true] at legal
+      obtain ⟨choice, -, may⟩ := legal_fold_iff.mp legal
+      simp only [mayFold, toCall, Bool.and_eq_true] at may
       have owes : g.actor.stake < g.maxStake := by
-        have := of_decide_eq_true legal.2.2
+        have := of_decide_eq_true may.2
         chips
-      exact Sound.nextPlayer (sound.fair.fold (bets legal.1.1) owes)
+      exact Sound.nextPlayer (sound.fair.fold (bets choice) owes)
     | raise chips =>
-      simp only [mayRaise, Bool.and_eq_true] at legal
-      exact Sound.nextPlayer (sound.fair.bet (bets legal.1.1.1) chips)
-    | call chips | blind chips | shove chips =>
-      simp only [Bool.and_eq_true] at legal
-      first
-      | exact Sound.nextPlayer (sound.fair.bet (bets legal.1.1.1) chips)
-      | exact Sound.nextPlayer (sound.fair.bet (bets legal.1.1) chips)
+      obtain ⟨may, -, -⟩ := legal_raise_iff.mp legal
+      simp only [mayRaise, Bool.and_eq_true] at may
+      exact Sound.nextPlayer (sound.fair.bet (bets may.1) chips)
+    | call chips =>
+      obtain ⟨choice, -⟩ := legal_call_iff.mp legal
+      exact Sound.nextPlayer (sound.fair.bet (bets choice) chips)
+    | blind chips =>
+      obtain ⟨choice, -⟩ := legal_blind_iff.mp legal
+      exact Sound.nextPlayer (sound.fair.bet (bets choice) chips)
+    | shove chips =>
+      obtain ⟨choice, -⟩ := legal_shove_iff.mp legal
+      exact Sound.nextPlayer (sound.fair.bet (bets choice) chips)
     | draw cards =>
+      obtain ⟨deal, -⟩ := legal_draw_iff.mp legal
       simp only [Game.act]
       split
       · exact sound
-      · simp only [mustDeal, Bool.and_eq_true] at legal
-        exact sound.draw legal.1.1.1.2 _
+      · simp only [mustDeal, Bool.and_eq_true] at deal
+        exact sound.draw deal.2 _
 
 end Game
 end Nlhe

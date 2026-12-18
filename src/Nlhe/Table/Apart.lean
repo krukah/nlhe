@@ -150,8 +150,8 @@ theorem
       exact apart i
     · cases a <;> simp [Action.isChance] at chance
       rename_i cards
-      simp only [Legal, isAllowed, Bool.and_eq_true] at legal
-      have sub := (Hand.subset_iff _ _).mp legal.1.2
+      obtain ⟨-, -, within, -⟩ := legal_draw_iff.mp legal
+      have sub := (Hand.subset_iff _ _).mp within
       simp only [Game.act]
       split
       · exact apart i

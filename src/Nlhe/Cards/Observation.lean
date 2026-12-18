@@ -16,8 +16,8 @@ structure
     mk ::
     private pocket' : Hole
     private board'  : Hand
-    sizes   : (Street.ofBoard? board'.size).isSome
-    apart   : pocket'.toHand.overlaps board' = false
+    sizes           : (Street.ofBoard? board'.size).isSome
+    apart           : pocket'.toHand.overlaps board' = false
 
 namespace Observation
 

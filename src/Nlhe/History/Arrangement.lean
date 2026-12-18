@@ -6,7 +6,7 @@ import Nlhe.Cards.Board.Permute
 import Nlhe.Cards.Board.Fill
 import Nlhe.Cards.Deck
 import Nlhe.Table.Game
-import Nlhe.Table.Game.Options
+import Nlhe.Table.Game.Legal
 
 namespace Nlhe
 

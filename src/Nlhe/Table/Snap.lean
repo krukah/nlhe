@@ -76,14 +76,7 @@ theorem
   :
     g.Legal (.shove g.toShove)
   :=
-    by
-    simp [
-      Legal,
-      isAllowed,
-      choice,
-      posted,
-      may
-    ]
+    legal_shove_iff.mpr ⟨choice, posted, may, rfl⟩
 
 theorem
   legal_call
@@ -91,14 +84,7 @@ theorem
   :
     g.Legal (.call g.toCall)
   :=
-    by
-    simp [
-      Legal,
-      isAllowed,
-      choice,
-      posted,
-      may
-    ]
+    legal_call_iff.mpr ⟨choice, posted, may, rfl⟩
 
 theorem
   legal_check
@@ -106,14 +92,7 @@ theorem
   :
     g.Legal .check
   :=
-    by
-    simp [
-      Legal,
-      isAllowed,
-      choice,
-      posted,
-      may
-    ]
+    legal_check_iff.mpr ⟨choice, posted, may⟩
 
 theorem
   legal_fold
@@ -121,14 +100,7 @@ theorem
   :
     g.Legal .fold
   :=
-    by
-    simp [
-      Legal,
-      isAllowed,
-      choice,
-      posted,
-      may
-    ]
+    legal_fold_iff.mpr ⟨choice, posted, may⟩
 
 theorem
   legal_passive
@@ -172,19 +144,11 @@ theorem
         not_or,
         Bool.not_eq_false
       ] at unbound
-      have bound := unbound.2
-      simp only [mayRaise, choice, Bool.true_and, decide_eq_true_eq] at bound
+      obtain ⟨below, may⟩ := unbound
+      have room : g.toRaise < g.toShove := by simpa [mayRaise, choice] using may
       split
-      · simp [Legal, isAllowed, unbound.2, bound]
-      · simp only [
-          Legal,
-          isAllowed,
-          unbound.2,
-          Bool.true_and,
-          Bool.and_eq_true,
-          decide_eq_true_eq
-        ]
-        chips
+      · exact legal_raise_iff.mpr ⟨may, le_refl _, room⟩
+      · exact legal_raise_iff.mpr ⟨may, by chips, by chips⟩
 
 /-- The nearest legal action to any wager is legal. -/
 theorem

@@ -176,28 +176,20 @@ theorem
     | fold => exact Nat.zero_le _
     | check => exact Nat.zero_le _
     | raise chips =>
-      simp only [Legal, isAllowed, Bool.and_eq_true, decide_eq_true_eq] at legal
-      exact Nat.le_of_lt legal.2
+      obtain ⟨-, -, under⟩ := legal_raise_iff.mp legal
+      exact Nat.le_of_lt under
     | shove chips =>
-      simp only [Legal, isAllowed, Bool.and_eq_true, beq_iff_eq] at legal
-      exact Nat.le_of_eq legal.2
+      obtain ⟨-, -, -, rfl⟩ := legal_shove_iff.mp legal
+      exact le_refl _
     | call chips =>
-      simp only [
-        Legal,
-        isAllowed,
-        mayCall,
-        Bool.and_eq_true,
-        beq_iff_eq,
-        decide_eq_true_eq
-      ] at legal
-      have := legal.1.2.2
-      have := legal.2
+      obtain ⟨-, -, may, rfl⟩ := legal_call_iff.mp legal
+      simp only [mayCall, Bool.and_eq_true, decide_eq_true_eq] at may
+      have := may.2
       simp only [Action.chips, toShove] at *
       chips
     | blind chips =>
-      simp only [Legal, isAllowed, Bool.and_eq_true, beq_iff_eq] at legal
-      have eq := legal.2
-      simp only [Action.chips, eq, toPost]
+      obtain ⟨-, -, rfl⟩ := legal_blind_iff.mp legal
+      simp only [Action.chips, toPost]
       split <;> exact Nat.min_le_right _ _
 
 /-- Chip conservation: no legal action creates or destroys a chip. Every chip in play at the

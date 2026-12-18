@@ -80,58 +80,32 @@ theorem
     have afford := legal.afford
     cases a with
     | check =>
-      simp only [
-        Legal,
-        isAllowed,
-        mayCheck,
-        Bool.and_eq_true,
-        beq_iff_eq
-      ] at legal
-      exact idle_before g (not_alright legal.1.1) fun owes => owes.2 legal.2.2.symm
+      obtain ⟨choice, -, may⟩ := legal_check_iff.mp legal
+      simp only [mayCheck, Bool.and_eq_true, beq_iff_eq] at may
+      exact idle_before g (not_alright choice) fun owes => owes.2 may.2.symm
     | fold =>
-      simp only [Legal, isAllowed, Bool.and_eq_true, Bool.not_eq_true'] at legal
-      refine restate_before g .folding .shoving (not_alright legal.1.1) (by decide) (by decide) (by decide) ?_
+      obtain ⟨choice, posted, -⟩ := legal_fold_iff.mp legal
+      refine restate_before g .folding .shoving (not_alright choice) (by decide) (by decide) (by decide) ?_
       intro g' pot board
       have : g'.mustPost = false := by
-        rw [← legal.1.2]
+        rw [← posted]
         simp [mustPost, street, pot, board]
       simp [posture, this]
     | call chips =>
-      simp only [
-        Legal,
-        isAllowed,
-        mayCall,
-        mayFold,
-        Bool.and_eq_true,
-        beq_iff_eq,
-        decide_eq_true_eq
-      ] at legal
-      exact bet_before g chips afford (by
-        have := legal.1.2.1.2
-        have := legal.2
-        chips)
+      obtain ⟨-, -, may, rfl⟩ := legal_call_iff.mp legal
+      simp only [mayCall, mayFold, Bool.and_eq_true, decide_eq_true_eq] at may
+      obtain ⟨⟨-, owes⟩, -⟩ := may
+      exact bet_before g _ afford owes
     | shove chips =>
-      simp only [
-        Legal,
-        isAllowed,
-        mayShove,
-        Bool.and_eq_true,
-        beq_iff_eq,
-        decide_eq_true_eq
-      ] at legal
-      exact bet_before g chips afford (by
-        have := legal.1.2.2
-        have := legal.2
-        chips)
+      obtain ⟨-, -, may, rfl⟩ := legal_shove_iff.mp legal
+      simp only [mayShove, Bool.and_eq_true, decide_eq_true_eq] at may
+      exact bet_before g _ afford may.2
     | raise chips =>
-      simp only [Legal, isAllowed, Bool.and_eq_true, decide_eq_true_eq] at legal
-      exact bet_before g chips afford (by
-        have := legal.1.2
-        have := toRaise_pos g
-        chips)
+      obtain ⟨-, above, -⟩ := legal_raise_iff.mp legal
+      have := toRaise_pos g
+      exact bet_before g chips afford (by chips)
     | blind chips =>
-      simp only [Legal, isAllowed, Bool.and_eq_true, beq_iff_eq] at legal
-      obtain ⟨⟨choice, owed⟩, rfl⟩ := legal
+      obtain ⟨choice, owed, rfl⟩ := legal_blind_iff.mp legal
       by_cases zero : g.toPost = 0
       · have broke : g.actor.stack = 0 := by
           simp only [toPost, smallBlind, bigBlind] at zero
@@ -153,8 +127,8 @@ theorem
         simp [posture, this]
       · exact bet_before g g.toPost afford (Nat.pos_of_ne_zero zero)
     | draw cards =>
-      simp only [Legal, isAllowed, Bool.and_eq_true] at legal
-      obtain ⟨board, dealt, next⟩ := Board.advance?_some legal.2 (overlaps_board legal.1.2)
+      obtain ⟨-, -, within, counted⟩ := legal_draw_iff.mp legal
+      obtain ⟨board, dealt, next⟩ := Board.advance?_some counted (overlaps_board within)
       have run : g.act (.draw cards) = (g.reveal' board).nextPlayer.nextStreet := by simp only [act, dealt]
       rw [run]
       apply before_street
