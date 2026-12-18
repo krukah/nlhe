@@ -71,6 +71,40 @@ def
   :=
     countNibble (h.bits >>> (4 * r.toFin.val).toUInt64)
 
+/-- The cards of rank `r` in `h` are the suits whose card `h` holds. -/
+theorem
+  filter_rank_eq_image
+    (h : Hand)
+    (r : Rank)
+  :
+    h.toFinset.filter (·.rank = r)
+      = (Finset.univ.filter fun u : Suit => h.contains (Card.of r u)).image (Card.of r)
+  :=
+    by
+    ext c
+    simp only [
+      Finset.mem_filter,
+      mem_toFinset,
+      Finset.mem_image,
+      Finset.mem_univ,
+      true_and
+    ]
+    constructor
+    · rintro ⟨held, rfl⟩
+      exact ⟨c.suit, by rwa [Card.of_rank_suit], Card.of_rank_suit c⟩
+    · rintro ⟨u, held, rfl⟩
+      exact ⟨held, Card.rank_of _ _⟩
+
+theorem
+  toNat_toUInt64_four_mul
+    (r : Rank)
+  :
+    (4 * r.toFin.val).toUInt64.toNat % 64 = 4 * r.toFin.val
+  :=
+    by
+    have := r.toFin.isLt
+    rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
+
 @[csimp]
 theorem
   count_eq_countBits
@@ -79,32 +113,13 @@ theorem
   :=
     by
     funext h r
-    have shift : ((4 * r.toFin.val).toUInt64.toNat % 64) = 4 * r.toFin.val := by
-      have := r.toFin.isLt
-      rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
-    have cards :
-        h.toFinset.filter (·.rank = r)
-          = (Finset.univ.filter fun u : Suit => h.contains (Card.of r u)).image (Card.of r) := by
-      ext c
-      simp only [
-        Finset.mem_filter,
-        mem_toFinset,
-        Finset.mem_image,
-        Finset.mem_univ,
-        true_and
-      ]
-      constructor
-      · rintro ⟨held, rfl⟩
-        exact ⟨c.suit, by rwa [Card.of_rank_suit], Card.of_rank_suit c⟩
-      · rintro ⟨u, held, rfl⟩
-        exact ⟨held, Card.rank_of _ _⟩
     rw [
       count_eq,
       countBits,
       countNibble_eq,
       UInt64.toNat_shiftRight,
-      shift,
-      cards,
+      toNat_toUInt64_four_mul,
+      filter_rank_eq_image,
       Finset.card_image_of_injective _ fun a b same => by simpa using congrArg Card.suit same,
       Finset.card_filter,
       ← Suit.equivFin.symm.sum_comp,

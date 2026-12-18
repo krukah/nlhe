@@ -123,6 +123,25 @@ theorem
       have := Nat.one_le_two_pow (n := ones w (L / 2))
       rcases Nat.mod_two_eq_zero_or_one L with h | h <;> rw [h] <;> omega
 
+/-- One more bit: a word's bound follows from its upper bits' bound. -/
+theorem
+  add_two_pow_sub_ones_le_succ
+    (s     : Nat)
+    (L     : Nat)
+    (upper : L / 2 + 2 ^ (s - ones s (L / 2)) ≤ 2 ^ s)
+  :
+    L + 2 ^ (s + 1 - ones (s + 1) L) ≤ 2 ^ (s + 1)
+  :=
+    by
+    rw [ones_succ]
+    have := ones_le s (L / 2)
+    have := Nat.one_le_two_pow (n := s - ones s (L / 2))
+    rcases Nat.mod_two_eq_zero_or_one L with h | h <;> rw [h]
+    · rw [show s + 1 - (0 + ones s (L / 2)) = (s - ones s (L / 2)) + 1 by omega, Nat.pow_succ, Nat.pow_succ]
+      omega
+    · rw [show s + 1 - (1 + ones s (L / 2)) = s - ones s (L / 2) by omega, Nat.pow_succ]
+      omega
+
 /-- The most a word below `2 ^ s` with its bits set can be. -/
 theorem
   add_two_pow_sub_ones_le
@@ -138,18 +157,10 @@ theorem
       simp at lt
       simp [lt, ones]
     | succ s ih =>
-      rw [ones_succ]
       have half : L / 2 < 2 ^ s := by
         rw [Nat.pow_succ] at lt
         omega
-      have := ih _ half
-      have := ones_le s (L / 2)
-      have := Nat.one_le_two_pow (n := s - ones s (L / 2))
-      rcases Nat.mod_two_eq_zero_or_one L with h | h <;> rw [h]
-      · rw [show s + 1 - (0 + ones s (L / 2)) = (s - ones s (L / 2)) + 1 by omega, Nat.pow_succ, Nat.pow_succ]
-        omega
-      · rw [show s + 1 - (1 + ones s (L / 2)) = s - ones s (L / 2) by omega, Nat.pow_succ]
-        omega
+      exact add_two_pow_sub_ones_le_succ s L (ih _ half)
 
 theorem
   ones_pad
