@@ -5,7 +5,7 @@ import Nlhe.Cfr.Exact
 import Nlhe.Table.Termination.Measure
 import Nlhe.Table.Termination.Order
 import Nlhe.Table.Termination.Seek
-import Nlhe.Table.Termination.Owes
+import Nlhe.Table.Termination.Restate
 
 namespace Nlhe
 

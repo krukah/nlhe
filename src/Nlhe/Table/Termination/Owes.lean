@@ -28,6 +28,19 @@ theorem
       simp only [isChoice, mustStop, mustDeal, alright] at choice
       split at choice <;> simp_all
 
+/-- The action reaches every seat. -/
+theorem
+  exists_seatAt
+    (g : Game n)
+    (i : Fin n)
+  :
+    ∃ k, g.seatAt (g.ticker + k) = g.seat i
+  :=
+    by
+    obtain ⟨k, reaches⟩ := reach n (g.dealer.val + g.ticker) i i.isLt
+    have idx : (g.dealer.val + (g.ticker + k)) % n = i := by rwa [← Nat.add_assoc]
+    exact ⟨k, by simp only [seatAt, idx]⟩
+
 /-- An unmatched table has a seat that owes, and the action reaches it. -/
 theorem
   exists_owes
@@ -39,18 +52,11 @@ theorem
     by
     simp only [isEveryoneMatched, List.all_eq_false, List.mem_filter] at unmatched
     obtain ⟨s, ⟨mem, betting⟩, owes⟩ := unmatched
-    obtain ⟨i, lt, eq⟩ := List.mem_iff_getElem.mp mem
-    have lt' : i < n := by simpa using lt
-    obtain ⟨k, hk⟩ := reach n (g.dealer.val + g.ticker) i lt'
-    have idx : (g.dealer.val + (g.ticker + k)) % n = i := by
-      rw [← Nat.add_assoc]
-      exact hk
-    have here : g.seatAt (g.ticker + k) = s := by
-      simp only [seatAt, seat, idx]
-      simpa using eq
-    exact ⟨k, by
-      rw [OwesAt, here]
-      exact ⟨by simpa using betting, by simpa using owes⟩⟩
+    obtain ⟨i, lt, rfl⟩ := List.mem_iff_getElem.mp mem
+    obtain ⟨k, here⟩ := g.exists_seatAt ⟨i, by simpa using lt⟩
+    refine ⟨k, ?_⟩
+    rw [OwesAt, here]
+    exact ⟨by simpa [seat] using betting, by simpa [seat] using owes⟩
 
 /-- Past two rounds of the table, everyone has acted. -/
 theorem
@@ -78,6 +84,61 @@ theorem
     | false => rfl
     | true => simp [isEveryoneAlright, isEveryoneCalling, touched, matched] at live
 
+/-- The seat that owes next is not the one acting now. -/
+theorem
+  gap_ne_zero
+    (g       : Game n)
+    (settled : ¬g.OwesAt g.ticker)
+    (spec    : g.OwesAt (g.ticker + g.gap))
+  :
+    g.gap ≠ 0
+  :=
+    fun zero => settled (by simpa [zero] using spec)
+
+/-- Passing the action moves the ticker forward, and past no betting seat. -/
+theorem
+  nextPlayer_spec
+    {m    : Nat}
+    (g    : Game (m + 1))
+    (live : g.isEveryoneAlright = false)
+  :
+    ∃ t, 0 < t ∧ g.nextPlayer.ticker = g.ticker + t
+      ∧ ∀ i, 0 < i → i < t → (g.seatAt (g.ticker + i)).state ≠ .betting
+  :=
+    by
+    have next : g.nextPlayer = seek (m + 1) g := by simp [nextPlayer, live]
+    rw [next]
+    exact seek_spec m g
+
+/-- Late in the round, passing the action closes the gap to the next seat that owes. -/
+theorem
+  idle_late_before
+    {m       : Nat}
+    {t       : Nat}
+    (g       : Game (m + 1))
+    (live    : g.isEveryoneAlright = false)
+    (settled : ¬g.OwesAt g.ticker)
+    (late    : m + 1 + 2 < g.ticker)
+    (tpos    : 0 < t)
+    (tick    : g.nextPlayer.ticker = g.ticker + t)
+    (clear   : ∀ i, 0 < i → i < t → (g.seatAt (g.ticker + i)).state ≠ .betting)
+  :
+    g.nextPlayer.gap < g.gap
+  :=
+    by
+    have spec : g.OwesAt (g.ticker + g.gap) :=
+      least_spec (exists_owes g (unmatched_of_late live (touched_of_late late)))
+    have nonzero := gap_ne_zero g settled spec
+    have le : t ≤ g.gap := Nat.le_of_not_lt fun lt => clear g.gap (Nat.pos_of_ne_zero nonzero) lt spec.1
+    have moved : g.nextPlayer.OwesAt (g.nextPlayer.ticker + (g.gap - t)) := by
+      rw [
+        owesAt_congr (nextPlayer_seats g) (nextPlayer_dealer g),
+        tick,
+        show g.ticker + t + (g.gap - t) = g.ticker + g.gap by omega
+      ]
+      exact spec
+    exact Nat.lt_of_le_of_lt (least_le moved) (by omega)
+
 /-- Passing the action from a seat that owes nothing, with nothing else changed. -/
 theorem
   idle_before
@@ -91,25 +152,11 @@ theorem
     have pos := g.dealer.pos
     obtain ⟨hs, hb, hc, hp⟩ := frame (nextPlayer_seats g) (nextPlayer_pot g) (nextPlayer_board g)
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    obtain ⟨t, tpos, tick, clear⟩ := seek_spec m g
-    have next : g.nextPlayer = seek (m + 1) g := by simp [nextPlayer, live]
-    rw [← next] at tick
+    obtain ⟨t, tpos, tick, clear⟩ := nextPlayer_spec g live
     by_cases early : g.ticker ≤ m + 1 + 2
     · exact before_ticker hs hb (hc _) hp (by omega)
-    · have ex := exists_owes g (unmatched_of_late live (touched_of_late (by omega)))
-      have spec : g.OwesAt (g.ticker + g.gap) := least_spec ex
-      have nonzero : g.gap ≠ 0 := fun zero =>
-        settled (by
-          have here : g.ticker + g.gap = g.ticker := by omega
-          rw [here] at spec
-          exact spec)
-      have le : t ≤ g.gap := Nat.le_of_not_lt fun lt => clear g.gap (Nat.pos_of_ne_zero nonzero) lt spec.1
-      have moved : g.nextPlayer.OwesAt (g.nextPlayer.ticker + (g.gap - t)) := by
-        rw [owesAt_congr (nextPlayer_seats g) (nextPlayer_dealer g), tick]
-        have : g.ticker + t + (g.gap - t) = g.ticker + g.gap := by omega
-        rw [this]
-        exact spec
-      exact before_gap hs hb (hc _) hp (by omega) (Nat.lt_of_le_of_lt (least_le moved) (by omega))
+    · have closes := idle_late_before g live settled (by omega) tpos tick clear
+      exact before_gap hs hb (hc _) hp (by omega) closes
 
 /-- Committing a chip lowers the chips behind. -/
 theorem
@@ -135,56 +182,6 @@ theorem
     unfold Game.total at total
     rw [pot] at total
     chips
-
-/-- Folding or going all-in for nothing: one seat's state moves, and never back to betting. -/
-theorem
-  restate_before
-    (g           : Game n)
-    (state       : State)
-    (third       : State)
-    (live        : g.isEveryoneAlright = false)
-    (h₁          : state ≠ .betting)
-    (h₂          : third ≠ .betting)
-    (h₃          : third ≠ state)
-    (post        : ∀ g' : Game n, g'.pot = g.pot → g'.board = g.board → g'.posture = g'.census third)
-  :
-    Before (g.setActor (·.withState state)).nextPlayer g
-  :=
-    by
-    by_cases same : g.actor.state = state
-    · have fixed : g.actor.withState state = g.actor := by
-        rw [← same]
-        rfl
-      rw [setActor_id g _ fixed]
-      exact idle_before g live fun owes => h₁ (same.symm.trans owes.1)
-    · obtain ⟨hs, hb, hc, hp⟩ :=
-        frame (nextPlayer_seats (g.setActor (·.withState state))) (nextPlayer_pot _) (nextPlayer_board _)
-      have behind : (g.setActor (·.withState state)).behind = g.behind := by
-        have := setActor_state_total g state
-        simp only [total, setActor_pot] at this
-        chips
-      have betting :
-          (g.setActor (·.withState state)).census .betting + (if g.actor.state = .betting then 1 else 0)
-            = g.census .betting + (if state = .betting then 1 else 0) :=
-        setActor_tally g (·.withState state) fun s => if s.state = .betting then 1 else 0
-      have other :
-          (g.setActor (·.withState state)).census third + (if g.actor.state = third then 1 else 0)
-            = g.census third + (if state = third then 1 else 0) :=
-        setActor_tally g (·.withState state) fun s => if s.state = third then 1 else 0
-      by_cases bets : g.actor.state = .betting
-      · refine before_census hs (hb.trans behind) ?_
-        rw [hc]
-        simp only [bets, h₁, ↓reduceIte] at betting
-        exact (by omega : (g.setActor (·.withState state)).census .betting < g.census .betting)
-      · have isThird : g.actor.state = third := by
-          cases actor : g.actor.state <;> cases state <;> cases third <;> simp_all
-        refine before_posture hs (hb.trans behind) ?_ ?_
-        · rw [hc]
-          simp only [bets, h₁, ↓reduceIte] at betting
-          exact (by omega : (g.setActor (·.withState state)).census .betting = g.census .betting)
-        · rw [hp, post (g.setActor (·.withState state)) rfl rfl, post g rfl rfl]
-          simp only [isThird, h₃.symm, ↓reduceIte] at other
-          exact (by omega : (g.setActor (·.withState state)).census third < g.census third)
 
 end Game
 end Nlhe
