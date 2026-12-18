@@ -105,6 +105,24 @@ theorem
     unfold nextPlayer
     split <;> simp [seek_dealer]
 
+/-- An idle seat and a clear stretch after it make a clear stretch one longer. -/
+theorem
+  clear_succ
+    (g     : Game n)
+    {t     : Nat}
+    (idle  : (g.seatAt (g.ticker + 1)).state ≠ .betting)
+    (clear : ∀ i, 0 < i → i < t → (g.seatAt (g.ticker + 1 + i)).state ≠ .betting)
+  :
+    ∀ i, 0 < i → i < t + 1 → (g.seatAt (g.ticker + i)).state ≠ .betting
+  :=
+    by
+    intro i lo hi
+    by_cases one : i = 1
+    · subst one
+      exact idle
+    · have := clear (i - 1) (by omega) (by omega)
+      rwa [show g.ticker + 1 + (i - 1) = g.ticker + i by omega] at this
+
 /-- The ticker moves forward, and past no betting seat. -/
 theorem
   seek_spec
@@ -113,26 +131,19 @@ theorem
       ∃ t, 0 < t ∧ (seek (fuel + 1) g).ticker = g.ticker + t
         ∧ ∀ i, 0 < i → i < t → (g.seatAt (g.ticker + i)).state ≠ .betting
   | 0, g => by
-    refine ⟨1, Nat.one_pos, ?_, fun i lo hi => absurd hi (by omega)⟩
+    refine ⟨1, Nat.one_pos, ?_, fun _ lo hi => absurd hi (Nat.not_lt_of_le lo)⟩
     rw [seek]
     split <;> rfl
   | fuel + 1, g => by
     rw [seek]
     split
-    · exact ⟨1, Nat.one_pos, rfl, fun i lo hi => absurd hi (by omega)⟩
+    · exact ⟨1, Nat.one_pos, rfl, fun _ lo hi => absurd hi (Nat.not_lt_of_le lo)⟩
     · next idle =>
       obtain ⟨t, pos, tick, clear⟩ := seek_spec fuel { g with ticker := g.ticker + 1 }
-      refine ⟨t + 1, by omega, by
-        rw [tick]
-        change g.ticker + 1 + t = _
-        omega, fun i lo hi => ?_⟩
-      by_cases one : i = 1
-      · subst one
-        exact idle
-      · have := clear (i - 1) (by omega) (by omega)
-        have step : g.ticker + 1 + (i - 1) = g.ticker + i := by omega
-        rw [show ({ g with ticker := g.ticker + 1 } : Game n).ticker = g.ticker + 1 from rfl, step] at this
-        exact this
+      refine ⟨t + 1, Nat.succ_pos t, ?_, clear_succ g idle clear⟩
+      rw [tick]
+      change g.ticker + 1 + t = _
+      omega
 
 end Game
 end Nlhe
