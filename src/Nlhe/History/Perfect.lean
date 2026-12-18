@@ -1,6 +1,7 @@
 import Nlhe.History.Witness
 import Nlhe.History.Witness.Replay
 import Nlhe.Cards.Observation.Futures
+import Nlhe.History.Arrangement.OfList
 
 namespace Nlhe
 

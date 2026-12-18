@@ -5,6 +5,8 @@ import Nlhe.Table.Fair.Street
 import Nlhe.Table.Fair
 import Nlhe.Table.Game.Seats
 import Nlhe.History.Arrangement
+import Nlhe.History.Arrangement.Deck
+import Nlhe.History.Arrangement.Parts
 
 /-!
 # Holes and the board

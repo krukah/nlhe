@@ -1,4 +1,6 @@
 import Nlhe.History.Arrangement
+import Nlhe.History.Arrangement.Deck
+import Nlhe.History.Arrangement.Street
 import Nlhe.History.Arrangement.Justify
 import Nlhe.History.Recall
 

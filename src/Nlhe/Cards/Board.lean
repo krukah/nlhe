@@ -9,9 +9,9 @@ namespace Nlhe
 structure
   Board
   where
-    private ofSeq ::
-    private seq   : HandSeq
-    private sized : (Street.ofBoard? seq.toHand.size).isSome
+    ofSeq ::
+    seq   : HandSeq
+    sized : (Street.ofBoard? seq.toHand.size).isSome
 
 namespace Board
 
@@ -101,38 +101,6 @@ theorem
     subst this
     rfl
 
-/-- The board as its sequence: the engine's `HandSeq` inside. -/
-def
-  toSeq
-    (b : Board)
-  :
-    HandSeq
-  :=
-    b.seq
-
-/-- The deal order. -/
-def
-  order
-    (b : Board)
-  :
-    Lehmer.Order b.seq.toHand.size
-  :=
-    b.seq.order
-
-/-- A board is a set of a street's size and an order of it. -/
-def
-  equivSigma
-  :
-    Board ≃ Σ h : {h : Hand // (Street.ofBoard? h.size).isSome}, Lehmer.Order h.1.size
-  where
-    toFun b := ⟨⟨b.seq.toHand, b.sized⟩, b.seq.order⟩
-    invFun x := ⟨HandSeq.equivSigma.symm ⟨⟨x.1.1, by
-      obtain ⟨s, eq⟩ := Option.isSome_iff_exists.mp x.1.2
-      rw [← Street.nBoard_of_ofBoard? eq]
-      exact s.nBoard_le⟩, x.2⟩, x.1.2⟩
-    left_inv _ := rfl
-    right_inv _ := rfl
-
 instance
   :
     DecidableEq Board
@@ -209,56 +177,6 @@ theorem
   :=
     b.spec.2.2
 
-/-- A sequence of distinct cards a street shows: the engine's `Board::from(&[Card])`, checked. -/
-def
-  ofList?
-    (l : List Card)
-  :
-    Option Board
-  :=
-    if h : l.Nodup ∧ (Street.ofBoard? l.length).isSome then some (ofValid l h.1 h.2) else none
-
-theorem
-  toList_ofList?
-    {l  : List Card}
-    {b  : Board}
-    (eq : ofList? l = some b)
-  :
-    b.toList = l
-  :=
-    by
-    unfold ofList? at eq
-    split at eq
-    · cases eq
-      exact toList_ofValid _ _ _
-    · cases eq
-
-/-- Boards are the sequences of distinct cards a street shows. -/
-def
-  equivList
-  :
-    Board ≃ {l : List Card // l.Nodup ∧ (Street.ofBoard? l.length).isSome}
-  where
-    toFun b := ⟨b.toList, b.nodup_toList, b.spec.2.1⟩
-    invFun l := ofValid l.val l.property.1 l.property.2
-    left_inv _ := ext (toList_ofValid _ _ _)
-    right_inv _ := Subtype.ext (toList_ofValid _ _ _)
-
-def
-  empty
-  :
-    Board
-  :=
-    ofValid [] List.nodup_nil rfl
-
-@[simp]
-theorem
-  toList_empty
-  :
-    empty.toList = []
-  :=
-    toList_ofValid _ _ _
-
 instance
   :
     ToString Board
@@ -270,12 +188,6 @@ instance
     Repr Board
   :=
     ⟨fun b _ => toString b⟩
-
-instance
-  :
-    Inhabited Board
-  :=
-    ⟨empty⟩
 
 end Board
 end Nlhe

@@ -38,6 +38,10 @@ import Nlhe.Cards.HandIterator.Yields
 import Nlhe.Cards.HandIterator.Skips
 import Nlhe.Cards.Street
 import Nlhe.Cards.Board
+import Nlhe.Cards.Board.Empty
+import Nlhe.Cards.Board.OfList
+import Nlhe.Cards.Board.Sigma
+import Nlhe.Cards.Board.Seq
 import Nlhe.Cards.Board.Undeal
 import Nlhe.Cards.Board.Permute
 import Nlhe.Cards.Board.Fill
@@ -120,6 +124,11 @@ import Nlhe.Translate.Translated
 import Nlhe.Translate.Translation
 import Nlhe.Table.Translate
 import Nlhe.History.Arrangement
+import Nlhe.History.Arrangement.Deck
+import Nlhe.History.Arrangement.Street
+import Nlhe.History.Arrangement.Vec
+import Nlhe.History.Arrangement.OfList
+import Nlhe.History.Arrangement.Parts
 import Nlhe.History.Arrangement.Canonical
 import Nlhe.History.Arrangement.Justify
 import Nlhe.History.Stride

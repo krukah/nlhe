@@ -1,4 +1,5 @@
 import Nlhe.Cards.Board
+import Nlhe.Cards.Board.Empty
 import Nlhe.Cards.Deck
 import Nlhe.Betting.Action
 import Nlhe.Table.Seat
