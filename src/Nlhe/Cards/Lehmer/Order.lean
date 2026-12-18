@@ -1,4 +1,5 @@
 import Nlhe.Cards.Lehmer
+import Nlhe.Cards.Pick.Perm
 
 namespace Nlhe
 

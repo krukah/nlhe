@@ -13,6 +13,7 @@ import Nlhe.Cards.Hand.Bits
 import Nlhe.Cards.Hand.Cards
 import Nlhe.Cards.Hand.Min
 import Nlhe.Cards.Hand.Scan
+import Nlhe.Cards.Hand.Scan.Spec
 import Nlhe.Cards.Hand.AtLeast
 import Nlhe.Cards.Hand.Ranks
 import Nlhe.Cards.Hand.Relabel

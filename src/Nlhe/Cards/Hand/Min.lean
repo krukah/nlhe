@@ -5,6 +5,7 @@ import Nlhe.Cards.Hand.Ops.Overlaps
 import Nlhe.Cards.Hand.Size
 import Nlhe.Cards.Hand.Suit
 import Nlhe.Cards.Hand.Scan
+import Nlhe.Cards.Hand.Scan.Spec
 
 namespace Nlhe
 

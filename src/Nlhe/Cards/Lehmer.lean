@@ -9,6 +9,7 @@ import Nlhe.Cards.Hand.Ops.Contains
 import Nlhe.Cards.Hand.Finset
 import Mathlib.Data.List.Perm.Basic
 import Nlhe.Cards.Pick
+import Nlhe.Cards.Pick.Code
 
 namespace Nlhe
 
