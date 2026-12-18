@@ -76,6 +76,27 @@ theorem
     rw [← Int.cast_sum, zero_sum reach]
     simp
 
+/-- A node whose children are zero-sum folds to a zero-sum game. -/
+private theorem
+  zerosum_extensiveStep
+    {x     : Node r 2}
+    {kids  : (m : Rules.Move x) → _root_.Game (Decision r)}
+    (reach : Rules.Reachable (Node.root r) x)
+    (below : ∀ m, (kids m).Zerosum)
+  :
+    (extensiveStep x kids).Zerosum
+  :=
+    by
+    unfold extensiveStep
+    split_ifs
+    · exact sum_reward reach
+    · intro e
+      beta_reduce
+      split
+      · exact below _
+      · simp [_root_.Game.Leaves]
+    · exact fun _ => below _
+
 private theorem
   leaves_fold
     {x     : Node r 2}
@@ -88,17 +109,7 @@ private theorem
     induction t with
     | node x kids ih =>
       simp only [Tree.fold]
-      unfold extensiveStep
-      split
-      · exact sum_reward reach
-      split
-      · intro e
-        beta_reduce
-        split
-        · exact ih _ (.step _ reach)
-        · simp [_root_.Game.Leaves]
-      · intro a
-        exact ih _ (.step _ reach)
+      exact zerosum_extensiveStep reach fun m => ih m (.step _ reach)
 
 /-- What one seat wins the other loses, in the bet-grid game from the root. -/
 theorem

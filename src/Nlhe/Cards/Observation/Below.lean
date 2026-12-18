@@ -45,6 +45,25 @@ theorem
       unfold key
       omega⟩
 
+/-- The suits keyed below `u` have stats at most `u`'s, and are not `u`. -/
+private theorem
+  filter_key_lt_subset
+    (o : Observation)
+    (u : Suit)
+  :
+    (Finset.univ.filter fun t => key o t < key o u)
+      ⊆ (Finset.univ.filter fun t => stat o t ≤ stat o u).erase u
+  :=
+    by
+    intro t held
+    have lt := (Finset.mem_filter.mp held).2
+    unfold key at lt
+    have := u.toFin.isLt
+    have := t.toFin.isLt
+    refine Finset.mem_erase.mpr ⟨?_, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩⟩
+    rintro rfl
+    omega
+
 theorem
   position_lt_atMost
     (o : Observation)
@@ -53,19 +72,7 @@ theorem
     (position o u : Nat) < atMost o (stat o u)
   :=
     by
-    have sub :
-        (Finset.univ.filter fun t => key o t < key o u)
-          ⊆ (Finset.univ.filter fun t => stat o t ≤ stat o u).erase u := by
-      intro t held
-      have lt := (Finset.mem_filter.mp held).2
-      unfold key at lt
-      have := u.toFin.isLt
-      have := t.toFin.isLt
-      refine Finset.mem_erase.mpr
-        ⟨fun eq => by
-          subst eq
-          omega, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩⟩
-    have := Finset.card_le_card sub
+    have := Finset.card_le_card (filter_key_lt_subset o u)
     rw [Finset.card_erase_of_mem (by simp)] at this
     have : 0 < atMost o (stat o u) := Finset.card_pos.mpr ⟨u, by simp⟩
     rw [val_position]

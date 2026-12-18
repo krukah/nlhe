@@ -76,33 +76,15 @@ theorem
   ofKey_key
   :
     ∀ r : Ranking, ofKey r.key = r
-  | highCard r => by
-    revert r
-    decide
-  | onePair r => by
-    revert r
-    decide
-  | twoPair a b => by
-    revert a b
-    decide
-  | threeOAK r => by
-    revert r
-    decide
-  | straight r => by
-    revert r
-    decide
-  | flush r => by
-    revert r
-    decide
-  | fullHouse a b => by
-    revert a b
-    decide
-  | fourOAK r => by
-    revert r
-    decide
-  | straightFlush r => by
-    revert r
-    decide
+  | highCard r => by decide +revert
+  | onePair r => by decide +revert
+  | twoPair a b => by decide +revert
+  | threeOAK r => by decide +revert
+  | straight r => by decide +revert
+  | flush r => by decide +revert
+  | fullHouse a b => by decide +revert
+  | fourOAK r => by decide +revert
+  | straightFlush r => by decide +revert
 
 theorem
   key_injective

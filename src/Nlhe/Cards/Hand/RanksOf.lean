@@ -133,6 +133,23 @@ theorem
 
 end Permutation
 
+/-- A set of at most two ranks is its lowest and its highest. -/
+theorem
+  Finset.eq_pair_of_card_le_two
+    {s    : Finset Rank}
+    (full : s.Nonempty)
+    (two  : s.card ≤ 2)
+  :
+    s = {s.min' full, s.max' full}
+  :=
+    by
+    refine (Finset.eq_of_subset_of_card_le (by simp [Finset.insert_subset_iff, Finset.min'_mem, Finset.max'_mem])
+      ?_).symm
+    rcases Nat.lt_or_ge 1 s.card with more | one
+    · rw [Finset.card_pair (Finset.min'_lt_max'_of_card s more).ne]
+      exact two
+    · exact one.trans (Finset.card_pos.mpr (Finset.insert_nonempty _ _))
+
 /-- At most two ranks are fixed by how many there are, the lowest and the highest. -/
 theorem
   Finset.eq_of_card_le_two
@@ -149,17 +166,8 @@ theorem
     rcases a.eq_empty_or_nonempty with rfl | full
     · exact (Finset.card_eq_zero.mp card.symm).symm
     have full' : b.Nonempty := Finset.card_pos.mp (card ▸ full.card_pos)
-    have ends :
-        ∀ s : Finset Rank, (full : s.Nonempty) → s.card ≤ 2 → s = {s.min' full, s.max' full} := by
-      intro s full two
-      refine (Finset.eq_of_subset_of_card_le (by simp [Finset.insert_subset_iff, Finset.min'_mem, Finset.max'_mem])
-        ?_).symm
-      rcases Nat.lt_or_ge 1 s.card with more | one
-      · rw [Finset.card_pair (Finset.min'_lt_max'_of_card s more).ne]
-        exact two
-      · exact one.trans (Finset.card_pos.mpr (Finset.insert_nonempty _ _))
     have low' : a.min' full = b.min' full' := WithTop.coe_injective (by rw [Finset.coe_min', Finset.coe_min', low])
     have high' : a.max' full = b.max' full' := WithBot.coe_injective (by rw [Finset.coe_max', Finset.coe_max', high])
-    rw [ends a full two, ends b full' (card ▸ two), low', high']
+    rw [Finset.eq_pair_of_card_le_two full two, Finset.eq_pair_of_card_le_two full' (card ▸ two), low', high']
 
 end Nlhe
