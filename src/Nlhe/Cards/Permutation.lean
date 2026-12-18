@@ -1,4 +1,8 @@
 import Nlhe.Cards.Hand
+import Nlhe.Cards.Hand.Relabel
+import Nlhe.Cards.Hand.Suit
+import Nlhe.Cards.Hand.Size
+import Nlhe.Cards.Hand.Finset
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Algebra.Group.Equiv.Defs

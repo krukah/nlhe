@@ -1,5 +1,6 @@
 import Nlhe.Units
 import Nlhe.Cards.Hand
+import Nlhe.Cards.Hand.Cards
 
 namespace Nlhe
 

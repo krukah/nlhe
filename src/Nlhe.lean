@@ -5,6 +5,15 @@ import Nlhe.Cards.Suit
 import Nlhe.Cards.Card
 import Nlhe.Cards.Bits
 import Nlhe.Cards.Hand
+import Nlhe.Cards.Hand.Cards
+import Nlhe.Cards.Hand.Min
+import Nlhe.Cards.Hand.AtLeast
+import Nlhe.Cards.Hand.Ranks
+import Nlhe.Cards.Hand.Relabel
+import Nlhe.Cards.Hand.Suit
+import Nlhe.Cards.Hand.Size
+import Nlhe.Cards.Hand.Ops
+import Nlhe.Cards.Hand.Finset
 import Nlhe.Cards.Hand.Iter
 import Nlhe.Cards.Permutation
 import Nlhe.Cards.Hole

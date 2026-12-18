@@ -1,4 +1,10 @@
 import Nlhe.Cards.Hand
+import Nlhe.Cards.Hand.Cards
+import Nlhe.Cards.Hand.AtLeast
+import Nlhe.Cards.Hand.Suit
+import Nlhe.Cards.Hand.Size
+import Nlhe.Cards.Hand.Ops
+import Nlhe.Cards.Hand.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
 
