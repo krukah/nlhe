@@ -39,6 +39,80 @@ theorem
     simp only [live, nextStreet, Vector.toList_map, List.filter_map]
     rfl
 
+theorem
+  seat_mem_live
+    (g    : Game n)
+    {i    : Fin n}
+    (live : (g.seat i).state ≠ .folding)
+  :
+    g.seat i ∈ g.live
+  :=
+    List.mem_filter.mpr ⟨g.seat_mem i, by simpa using live⟩
+
+/-- Everyone called: every betting seat holds the top stake. -/
+theorem
+  topped_of_calling
+    {g       : Game n}
+    (calling : g.isEveryoneCalling = true)
+    {j       : Fin n}
+    (bets    : (g.seat j).state = .betting)
+    (i       : Fin n)
+  :
+    (g.seat i).stake ≤ (g.seat j).stake
+  :=
+    by
+    simp only [
+      isEveryoneCalling,
+      isEveryoneMatched,
+      Bool.and_eq_true,
+      List.all_eq_true,
+      List.mem_filter,
+      beq_iff_eq
+    ] at calling
+    rw [calling.2 _ ⟨g.seat_mem j, by simp [bets]⟩]
+    exact g.seat_stake_le_maxStake i
+
+/-- One seat is left: it is the seat with the top stake, unless no seat has staked. -/
+theorem
+  Fair.topped_of_folding
+    {g       : Game n}
+    (fair    : g.Fair)
+    (folding : g.isEveryoneFolding = true)
+    {j       : Fin n}
+    (bets    : (g.seat j).state = .betting)
+    (i       : Fin n)
+  :
+    (g.seat i).stake ≤ (g.seat j).stake
+  :=
+    by
+    obtain ⟨m, top⟩ := g.exists_maxStake
+    have le := g.seat_stake_le_maxStake i
+    by_cases zero : g.maxStake = 0
+    · chips
+    have liveM := g.seat_mem_live (i := m) fun folds => by rcases fair.folded m folds with z | lt <;> chips
+    have liveJ := g.seat_mem_live (i := j) (by simp [bets])
+    simp only [isEveryoneFolding, beq_iff_eq] at folding
+    obtain ⟨s, single⟩ := List.length_eq_one_iff.mp folding
+    rw [single, List.mem_singleton] at liveJ liveM
+    rw [liveJ, ← liveM, top]
+    exact le
+
+/-- Everyone is all-in: no seat is betting. -/
+theorem
+  not_betting_of_shoving
+    {g       : Game n}
+    (shoving : g.isEveryoneShoving = true)
+    (j       : Fin n)
+  :
+    (g.seat j).state ≠ .betting
+  :=
+    by
+    intro bets
+    simp only [isEveryoneShoving, List.all_eq_true, beq_iff_eq] at shoving
+    have := shoving _ (g.seat_mem_live (i := j) (by simp [bets]))
+    rw [bets] at this
+    cases this
+
 /-- A closed round: no betting seat is in for less than another seat. -/
 theorem
   Fair.topped
@@ -52,37 +126,30 @@ theorem
     (g.seat i).stake ≤ (g.seat j).stake
   :=
     by
-    have liveJ : g.seat j ∈ g.live := List.mem_filter.mpr ⟨g.seat_mem j, by simp [bets]⟩
-    obtain ⟨m, top⟩ := g.exists_maxStake
-    have le := g.seat_stake_le_maxStake i
     simp only [isEveryoneAlright, Bool.or_eq_true] at closed
     rcases closed with (calling | folding) | shoving
-    · simp only [
-        isEveryoneCalling,
-        isEveryoneMatched,
-        Bool.and_eq_true,
-        List.all_eq_true,
-        List.mem_filter,
-        beq_iff_eq
-      ] at calling
-      rw [calling.2 _ ⟨g.seat_mem j, by simp [bets]⟩]
-      exact le
-    · by_cases zero : g.maxStake = 0
-      · chips
-      · have liveM : g.seat m ∈ g.live := List.mem_filter.mpr ⟨g.seat_mem m, by
-          cases folds : (g.seat m).state
-          · rfl
-          · rfl
-          · rcases fair.folded m folds with z | lt <;> chips⟩
-        simp only [isEveryoneFolding, beq_iff_eq] at folding
-        obtain ⟨s, single⟩ := List.length_eq_one_iff.mp folding
-        rw [single, List.mem_singleton] at liveJ liveM
-        rw [liveJ, ← liveM, top]
-        exact le
-    · simp only [isEveryoneShoving, List.all_eq_true, beq_iff_eq] at shoving
-      have := shoving _ liveJ
-      rw [bets] at this
-      cases this
+    · exact topped_of_calling calling bets i
+    · exact fair.topped_of_folding folding bets i
+    · exact absurd bets (not_betting_of_shoving shoving j)
+
+/-- A closed round: every betting seat has spent at least as much as any other. -/
+theorem
+  Fair.spent_le_of_closed
+    {g      : Game n}
+    (fair   : g.Fair)
+    (closed : g.isEveryoneAlright = true)
+    {j      : Fin n}
+    (bets   : (g.seat j).state = .betting)
+    (i      : Fin n)
+  :
+    (g.seat i).spent ≤ (g.seat j).spent
+  :=
+    by
+    have prior := fair.prior_le i j (.inl bets)
+    have := fair.topped closed j bets i
+    have := fair.stake_le i
+    have := fair.stake_le j
+    chips
 
 /-- Clearing the stakes of a closed round keeps the seats fair. -/
 theorem
@@ -96,21 +163,12 @@ theorem
     by
     obtain ⟨l, live, top⟩ := fair.covered
     refine ⟨fun i => ?_, fun i j premise => ?_, fun i _ => ?_, ⟨l, ?_, fun i => ?_⟩⟩
-    · rw [seat_nextStreet]
-      exact Nat.zero_le _
+    · simp [seat_nextStreet, Seat.resetStake]
     · simp only [seat_nextStreet, Seat.resetStake, Nat.lt_irrefl, or_false] at premise ⊢
-      have prior := fair.prior_le i j (.inl premise)
-      have := fair.topped closed j premise i
-      have := fair.stake_le i
-      have := fair.stake_le j
-      chips
-    · rw [seat_nextStreet]
-      exact .inl rfl
-    · rw [seat_nextStreet]
-      exact live
-    · simp only [seat_nextStreet, Seat.resetStake]
-      exact top i
-
+      simpa using fair.spent_le_of_closed closed premise i
+    · simp [seat_nextStreet, Seat.resetStake]
+    · simpa [seat_nextStreet, Seat.resetStake] using live
+    · simpa [seat_nextStreet, Seat.resetStake] using top i
 
 theorem
   isEveryoneAlright_nextStreet
