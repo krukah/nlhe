@@ -1,6 +1,7 @@
 import Nlhe.Cards.Observation
 import Mathlib.GroupTheory.GroupAction.Defs
 import Nlhe.Cards.Observation.Key
+import Nlhe.Cards.Permutation.Equiv
 
 namespace Nlhe
 

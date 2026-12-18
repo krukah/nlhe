@@ -1,4 +1,5 @@
 import Nlhe.Cards.Board
+import Nlhe.Cards.Permutation.Image
 
 namespace Nlhe
 

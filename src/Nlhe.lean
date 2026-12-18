@@ -16,6 +16,8 @@ import Nlhe.Cards.Hand.Ops
 import Nlhe.Cards.Hand.Finset
 import Nlhe.Cards.Hand.Iter
 import Nlhe.Cards.Permutation
+import Nlhe.Cards.Permutation.Image
+import Nlhe.Cards.Permutation.Equiv
 import Nlhe.Cards.Hole
 import Nlhe.Cards.Observation
 import Nlhe.Cards.Isomorphism
