@@ -52,6 +52,32 @@ theorem
       rw [OwesAt, here]
       exact ⟨by simpa using betting, by simpa using owes⟩⟩
 
+/-- Past two rounds of the table, everyone has acted. -/
+theorem
+  touched_of_late
+    {g    : Game n}
+    (late : n + 2 < g.ticker)
+  :
+    g.isEveryoneTouched = true
+  :=
+    by
+    simp only [isEveryoneTouched, decide_eq_true_eq]
+    split <;> (try split) <;> omega
+
+/-- A live table where everyone has acted is not matched. -/
+theorem
+  unmatched_of_late
+    {g       : Game n}
+    (live    : g.isEveryoneAlright = false)
+    (touched : g.isEveryoneTouched = true)
+  :
+    g.isEveryoneMatched = false
+  :=
+    by
+    cases matched : g.isEveryoneMatched with
+    | false => rfl
+    | true => simp [isEveryoneAlright, isEveryoneCalling, touched, matched] at live
+
 /-- Passing the action from a seat that owes nothing, with nothing else changed. -/
 theorem
   idle_before
@@ -70,14 +96,7 @@ theorem
     rw [← next] at tick
     by_cases early : g.ticker ≤ m + 1 + 2
     · exact before_ticker hs hb (hc _) hp (by omega)
-    · have touched : g.isEveryoneTouched = true := by
-        simp only [isEveryoneTouched, decide_eq_true_eq]
-        split <;> (try split) <;> omega
-      have unmatched : g.isEveryoneMatched = false := by
-        cases matched : g.isEveryoneMatched with
-        | false => rfl
-        | true => simp [isEveryoneAlright, isEveryoneCalling, touched, matched] at live
-      have ex := exists_owes g unmatched
+    · have ex := exists_owes g (unmatched_of_late live (touched_of_late (by omega)))
       have spec : g.OwesAt (g.ticker + g.gap) := least_spec ex
       have nonzero : g.gap ≠ 0 := fun zero =>
         settled (by
