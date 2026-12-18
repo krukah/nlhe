@@ -78,6 +78,17 @@ def
   :=
     g.street != .rive && g.isEveryoneAlright
 
+theorem
+  mustDeal_iff
+    {g : Game n}
+  :
+    g.mustDeal = true ↔
+      g.street ≠ .rive ∧
+      g.isEveryoneAlright = true
+  :=
+    by
+    simp [mustDeal]
+
 /-- A blind is still owed. -/
 def
   mustPost
@@ -86,6 +97,17 @@ def
     Bool
   :=
     g.street == .pref && g.pot < smallBlind + bigBlind
+
+theorem
+  mustPost_iff
+    {g : Game n}
+  :
+    g.mustPost = true ↔
+      g.street = .pref ∧
+      g.pot < smallBlind + bigBlind
+  :=
+    by
+    simp [mustPost]
 
 end Game
 end Nlhe

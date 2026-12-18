@@ -174,8 +174,7 @@ theorem
   :=
     by
     obtain ⟨choice, -, may⟩ := legal_check_iff.mp legal
-    simp only [mayCheck, Bool.and_eq_true, beq_iff_eq] at may
-    exact idle_before g (not_alright choice) fun owes => owes.2 may.2.symm
+    exact idle_before g (not_alright choice) fun owes => owes.2 (mayCheck_iff.mp may).2.symm
 
 /-- Calling lowers the rank. -/
 theorem
@@ -189,8 +188,7 @@ theorem
     by
     have afford := legal.afford
     obtain ⟨-, -, may, rfl⟩ := legal_call_iff.mp legal
-    simp only [mayCall, mayFold, Bool.and_eq_true, decide_eq_true_eq] at may
-    obtain ⟨⟨-, owes⟩, -⟩ := may
+    obtain ⟨-, owes⟩ := mayFold_iff.mp (mayCall_iff.mp may).1
     exact bet_before g _ afford owes
 
 /-- Shoving lowers the rank. -/
@@ -205,8 +203,7 @@ theorem
     by
     have afford := legal.afford
     obtain ⟨-, -, may, rfl⟩ := legal_shove_iff.mp legal
-    simp only [mayShove, Bool.and_eq_true, decide_eq_true_eq] at may
-    exact bet_before g _ afford may.2
+    exact bet_before g _ afford (mayShove_iff.mp may).2
 
 /-- Raising lowers the rank. -/
 theorem

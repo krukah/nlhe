@@ -73,15 +73,11 @@ theorem
     | check => exact Sound.nextPlayer sound.fair
     | fold =>
       obtain ⟨choice, -, may⟩ := legal_fold_iff.mp legal
-      simp only [mayFold, toCall, Bool.and_eq_true] at may
-      have owes : g.actor.stake < g.maxStake := by
-        have := of_decide_eq_true may.2
-        chips
+      have owes := toCall_pos_iff.mp (mayFold_iff.mp may).2
       exact Sound.nextPlayer (sound.fair.fold (bets choice) owes)
     | raise chips =>
       obtain ⟨may, -, -⟩ := legal_raise_iff.mp legal
-      simp only [mayRaise, Bool.and_eq_true] at may
-      exact Sound.nextPlayer (sound.fair.bet (bets may.1) chips)
+      exact Sound.nextPlayer (sound.fair.bet (bets (mayRaise_iff.mp may).1) chips)
     | call chips =>
       obtain ⟨choice, -⟩ := legal_call_iff.mp legal
       exact Sound.nextPlayer (sound.fair.bet (bets choice) chips)
@@ -96,8 +92,7 @@ theorem
       simp only [Game.act]
       split
       · exact sound
-      · simp only [mustDeal, Bool.and_eq_true] at deal
-        exact sound.draw deal.2 _
+      · exact sound.draw (mustDeal_iff.mp deal).2 _
 
 end Game
 end Nlhe

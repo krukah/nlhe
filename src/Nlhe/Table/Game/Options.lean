@@ -18,6 +18,17 @@ def
   :=
     !g.mustStop && !g.mustDeal
 
+theorem
+  isChoice_iff
+    {g : Game n}
+  :
+    g.isChoice = true ↔
+      g.mustStop = false ∧
+      g.mustDeal = false
+  :=
+    by
+    simp [isChoice]
+
 def
   turn
     (g : Game n)
@@ -34,6 +45,17 @@ def
   :=
     g.isChoice && g.toCall > 0
 
+theorem
+  mayFold_iff
+    {g : Game n}
+  :
+    g.mayFold = true ↔
+      g.isChoice = true ∧
+      0 < g.toCall
+  :=
+    by
+    simp [mayFold]
+
 def
   mayCall
     (g : Game n)
@@ -41,6 +63,17 @@ def
     Bool
   :=
     g.mayFold && g.toCall < g.toShove
+
+theorem
+  mayCall_iff
+    {g : Game n}
+  :
+    g.mayCall = true ↔
+      g.mayFold = true ∧
+      g.toCall < g.toShove
+  :=
+    by
+    simp [mayCall]
 
 def
   mayCheck
@@ -50,6 +83,17 @@ def
   :=
     g.isChoice && g.maxStake == g.actor.stake
 
+theorem
+  mayCheck_iff
+    {g : Game n}
+  :
+    g.mayCheck = true ↔
+      g.isChoice = true ∧
+      g.maxStake = g.actor.stake
+  :=
+    by
+    simp [mayCheck]
+
 def
   mayRaise
     (g : Game n)
@@ -58,6 +102,17 @@ def
   :=
     g.isChoice && g.toRaise < g.toShove
 
+theorem
+  mayRaise_iff
+    {g : Game n}
+  :
+    g.mayRaise = true ↔
+      g.isChoice = true ∧
+      g.toRaise < g.toShove
+  :=
+    by
+    simp [mayRaise]
+
 def
   mayShove
     (g : Game n)
@@ -65,6 +120,17 @@ def
     Bool
   :=
     g.isChoice && g.toShove > 0
+
+theorem
+  mayShove_iff
+    {g : Game n}
+  :
+    g.mayShove = true ↔
+      g.isChoice = true ∧
+      0 < g.toShove
+  :=
+    by
+    simp [mayShove]
 
 /-- Check where allowed, else fold. -/
 def

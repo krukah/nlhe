@@ -103,7 +103,7 @@ theorem
         simp only [Bool.not_eq_true] at deal
         simp only [info, Public.observe, Public.menu, Path.toList_ofList] at mem
         obtain ⟨chance, posted⟩ := mem_choices stop deal (List.mem_of_mem_drop mem)
-        have choice : x.game.isChoice = true := by simp [Game.isChoice, stop, deal]
+        have choice := Game.isChoice_iff.mpr ⟨stop, deal⟩
         obtain ⟨a, some, dealt, owed⟩ := actionize_some x.game chance
         refine ⟨_, Game.legal_snap choice posted a dealt owed, ?_⟩
         simp only [

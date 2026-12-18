@@ -30,8 +30,7 @@ theorem
       exact le_refl _
     | call chips =>
       obtain ⟨-, -, may, rfl⟩ := legal_call_iff.mp legal
-      simp only [mayCall, Bool.and_eq_true, decide_eq_true_eq] at may
-      have := may.2
+      have := (mayCall_iff.mp may).2
       simp only [Action.chips, toShove] at *
       chips
     | blind chips =>

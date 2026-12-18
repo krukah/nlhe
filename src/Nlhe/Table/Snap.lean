@@ -53,15 +53,10 @@ theorem
   :=
     by
     have := g.stake_le_maxStake
-    simp only [
-      mayCheck,
-      choice,
-      Bool.true_and,
-      beq_eq_false_iff_ne,
-      ne_eq
-    ] at cannot
-    simp only [mayFold, choice, Bool.true_and, toCall]
-    exact decide_eq_true (by chips)
+    have differ : g.maxStake ≠ g.actor.stake :=
+      fun same => Bool.eq_false_iff.mp cannot (mayCheck_iff.mpr ⟨choice, same⟩)
+    refine mayFold_iff.mpr ⟨choice, toCall_pos_iff.mpr ?_⟩
+    chips
 
 section Choice
 
@@ -145,7 +140,7 @@ theorem
         Bool.not_eq_false
       ] at unbound
       obtain ⟨below, may⟩ := unbound
-      have room : g.toRaise < g.toShove := by simpa [mayRaise, choice] using may
+      have room := (mayRaise_iff.mp may).2
       split
       · exact legal_raise_iff.mpr ⟨may, le_refl _, room⟩
       · exact legal_raise_iff.mpr ⟨may, by chips, by chips⟩
@@ -188,8 +183,9 @@ theorem
     · refine legal_check choice posted ?_
       have := g.stake_le_maxStake
       rename_i cannot
-      have owes : ¬g.maxStake - g.actor.stake > 0 := by simpa [mayFold, choice, toCall] using cannot
-      simp only [mayCheck, choice, Bool.true_and, beq_iff_eq]
+      have settled : ¬g.actor.stake < g.maxStake :=
+        fun owes => cannot (mayFold_iff.mpr ⟨choice, toCall_pos_iff.mpr owes⟩)
+      refine mayCheck_iff.mpr ⟨choice, ?_⟩
       chips
 
 /-- The nearest legal action to any wager is legal. -/

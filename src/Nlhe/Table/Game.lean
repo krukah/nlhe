@@ -139,6 +139,14 @@ def
   :=
     g.maxStake - g.actor.stake
 
+theorem
+  toCall_pos_iff
+    {g : Game n}
+  :
+    0 < g.toCall ↔ g.actor.stake < g.maxStake
+  :=
+    Nat.sub_pos_iff_lt
+
 def
   toShove
     (g : Game n)
