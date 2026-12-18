@@ -1,5 +1,6 @@
 import Nlhe.Cards.HandSeq
 import Nlhe.Cards.Permutation
+import Nlhe.Cards.Permutation.Group
 import Nlhe.Cards.Street
 
 namespace Nlhe
