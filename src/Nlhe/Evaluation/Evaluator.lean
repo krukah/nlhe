@@ -37,6 +37,15 @@ def
   :=
     Suit.all.toList.find? fun suit => (h.of suit).size ≥ 5
 
+/-- The tops of five ranks in a row: bit `i` is set when ranks `i - 4` through `i` all are. -/
+abbrev
+  straights
+    (ranks : Nat)
+  :
+    Nat
+  :=
+    ranks &&& (ranks <<< 1) &&& (ranks <<< 2) &&& (ranks <<< 3) &&& (ranks <<< 4)
+
 /-- Top rank of the best five-card run in a rank mask; the wheel tops out at the five. -/
 def
   run
@@ -44,8 +53,7 @@ def
   :
     Option Rank
   :=
-    let bits := ranks &&& (ranks <<< 1) &&& (ranks <<< 2) &&& (ranks <<< 3) &&& (ranks <<< 4)
-    if bits &&& 0b1111111111111 ≠ 0 then Rank.ofMask? bits
+    if straights ranks &&& 0b1111111111111 ≠ 0 then Rank.ofMask? (straights ranks)
     else if wheel &&& ranks = wheel then some .five
     else none
 
