@@ -29,6 +29,7 @@ import Nlhe.Cards.Hand.Finset
 import Nlhe.Cards.Hand.Finset.Equiv
 import Nlhe.Cards.Hand.Iter
 import Nlhe.Cards.Permutation
+import Nlhe.Cards.Permutation.Group
 import Nlhe.Cards.Permutation.Image
 import Nlhe.Cards.Permutation.Equiv
 import Nlhe.Cards.Hole

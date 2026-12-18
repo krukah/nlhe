@@ -1,4 +1,5 @@
 import Nlhe.Cards.Permutation
+import Nlhe.Cards.Permutation.Group
 
 namespace Nlhe
 
