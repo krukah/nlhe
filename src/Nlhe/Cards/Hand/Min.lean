@@ -54,6 +54,48 @@ private theorem
     by
     rw [bits_eq_zero.mp zero, toFinset_empty]
 
+private theorem
+  mem_toFinset_ofIndex
+    {h : Hand}
+    {i : Fin 52}
+  :
+    Card.ofIndex i ∈ h.toFinset ↔ h.bits.toNat.testBit i = true
+  :=
+    by
+    rw [mem_toFinset, contains_eq, Card.index_ofIndex]
+
+private theorem
+  toFinset_min_eq
+    {h       : Hand}
+    (nonzero : ¬h.bits = 0)
+  :
+    h.toFinset.min = some (Card.ofIndex ⟨scan 7 h.bits, scan_lt nonzero⟩)
+  :=
+    by
+    have ⟨set, below⟩ := scan_spec 7 h.bits (Nat.lt_trans h.small (by decide)) (bits_ne_zero nonzero)
+    refine min_eq_coe (mem_toFinset_ofIndex.mpr set) fun d mem => ?_
+    rw [Card.le_iff, Card.index_ofIndex, Fin.le_def]
+    change scan 7 h.bits ≤ d.index.val
+    by_contra lt
+    rw [mem_toFinset, contains_eq, below _ (by omega)] at mem
+    exact Bool.false_ne_true mem
+
+private theorem
+  toFinset_max_eq
+    {h       : Hand}
+    (nonzero : ¬h.bits = 0)
+  :
+    h.toFinset.max = some (Card.ofIndex ⟨h.bits.log2.toNat, log2_lt nonzero⟩)
+  :=
+    by
+    have set : h.bits.toNat.testBit h.bits.toNat.log2 = true := Nat.testBit_log2 (bits_ne_zero nonzero)
+    refine max_eq_coe (mem_toFinset_ofIndex.mpr set) fun d mem => ?_
+    rw [Card.le_iff, Card.index_ofIndex, Fin.le_def]
+    by_contra lt
+    have above : h.bits.toNat < 2 ^ d.index.val := (Nat.log2_lt (bits_ne_zero nonzero)).mp (Nat.lt_of_not_le lt)
+    rw [mem_toFinset, contains_eq, Nat.testBit_lt_two_pow above] at mem
+    exact Bool.false_ne_true mem
+
 @[csimp]
 theorem
   min_eq_minBits
@@ -67,16 +109,7 @@ theorem
     · next zero =>
         rw [toFinset_eq_empty zero]
         rfl
-    · next nonzero =>
-      have ⟨set, below⟩ := scan_spec 7 h.bits (Nat.lt_trans h.small (by decide)) (bits_ne_zero nonzero)
-      refine min_eq_coe (by
-        rw [mem_toFinset, contains_eq, Card.index_ofIndex]
-        exact set) fun d mem => ?_
-      rw [Card.le_iff, Card.index_ofIndex, Fin.le_def]
-      change scan 7 h.bits ≤ d.index.val
-      by_contra lt
-      rw [mem_toFinset, contains_eq, below _ (by omega)] at mem
-      exact Bool.false_ne_true mem
+    · next nonzero => exact toFinset_min_eq nonzero
 
 @[csimp]
 theorem
@@ -91,16 +124,7 @@ theorem
     · next zero =>
         rw [toFinset_eq_empty zero]
         rfl
-    · next nonzero =>
-      have set : h.bits.toNat.testBit h.bits.toNat.log2 = true := Nat.testBit_log2 (bits_ne_zero nonzero)
-      refine max_eq_coe (by
-        rw [mem_toFinset, contains_eq, Card.index_ofIndex]
-        exact set) fun d mem => ?_
-      rw [Card.le_iff, Card.index_ofIndex, Fin.le_def]
-      by_contra lt
-      have above : h.bits.toNat < 2 ^ d.index.val := (Nat.log2_lt (bits_ne_zero nonzero)).mp (Nat.lt_of_not_le lt)
-      rw [mem_toFinset, contains_eq, Nat.testBit_lt_two_pow above] at mem
-      exact Bool.false_ne_true mem
+    · next nonzero => exact toFinset_max_eq nonzero
 
 theorem
   min_mem

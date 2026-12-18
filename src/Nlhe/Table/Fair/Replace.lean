@@ -80,15 +80,11 @@ theorem
       rw [stake, spent, Nat.add_sub_add_right]
     rw [seat'] at moves
     rw [seat', seat']
-    split at moves
-    · split
-      · exact Nat.le_refl _
-      · rw [prior]
-        exact fair.prior_le i g.actorIdx (.inl bets)
-    · split
-      · rw [prior]
-        exact fair.prior_le g.actorIdx j moves
-      · exact fair.prior_le i j moves
+    split at moves <;> split
+    · exact Nat.le_refl _
+    · exact prior ▸ fair.prior_le i g.actorIdx (.inl bets)
+    · exact prior ▸ fair.prior_le g.actorIdx j moves
+    · exact fair.prior_le i j moves
 
 theorem
   Fair.folded_of_replaced

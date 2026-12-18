@@ -33,6 +33,48 @@ theorem
   :=
     rfl
 
+@[simp]
+theorem
+  actor_setActor
+    (g : Game n)
+    (f : Seat → Seat)
+  :
+    (g.setActor f).actor = f g.actor
+  :=
+    by
+    simp [actor, seat_setActor, actorIdx_setActor]
+
+@[simp]
+theorem
+  seat_addPot
+    (g     : Game n)
+    (chips : Chips)
+    (i     : Fin n)
+  :
+    (g.addPot chips).seat i = g.seat i
+  :=
+    rfl
+
+@[simp]
+theorem
+  actorIdx_addPot
+    (g     : Game n)
+    (chips : Chips)
+  :
+    (g.addPot chips).actorIdx = g.actorIdx
+  :=
+    rfl
+
+@[simp]
+theorem
+  actor_addPot
+    (g     : Game n)
+    (chips : Chips)
+  :
+    (g.addPot chips).actor = g.actor
+  :=
+    rfl
+
 theorem
   actor_eq_seatAt
     (g : Game n)

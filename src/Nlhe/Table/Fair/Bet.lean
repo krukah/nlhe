@@ -20,22 +20,7 @@ theorem
   :=
     by
     unfold bet allIn
-    have first := g.seat_setActor (·.bet chips)
-    have actor' : ((g.setActor (·.bet chips)).addPot chips).actor = g.actor.bet chips := by
-      change (g.setActor (·.bet chips)).seat g.actorIdx = _
-      simp only [first, ↓reduceIte]
-    split
-    · rename_i broke
-      rw [seat_setActor, actor']
-      change (if i = g.actorIdx then _ else (g.setActor (·.bet chips)).seat i) = _
-      rw [first]
-      rw [actor'] at broke
-      split <;> simp_all
-    · rename_i solvent
-      change (g.setActor (·.bet chips)).seat i = _
-      rw [first]
-      rw [actor'] at solvent
-      split <;> simp_all
+    split_ifs <;> simp_all [seat_setActor, actorIdx_setActor]
 
 /-- A bet keeps the seats fair: the bettor's earlier streets are untouched, and if it now holds
 the top total it is still in. -/
