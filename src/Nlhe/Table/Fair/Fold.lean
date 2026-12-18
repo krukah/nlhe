@@ -1,4 +1,4 @@
-import Nlhe.Table.Fair
+import Nlhe.Table.Fair.Replace
 
 namespace Nlhe
 
@@ -88,35 +88,6 @@ theorem
     maxStake_congr (stake_fold g)
 
 theorem
-  Fair.stake_le_fold
-    {g    : Game n}
-    (fair : g.Fair)
-    (i    : Fin n)
-  :
-    (g.fold.seat i).stake ≤ (g.fold.seat i).spent
-  :=
-    by
-    rw [stake_fold, spent_fold]
-    exact fair.stake_le i
-
-theorem
-  Fair.prior_le_fold
-    {g     : Game n}
-    (fair  : g.Fair)
-    (bets  : g.actor.state = .betting)
-    (i     : Fin n)
-    (j     : Fin n)
-    (moves : (g.fold.seat j).state = .betting ∨ 0 < (g.fold.seat j).stake)
-  :
-    (g.fold.seat i).spent - (g.fold.seat i).stake ≤ (g.fold.seat j).spent - (g.fold.seat j).stake
-  :=
-    by
-    rw [stake_fold, spent_fold, stake_fold, spent_fold]
-    by_cases mover : j = g.actorIdx
-    · exact mover ▸ fair.prior_le i _ (.inl bets)
-    · exact fair.prior_le i j (seat_fold_other mover ▸ moves)
-
-theorem
   Fair.folded_fold
     {g     : Game n}
     (fair  : g.Fair)
@@ -164,8 +135,8 @@ theorem
     g.fold.Fair
   :=
     {
-      stake_le := fair.stake_le_fold
-      prior_le := fair.prior_le_fold bets
+      stake_le := fair.stake_le_of_replaced (g.seat_fold) (chips := 0) rfl rfl
+      prior_le := fair.prior_le_of_replaced bets (g.seat_fold) (chips := 0) rfl rfl
       folded   := fair.folded_fold owes
       covered  := fair.covered_fold owes
     }
