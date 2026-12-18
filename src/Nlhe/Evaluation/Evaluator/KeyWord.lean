@@ -81,46 +81,58 @@ private theorem
     rfl
 
 private theorem
+  runW_eq_zero_of_run
+    {r    : UInt16}
+    (none : run r.toNat = none)
+  :
+    runW r = 0
+  :=
+    by
+    have := run_runW r
+    rwa [none] at this
+
+/-- A straight's key from its top rank, on words. -/
+private theorem
+  toNat_encW_run
+    {r   : UInt16}
+    {top : Rank}
+    (cat : UInt32)
+    (c8  : cat.toNat ≤ 8)
+    (eq  : run r.toNat = some top)
+  :
+    (encW cat (runW r - 1).toUInt32 0 0).toNat = enc cat.toNat top.toFin.val 0 0
+  :=
+    by
+    obtain ⟨val, -⟩ := run_some eq
+    rw [toNat_encW _ _ _ _ c8 (val ▸ top.toFin.isLt) (by decide) (by decide), val]
+    rfl
+
+private theorem
   toNat_keyLowW
     (h : Hand)
   :
     (keyLowW h).toNat = keyLow h
   :=
     by
-    have l1 := masked_lt (h.atLeast 1) 0x1FFF (h.atLeast_lt 1)
-    have l2 := masked_lt (h.atLeast 2) 0x1FFF (h.atLeast_lt 2)
-    have l3 := masked_lt (h.atLeast 3) 0x1FFF (h.atLeast_lt 3)
-    have l4 := masked_lt (h.atLeast 2) ((0x1FFF : UInt16) ^^^ (1 : UInt16) <<< (h.atLeast 2 &&& 0x1FFF).log2)
-      (h.atLeast_lt 2)
-    have b1 := log2_lt l1
-    have b2 := log2_lt l2
-    have b3 := log2_lt l3
-    have b4 := log2_lt l4
+    have b1 := log2_atLeast_lt h 1 0x1FFF
+    have b2 := log2_atLeast_lt h 2 0x1FFF
+    have b3 := log2_atLeast_lt h 3 0x1FFF
+    have b4 := log2_atLeast_lt h 2 ((0x1FFF : UInt16) ^^^ (1 : UInt16) <<< (h.atLeast 2 &&& 0x1FFF).log2)
     unfold keyLowW keyLow
     rcases hr : run h.ranks.toNat with _ | top
-    · have zero : runW h.ranks = 0 := by
-        have := run_runW h.ranks
-        rwa [hr] at this
-      simp only [
-        zero,
+    · simp only [
+        runW_eq_zero_of_run hr,
         ne_eq,
         not_true_eq_false,
         ↓reduceIte,
         oakMask_none
       ]
-      simp only [oakMask_ofTop h 2 l2, toNat_eq_zero]
-      split_ifs
-      all_goals simp only [
+      simp only [oakMask_ofTop h 2 (atLeast_masked_lt h 2 0x1FFF), toNat_eq_zero]
+      split_ifs <;> simp only [
         UInt16.toNat_toUInt32,
         toNat_kickW,
-        toFin_ofTop l1,
-        toFin_ofTop l2,
-        toFin_ofTop l3,
-        toFin_ofTop l4,
-        bit_ofTop l1,
-        bit_ofTop l2,
-        bit_ofTop l3,
-        bit_ofTop l4,
+        toFin_ofTop_atLeast,
+        bit_ofTop_atLeast,
         UInt16.toNat_or,
         encW,
         enc,
@@ -128,17 +140,9 @@ private theorem
         UInt32.toNat_add,
         UInt32.toNat_mul,
         UInt32.reduceToNat
-      ]
-      all_goals omega
-    · obtain ⟨val, nonzero⟩ := run_some hr
-      simp only [nonzero, ne_eq, not_false_eq_true, ↓reduceIte]
-      rw [
-        toNat_encW _ _ _ _ (by decide) (by
-          rw [val]
-          exact top.toFin.isLt) (by decide) (by decide),
-        val
-      ]
-      rfl
+      ] <;> omega
+    · simp only [(run_some hr).2, ne_eq, not_false_eq_true, ↓reduceIte]
+      exact toNat_encW_run 4 (by decide) hr
 
 private theorem
   flushW_lt
@@ -150,6 +154,49 @@ private theorem
     unfold flushW
     split_ifs <;> first | exact Hand.ranks_lt _ | decide
 
+/-- Without a straight flush, the word key agrees with the number key. -/
+private theorem
+  toNat_keyWord_none
+    (h    : Hand)
+    (none : run (flushW h).toNat = none)
+  :
+    (keyWord h).toNat = keyNat h
+  :=
+    by
+    have lf := flushW_lt h
+    have b3 := log2_atLeast_lt h 3 0x1FFF
+    have b4 := log2_atLeast_lt h 4 0x1FFF
+    have b5 := log2_atLeast_lt h 2 ((0x1FFF : UInt16) ^^^ (1 : UInt16) <<< (h.atLeast 3 &&& 0x1FFF).log2)
+    have bf := log2_lt lf
+    unfold keyWord keyNat
+    rw [← toNat_flushW]
+    dsimp only
+    rw [none]
+    simp only [
+      runW_eq_zero_of_run none,
+      ne_eq,
+      not_true_eq_false,
+      ↓reduceIte,
+      oakMask_none,
+      Nat.mod_eq_of_lt lf
+    ]
+    simp only [oakMask_ofTop h 2 (atLeast_masked_lt h 3 0x1FFF), toNat_eq_zero]
+    split_ifs <;> simp only [
+      UInt16.toNat_toUInt32,
+      toNat_kickW,
+      toFin_ofTop_atLeast,
+      toFin_ofTop lf,
+      bit_ofTop_atLeast,
+      bit_ofTop lf,
+      encW,
+      enc,
+      kick,
+      UInt32.toNat_add,
+      UInt32.toNat_mul,
+      UInt32.reduceToNat,
+      toNat_keyLowW
+    ] <;> omega
+
 theorem
   toNat_keyWord
     (h : Hand)
@@ -157,60 +204,14 @@ theorem
     (keyWord h).toNat = keyNat h
   :=
     by
-    have l2 := masked_lt (h.atLeast 2) 0x1FFF (h.atLeast_lt 2)
-    have l3 := masked_lt (h.atLeast 3) 0x1FFF (h.atLeast_lt 3)
-    have l4 := masked_lt (h.atLeast 4) 0x1FFF (h.atLeast_lt 4)
-    have l5 := masked_lt (h.atLeast 2) ((0x1FFF : UInt16) ^^^ (1 : UInt16) <<< (h.atLeast 3 &&& 0x1FFF).log2)
-      (h.atLeast_lt 2)
-    have lf := flushW_lt h
-    have b3 := log2_lt l3
-    have b4 := log2_lt l4
-    have b5 := log2_lt l5
-    have bf := log2_lt lf
-    unfold keyWord keyNat
-    rw [← toNat_flushW]
-    dsimp only
     rcases hr : run (flushW h).toNat with _ | top
-    · have zero : runW (flushW h) = 0 := by
-        have := run_runW (flushW h)
-        rwa [hr] at this
-      simp only [
-        zero,
-        ne_eq,
-        not_true_eq_false,
-        ↓reduceIte,
-        oakMask_none,
-        Nat.mod_eq_of_lt lf
-      ]
-      simp only [oakMask_ofTop h 2 l3, toNat_eq_zero]
-      split_ifs
-      all_goals simp only [
-        UInt16.toNat_toUInt32,
-        toNat_kickW,
-        toFin_ofTop l3,
-        toFin_ofTop l4,
-        toFin_ofTop l5,
-        toFin_ofTop lf,
-        bit_ofTop l4,
-        bit_ofTop lf,
-        encW,
-        enc,
-        kick,
-        UInt32.toNat_add,
-        UInt32.toNat_mul,
-        UInt32.reduceToNat,
-        toNat_keyLowW
-      ]
-      all_goals omega
-    · obtain ⟨val, nonzero⟩ := run_some hr
-      simp only [nonzero, ne_eq, not_false_eq_true, ↓reduceIte]
-      rw [
-        toNat_encW _ _ _ _ (by decide) (by
-          rw [val]
-          exact top.toFin.isLt) (by decide) (by decide),
-        val
-      ]
-      rfl
+    · exact toNat_keyWord_none h hr
+    · unfold keyWord keyNat
+      rw [← toNat_flushW]
+      dsimp only
+      rw [hr]
+      simp only [(run_some hr).2, ne_eq, not_false_eq_true, ↓reduceIte]
+      exact toNat_encW_run 8 (by decide) hr
 
 end Evaluator
 end Nlhe
