@@ -53,11 +53,7 @@ theorem
     (seek fuel g).board = g.board
   :=
     by
-    induction fuel generalizing g with
-    | zero => rfl
-    | succ fuel ih =>
-      simp only [seek]
-      split <;> simp [ih]
+    rw [seek_eq_ticker]
 
 theorem
   seek_dealer
@@ -67,11 +63,7 @@ theorem
     (seek fuel g).dealer = g.dealer
   :=
     by
-    induction fuel generalizing g with
-    | zero => rfl
-    | succ fuel ih =>
-      simp only [seek]
-      split <;> simp [ih]
+    rw [seek_eq_ticker]
 
 theorem
   nextPlayer_seats

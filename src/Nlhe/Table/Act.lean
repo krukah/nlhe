@@ -29,6 +29,23 @@ def
     let g := { g with ticker := g.ticker + 1 }
     if g.actor.state = .betting then g else seek fuel g
 
+/-- Seeking moves only the ticker. -/
+theorem
+  seek_eq_ticker
+    (fuel : Nat)
+    (g    : Game n)
+  :
+    seek fuel g = { g with ticker := (seek fuel g).ticker }
+  :=
+    by
+    induction fuel generalizing g with
+    | zero => rfl
+    | succ fuel ih =>
+      simp only [seek]
+      split
+      · rfl
+      · rw [ih]
+
 /-- Moves the action on, unless the round has closed. An open round has a betting seat, so one
 lap finds it. -/
 def

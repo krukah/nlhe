@@ -64,11 +64,7 @@ theorem
     (seek fuel g).pot = g.pot
   :=
     by
-    induction fuel generalizing g with
-    | zero => rfl
-    | succ fuel ih =>
-      simp only [seek]
-      split <;> simp [ih]
+    rw [seek_eq_ticker]
 
 theorem
   seek_seats
@@ -78,11 +74,7 @@ theorem
     (seek fuel g).seats = g.seats
   :=
     by
-    induction fuel generalizing g with
-    | zero => rfl
-    | succ fuel ih =>
-      simp only [seek]
-      split <;> simp [ih]
+    rw [seek_eq_ticker]
 
 /-- Passing the action moves no chips. -/
 theorem
