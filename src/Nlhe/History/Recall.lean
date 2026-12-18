@@ -1,18 +1,9 @@
 import Nlhe.Info.Path
 import Nlhe.Table.Act
 import Nlhe.Table.Translate
+import Nlhe.History.Stride
 
 namespace Nlhe
-
-/-- The engine's `Stride`: one step of a walk, the state before the action, whose turn it was,
-and the edge the action coarsens to. -/
-structure
-  Stride
-    (n : Nat)
-  where
-    turn : Turn n
-    game : Game n
-    edge : Edge
 
 /-- The engine's `Recall`: a hand replayed from a root with the blinds posted, by its actions
 after them. -/

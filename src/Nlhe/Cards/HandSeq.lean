@@ -1,4 +1,5 @@
 import Nlhe.Cards.Lehmer
+import Nlhe.Cards.Lehmer.Order
 
 namespace Nlhe
 

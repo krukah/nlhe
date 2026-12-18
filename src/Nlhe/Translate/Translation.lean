@@ -1,17 +1,11 @@
 import Nlhe.Translate.Lattice
+import Nlhe.Translate.Lattice.Bracket
+import Nlhe.Translate.Lattice.Snap
+import Nlhe.Translate.Lattice.Harmonic
+import Nlhe.Translate.Lattice.Exact
+import Nlhe.Translate.Translated
 
 namespace Nlhe
-
-/-- The engine's `Translated<P, F>`: a lattice payload, or the caller's off-grid value handed
-back by a policy that declines to snap. -/
-inductive
-  Translated
-    (P : Type)
-    (F : Type)
-  where
-  | snap (payload : P)
-  | free (value : F)
-  deriving DecidableEq, Repr
 
 /-- The engine's `Translation`: how an off-tree raise maps onto the abstract grid. -/
 inductive
