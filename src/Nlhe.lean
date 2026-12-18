@@ -20,6 +20,9 @@ import Nlhe.Cards.Hole
 import Nlhe.Cards.Observation
 import Nlhe.Cards.Isomorphism
 import Nlhe.Cards.HandIterator
+import Nlhe.Cards.HandIterator.Of
+import Nlhe.Cards.HandIterator.Yields
+import Nlhe.Cards.HandIterator.Skips
 import Nlhe.Cards.Street
 import Nlhe.Cards.Board
 import Nlhe.Cards.Deck

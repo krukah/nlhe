@@ -1,5 +1,6 @@
 import Nlhe.Cards.Permutation
 import Nlhe.Cards.HandIterator
+import Nlhe.Cards.HandIterator.Of
 import Nlhe.Cards.Street
 import Nlhe.Cards.Hole
 
