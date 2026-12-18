@@ -23,6 +23,47 @@ namespace Game
 variable
   {n : Nat}
 
+theorem
+  cards_fold
+    (g : Game n)
+    (i : Fin n)
+  :
+    (g.fold.seat i).cards = (g.seat i).cards
+  :=
+    by
+    simp only [fold, seat_setActor]
+    split <;> (try subst_vars) <;> rfl
+
+theorem
+  cards_bet
+    (g     : Game n)
+    (chips : Chips)
+    (i     : Fin n)
+  :
+    ((g.bet chips).seat i).cards = (g.seat i).cards
+  :=
+    by
+    simp only [seat_bet]
+    repeat' split
+    all_goals
+      (try subst_vars)
+      rfl
+
+theorem
+  cards_draw
+    (g     : Game n)
+    (cards : Hand)
+    (i     : Fin n)
+  :
+    ((g.act (.draw cards)).seat i).cards = (g.seat i).cards
+  :=
+    by
+    simp only [act]
+    split
+    · rfl
+    · rw [seat_nextStreet, seat_nextPlayer]
+      rfl
+
 /-- No action changes a seat's hole. -/
 @[simp]
 theorem
@@ -34,23 +75,9 @@ theorem
     ((g.act a).seat i).cards = (g.seat i).cards
   :=
     by
-    cases a with
-    | check => simp [act, seat_nextPlayer]
-    | fold =>
-      simp only [act, seat_nextPlayer, fold, seat_setActor]
-      split <;> (try subst_vars) <;> rfl
-    | call c | blind c | raise c | shove c =>
-      simp only [act, seat_nextPlayer, seat_bet]
-      repeat' split
-      all_goals
-        (try subst_vars)
-        rfl
-    | draw cards =>
-      simp only [act]
-      split
-      · rfl
-      · rw [seat_nextStreet, seat_nextPlayer]
-        rfl
+    cases a
+    case draw cards => exact g.cards_draw cards i
+    all_goals simp [act, seat_nextPlayer, cards_fold, cards_bet]
 
 /-- Holes are what they were at the start. -/
 theorem
@@ -106,6 +133,17 @@ theorem
     rw [deck, Deck.toHand_ofHand, Hand.toFinset_complement]
     exact disjoint_compl_right_iff.mpr ((subset_foldl _ _).2 _ (g.seat_mem i))
 
+theorem
+  board_bet
+    (g     : Game n)
+    (chips : Chips)
+  :
+    (g.bet chips).board = g.board
+  :=
+    by
+    unfold bet allIn
+    split <;> rfl
+
 /-- Only a draw moves the board. -/
 theorem
   board_act
@@ -116,16 +154,36 @@ theorem
     (g.act a).board = g.board
   :=
     by
-    cases a <;> simp [Action.isChance] at simple <;> simp only [act, nextPlayer_board]
-    · rfl
-    · unfold bet allIn
-      split <;> rfl
-    · unfold bet allIn
-      split <;> rfl
-    · unfold bet allIn
-      split <;> rfl
-    · unfold bet allIn
-      split <;> rfl
+    cases a <;> simp [Action.isChance] at simple <;> simp only [act, nextPlayer_board, board_bet]
+    rfl
+
+/-- A deal comes off the deck, which holds no hole, so the holes stay apart from the board. -/
+theorem
+  Apart.act_draw
+    {g      : Game n}
+    (apart  : g.Apart)
+    {cards  : Hand}
+    (within : cards.subset g.deck.toHand = true)
+  :
+    (g.act (.draw cards)).Apart
+  :=
+    by
+    intro i
+    rw [cards_act]
+    have sub := (Hand.subset_iff _ _).mp within
+    simp only [Game.act]
+    split
+    · exact apart i
+    · rename_i b' advanced
+      rw [nextStreet, nextPlayer_board]
+      change (g.seat i).cards.toHand.overlaps b'.toHand = false
+      rw [
+        Board.toHand_advance? advanced,
+        Hand.overlaps_eq_false_iff,
+        Hand.toFinset_union,
+        Finset.disjoint_union_right
+      ]
+      exact ⟨Hand.overlaps_eq_false_iff.mp (apart i), (g.disjoint_deck i).mono_right sub⟩
 
 theorem
   Apart.act
@@ -137,28 +195,12 @@ theorem
     (g.act a).Apart
   :=
     by
-    intro i
-    rw [cards_act]
     cases chance : a.isChance
-    · rw [board_act g a chance]
+    · intro i
+      rw [cards_act, board_act g a chance]
       exact apart i
     · cases a <;> simp [Action.isChance] at chance
-      rename_i cards
-      obtain ⟨-, -, within, -⟩ := legal_draw_iff.mp legal
-      have sub := (Hand.subset_iff _ _).mp within
-      simp only [Game.act]
-      split
-      · exact apart i
-      · rename_i b' advanced
-        rw [nextStreet, nextPlayer_board]
-        change (g.seat i).cards.toHand.overlaps b'.toHand = false
-        rw [
-          Board.toHand_advance? advanced,
-          Hand.overlaps_eq_false_iff,
-          Hand.toFinset_union,
-          Finset.disjoint_union_right
-        ]
-        exact ⟨Hand.overlaps_eq_false_iff.mp (apart i), (g.disjoint_deck i).mono_right sub⟩
+      exact apart.act_draw (legal_draw_iff.mp legal).2.2.1
 
 end Game
 end Nlhe
