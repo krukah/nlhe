@@ -52,6 +52,17 @@ def
     | some c => c :: pick n (s.eraseIdx k) (code % n.factorial)
     | none => []
 
+/-- No card above `a` is below it. -/
+private theorem
+  countP_lt_eq_zero
+    {a     : Card}
+    {t     : List Card}
+    (above : ∀ x ∈ t, a < x)
+  :
+    t.countP (· < a) = 0
+  :=
+    List.countP_eq_zero.mpr fun x held => by simpa using (above x held).le.not_gt
+
 /-- In an ascending list, the cards below `c` sit before it. -/
 private theorem
   getElem?_countP
@@ -69,9 +80,7 @@ private theorem
       rw [List.pairwise_cons] at sorted
       by_cases same : a = c
       · subst same
-        have none : t.countP (· < a) = 0 :=
-          List.countP_eq_zero.mpr fun x held => by simpa using (sorted.1 x held).le.not_gt
-        simp [none]
+        simp [countP_lt_eq_zero sorted.1]
       · have held : c ∈ t := (List.mem_cons.mp mem).resolve_left (Ne.symm same)
         have below : a < c := sorted.1 c held
         obtain ⟨get, erase⟩ := ih sorted.2 held
@@ -88,6 +97,33 @@ private theorem
         ]
         rw [List.erase_cons_tail (by simpa using same)]
 
+theorem
+  code_cons_div
+    (c    : Card)
+    (rest : List Card)
+  :
+    code (c :: rest) / rest.length.factorial = rest.countP (· < c)
+  :=
+    by
+    have small := code_lt rest
+    rw [
+      code,
+      Nat.add_comm,
+      Nat.add_mul_div_right _ _ (Nat.factorial_pos _),
+      Nat.div_eq_of_lt small,
+      Nat.zero_add
+    ]
+
+theorem
+  code_cons_mod
+    (c    : Card)
+    (rest : List Card)
+  :
+    code (c :: rest) % rest.length.factorial = code rest
+  :=
+    by
+    rw [code, Nat.mul_add_mod_of_lt (code_lt rest)]
+
 /-- Picking a sequence's code off its cards in ascending order gives the sequence back. -/
 theorem
   pick_code
@@ -102,22 +138,15 @@ theorem
     induction l generalizing s with
     | nil => rfl
     | cons c rest ih =>
-      have small := code_lt rest
       have count : rest.countP (· < c) = s.countP (· < c) := by
         rw [← perm.countP_eq]
         simp
       obtain ⟨get, erase⟩ := getElem?_countP sorted (perm.subset List.mem_cons_self)
-      have div : code (c :: rest) / rest.length.factorial = rest.countP (· < c) := by
-        simp only [code]
-        rw [Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.factorial_pos _), Nat.div_eq_of_lt small, Nat.zero_add]
-      have mod : code (c :: rest) % rest.length.factorial = code rest := by
-        simp only [code]
-        rw [Nat.mul_add_mod_of_lt small]
       simp only [
         List.length_cons,
         pick,
-        div,
-        mod,
+        code_cons_div,
+        code_cons_mod,
         count,
         get,
         erase
@@ -125,6 +154,40 @@ theorem
       congr 1
       refine ih (sorted.sublist (List.erase_sublist)) ?_
       simpa using perm.erase c
+
+private theorem
+  countP_take_getElem
+    {s      : List Card}
+    (sorted : s.Pairwise (· < ·))
+    {k      : Nat}
+    (lt     : k < s.length)
+  :
+    (s.take k).countP (· < s[k]) = k
+  :=
+    by
+    rw [List.countP_eq_length.mpr, List.length_take, min_eq_left lt.le]
+    intro x held
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem held
+    rw [List.length_take] at hj
+    simpa [List.getElem_take] using List.pairwise_iff_getElem.mp sorted j k (by omega) lt (by omega)
+
+private theorem
+  countP_drop_getElem
+    {s      : List Card}
+    (sorted : s.Pairwise (· < ·))
+    {k      : Nat}
+    (lt     : k < s.length)
+  :
+    (s.drop (k + 1)).countP (· < s[k]) = 0
+  :=
+    by
+    rw [List.countP_eq_zero]
+    intro x held below
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem held
+    rw [List.length_drop] at hj
+    have := List.pairwise_iff_getElem.mp sorted k (k + 1 + j) lt (by omega) (by omega)
+    simp only [List.getElem_drop, decide_eq_true_eq] at below
+    exact absurd (lt_trans this below) (lt_irrefl _)
 
 /-- In an ascending list, the cards below the `k`-th are the `k` before it. -/
 private theorem
@@ -137,22 +200,42 @@ private theorem
     (s.eraseIdx k).countP (· < s[k]) = k
   :=
     by
-    rw [List.eraseIdx_eq_take_drop_succ, List.countP_append]
-    have before : (s.take k).countP (· < s[k]) = k := by
-      rw [List.countP_eq_length.mpr, List.length_take, min_eq_left lt.le]
-      intro x held
-      obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem held
-      rw [List.length_take] at hj
-      simpa [List.getElem_take] using List.pairwise_iff_getElem.mp sorted j k (by omega) lt (by omega)
-    have after : (s.drop (k + 1)).countP (· < s[k]) = 0 := by
-      rw [List.countP_eq_zero]
-      intro x held below
-      obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem held
-      rw [List.length_drop] at hj
-      have := List.pairwise_iff_getElem.mp sorted k (k + 1 + j) lt (by omega) (by omega)
-      simp only [List.getElem_drop, decide_eq_true_eq] at below
-      exact absurd (lt_trans this below) (lt_irrefl _)
-    rw [before, after, Nat.add_zero]
+    rw [
+      List.eraseIdx_eq_take_drop_succ,
+      List.countP_append,
+      countP_take_getElem sorted lt,
+      countP_drop_getElem sorted lt,
+      Nat.add_zero
+    ]
+
+/-- The leading digit of a code below `(n + 1)!` indexes one of `n + 1` cards. -/
+private theorem
+  div_lt_length
+    {s     : List Card}
+    {n     : Nat}
+    (h     : s.length = n + 1)
+    {code  : Nat}
+    (small : code < (n + 1).factorial)
+  :
+    code / n.factorial < s.length
+  :=
+    by
+    rw [h, Nat.div_lt_iff_lt_mul (Nat.factorial_pos _)]
+    rwa [Nat.factorial_succ] at small
+
+private theorem
+  length_eraseIdx_div
+    {s     : List Card}
+    {n     : Nat}
+    (h     : s.length = n + 1)
+    {code  : Nat}
+    (small : code < (n + 1).factorial)
+  :
+    (s.eraseIdx (code / n.factorial)).length = n
+  :=
+    by
+    rw [List.length_eraseIdx_of_lt (div_lt_length h small), h]
+    rfl
 
 /-- Every code below `n!` picks an ordering of the `n` cards. -/
 theorem
@@ -168,15 +251,12 @@ theorem
     | zero => simp_all [pick]
     | succ n ih =>
       rw [h] at small
-      have lt : code / n.factorial < s.length := by
-        rw [h, Nat.div_lt_iff_lt_mul (Nat.factorial_pos _)]
-        rwa [Nat.factorial_succ] at small
+      have lt := div_lt_length h small
+      have len := length_eraseIdx_div h small
       simp only [pick, List.getElem?_eq_getElem lt]
-      refine List.Perm.trans (List.Perm.cons _ (ih ?_ ?_)) (List.getElem_cons_eraseIdx_perm lt)
-      · rw [List.length_eraseIdx_of_lt lt, h]
-        exact Nat.mod_lt _ (Nat.factorial_pos _)
-      · rw [List.length_eraseIdx_of_lt lt, h]
-        rfl
+      refine List.Perm.trans (List.Perm.cons _ (ih ?_ len)) (List.getElem_cons_eraseIdx_perm lt)
+      rw [len]
+      exact Nat.mod_lt _ (Nat.factorial_pos _)
 
 /-- Every code below `n!` is the code of the ordering it picks. -/
 theorem
@@ -193,12 +273,8 @@ theorem
     | zero => simp_all [pick, Lehmer.code]
     | succ n ih =>
       rw [h] at small
-      have lt : code / n.factorial < s.length := by
-        rw [h, Nat.div_lt_iff_lt_mul (Nat.factorial_pos _)]
-        rwa [Nat.factorial_succ] at small
-      have len : (s.eraseIdx (code / n.factorial)).length = n := by
-        rw [List.length_eraseIdx_of_lt lt, h]
-        rfl
+      have lt := div_lt_length h small
+      have len := length_eraseIdx_div h small
       have mod : code % n.factorial < (s.eraseIdx (code / n.factorial)).length.factorial := by
         rw [len]
         exact Nat.mod_lt _ (Nat.factorial_pos _)
