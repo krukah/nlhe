@@ -5,6 +5,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Data.Nat.Bitwise
 
 namespace Nlhe
 
@@ -85,16 +86,8 @@ theorem
     x &&& 2 ^ i = 0 ↔ x.testBit i = false
   :=
     by
-    constructor
-    · intro zero
-      simpa [Nat.testBit_and, Nat.testBit_two_pow] using congrArg (·.testBit i) zero
-    · intro clear
-      apply Nat.eq_of_testBit_eq
-      intro j
-      by_cases same : i = j
-      · subst same
-        simp [Nat.testBit_and, clear]
-      · simp [Nat.testBit_and, same]
+    rw [Nat.and_two_pow]
+    cases x.testBit i <;> simp
 
 theorem
   contains_eq
