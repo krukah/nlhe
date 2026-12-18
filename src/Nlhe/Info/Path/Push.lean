@@ -1,4 +1,4 @@
-import Nlhe.Info.Path
+import Nlhe.Info.Path.Equiv
 
 namespace Nlhe
 

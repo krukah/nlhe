@@ -1,4 +1,5 @@
 import Nlhe.Cards.Observation
+import Nlhe.Cards.Hand.Min.Rank
 import Mathlib.GroupTheory.GroupAction.Defs
 
 namespace Nlhe

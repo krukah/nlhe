@@ -1,4 +1,5 @@
 import Nlhe.Table.Apart
+import Nlhe.Table.Apart.Act
 
 namespace Nlhe
 

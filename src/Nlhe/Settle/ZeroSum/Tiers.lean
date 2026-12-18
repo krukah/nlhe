@@ -1,4 +1,5 @@
 import Nlhe.Settle.ZeroSum.Pots
+import Nlhe.Settle.ZeroSum.Pots.Pays
 import Nlhe.Settle.ZeroSum.Enter
 
 namespace Nlhe

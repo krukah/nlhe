@@ -1,5 +1,6 @@
 import Nlhe.Cfr.Gridded
 import Nlhe.Table.Snap
+import Nlhe.Table.Snap.Legal
 import Nlhe.Table.Termination
 import Nlhe.Table.Termination.Act
 import Nlhe.Table.Termination.Act.Before
