@@ -1,5 +1,6 @@
 import Nlhe.Table.Snap
 import Nlhe.Table.Termination
+import Nlhe.Table.Termination.Measure
 import Nlhe.Table.Payout
 import Nlhe.Table.Reachable
 

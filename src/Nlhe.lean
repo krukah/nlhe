@@ -105,6 +105,11 @@ import Nlhe.Cfr.Exact
 import Nlhe.Cfr.Gridded
 import Nlhe.Cfr.Keyspace
 import Nlhe.Table.Termination
+import Nlhe.Table.Termination.Act
+import Nlhe.Table.Termination.Owes
+import Nlhe.Table.Termination.Seek
+import Nlhe.Table.Termination.Order
+import Nlhe.Table.Termination.Measure
 import Nlhe.Cfr.Gridded.Termination
 import Nlhe.Cfr.Gridded.ZeroSum
 import Nlhe.Cfr.Gridded.Extensive
