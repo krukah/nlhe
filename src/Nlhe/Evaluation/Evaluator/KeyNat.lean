@@ -127,24 +127,32 @@ theorem
     v.key * 8192 + (kickers h v).toNat = keyNat h
   :=
     by
-    unfold ranking? straightFlush fourOAK fullHouse flush straight threeOAK pairs highCard at eq
-    simp only [oak_eq_ite] at eq
-    unfold keyNat keyLow
-    rcases hf : flushSuit h with _ | u
-    all_goals
-      simp only [
-        hf,
-        Option.map_none,
-        Option.map_some,
-        Option.bind_none,
-        Option.bind_some,
-        Option.bind_eq_bind,
-        Option.orElse_eq_orElse,
-        Option.orElse_eq_or,
-        Option.none_or
-      ] at eq ⊢
+    simp only [
+      ranking?,
+      straightFlush,
+      fourOAK,
+      fullHouse,
+      flush,
+      straight,
+      threeOAK,
+      pairs,
+      highCard,
+      oak_eq_ite
+    ] at eq
+    rcases hf : flushSuit h with _ | u <;> simp only [
+      keyNat,
+      keyLow,
+      hf,
+      Option.map_none,
+      Option.map_some,
+      Option.bind_none,
+      Option.bind_some,
+      Option.bind_eq_bind,
+      Option.orElse_eq_orElse,
+      Option.orElse_eq_or,
+      Option.none_or
+    ] at eq ⊢
     all_goals repeat' split
-    all_goals try simp only [ne_eq, Decidable.not_not, not_and] at *
     all_goals by_cases t0 : oakMask h 3 none = 0
     all_goals simp_all [Option.pure_def, Rank.ofMask?_eq_ite, run_zero]
     all_goals subst eq
