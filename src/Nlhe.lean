@@ -30,6 +30,10 @@ import Nlhe.Cards.HandIterator.Yields
 import Nlhe.Cards.HandIterator.Skips
 import Nlhe.Cards.Street
 import Nlhe.Cards.Board
+import Nlhe.Cards.Board.Undeal
+import Nlhe.Cards.Board.Permute
+import Nlhe.Cards.Board.Fill
+import Nlhe.Cards.Board.Advance
 import Nlhe.Cards.Deck
 import Nlhe.Evaluation.Ranking
 import Nlhe.Evaluation.Kickers

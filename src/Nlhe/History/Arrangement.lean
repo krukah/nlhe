@@ -2,6 +2,8 @@ import Nlhe.Cards.Isomorphism
 import Nlhe.Cards.Observation.Canonical
 import Nlhe.Cards.Observation.Position
 import Nlhe.Cards.Board
+import Nlhe.Cards.Board.Permute
+import Nlhe.Cards.Board.Fill
 import Nlhe.Cards.Deck
 import Nlhe.Table.Game
 
