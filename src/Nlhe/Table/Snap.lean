@@ -150,6 +150,48 @@ theorem
       · exact legal_raise_iff.mpr ⟨may, le_refl _, room⟩
       · exact legal_raise_iff.mpr ⟨may, by chips, by chips⟩
 
+theorem
+  legal_snapCall
+  :
+    g.Legal g.snapCall
+  :=
+    by
+    unfold snapCall
+    split
+    · exact legal_call choice posted ‹_›
+    · split
+      · exact legal_shove choice posted ‹_›
+      · exact legal_passive choice posted
+
+theorem
+  legal_snapCheck
+  :
+    g.Legal g.snapCheck
+  :=
+    by
+    unfold snapCheck
+    split
+    · exact legal_check choice posted ‹_›
+    · split
+      · exact legal_call choice posted ‹_›
+      · exact legal_fold choice posted (mayFold_of_mayCheck choice (Bool.eq_false_iff.mpr ‹_›))
+
+theorem
+  legal_snapFold
+  :
+    g.Legal g.snapFold
+  :=
+    by
+    unfold snapFold
+    split
+    · exact legal_fold choice posted ‹_›
+    · refine legal_check choice posted ?_
+      have := g.stake_le_maxStake
+      rename_i cannot
+      have owes : ¬g.maxStake - g.actor.stake > 0 := by simpa [mayFold, choice, toCall] using cannot
+      simp only [mayCheck, choice, Bool.true_and, beq_iff_eq]
+      chips
+
 /-- The nearest legal action to any wager is legal. -/
 theorem
   legal_snap
@@ -161,34 +203,13 @@ theorem
   :=
     by
     cases a with
-    | draw cards => exact absurd rfl (dealt cards)
+    | draw cards  => exact absurd rfl (dealt cards)
     | blind chips => exact absurd rfl (owed chips)
     | raise chips => exact legal_snapRaise choice posted chips
-    | shove _ => exact legal_snapShove choice posted
-    | call _ =>
-      dsimp only [snap]
-      split
-      · exact legal_call choice posted ‹_›
-      · split
-        · exact legal_shove choice posted ‹_›
-        · exact legal_passive choice posted
-    | check =>
-      dsimp only [snap]
-      split
-      · exact legal_check choice posted ‹_›
-      · split
-        · exact legal_call choice posted ‹_›
-        · exact legal_fold choice posted (mayFold_of_mayCheck choice (Bool.eq_false_iff.mpr ‹_›))
-    | fold =>
-      dsimp only [snap]
-      split
-      · exact legal_fold choice posted ‹_›
-      · refine legal_check choice posted ?_
-        have := g.stake_le_maxStake
-        rename_i cannot
-        have owes : ¬g.maxStake - g.actor.stake > 0 := by simpa [mayFold, choice, toCall] using cannot
-        simp only [mayCheck, choice, Bool.true_and, beq_iff_eq]
-        chips
+    | shove _     => exact legal_snapShove choice posted
+    | call _      => exact legal_snapCall choice posted
+    | check       => exact legal_snapCheck choice posted
+    | fold        => exact legal_snapFold choice posted
 
 end Choice
 

@@ -89,6 +89,33 @@ def
     else if chips < g.toRaise then .raise g.toRaise
     else .raise chips
 
+/-- A call where allowed, else a shove, else check or fold. -/
+def
+  snapCall
+    (g : Game n)
+  :
+    Action
+  :=
+    if g.mayCall then .call g.toCall else if g.mayShove then .shove g.toShove else g.passive
+
+/-- A check where allowed, else a call, else a fold. -/
+def
+  snapCheck
+    (g : Game n)
+  :
+    Action
+  :=
+    if g.mayCheck then .check else if g.mayCall then .call g.toCall else .fold
+
+/-- A fold where allowed, else a check. -/
+def
+  snapFold
+    (g : Game n)
+  :
+    Action
+  :=
+    if g.mayFold then .fold else .check
+
 /-- The nearest legal action, down the chain raise, shove, call, passive. -/
 def
   snap
@@ -97,9 +124,9 @@ def
     Action → Action
   | .raise chips => g.snapRaise chips
   | .shove _ => g.snapShove
-  | .call _ => if g.mayCall then .call g.toCall else if g.mayShove then .shove g.toShove else g.passive
-  | .check => if g.mayCheck then .check else if g.mayCall then .call g.toCall else .fold
-  | .fold => if g.mayFold then .fold else .check
+  | .call _ => g.snapCall
+  | .check => g.snapCheck
+  | .fold => g.snapFold
   | a => a
 
 /-- Deals streets while cards are due. -/
