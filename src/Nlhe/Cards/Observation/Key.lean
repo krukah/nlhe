@@ -15,16 +15,17 @@ def
   | none => 0
   | some r => r.toFin.val + 1
 
+/-- A digit fits in one place of base sixteen. -/
 theorem
   digit_lt
     (x : Option Rank)
   :
-    digit x < 14
+    digit x < 16
   :=
     by
     cases x with
     | none => decide
-    | some r => exact Nat.succ_lt_succ r.toFin.isLt
+    | some r => exact Nat.lt_trans (Nat.succ_lt_succ r.toFin.isLt) (by decide)
 
 theorem
   digit_injective
@@ -80,6 +81,39 @@ private theorem
       rw [Rank.card]
       decide)
 
+/-- Numbers written in base sixteen agree in their last digit and in the rest. -/
+theorem
+  eq_and_eq_of_mul_add
+    {x    : Nat}
+    {y    : Nat}
+    {d    : Nat}
+    {e    : Nat}
+    (lt   : d < 16)
+    (lt'  : e < 16)
+    (same : x * 16 + d = y * 16 + e)
+  :
+    x = y ∧ d = e
+  :=
+    by
+    omega
+
+/-- Two suits with as many ranks on a board hold at most two each. -/
+theorem
+  card_ranksOf_board_le_two
+    (o      : Observation)
+    {v      : Suit}
+    {w      : Suit}
+    (apart  : v ≠ w)
+    (same   : (o.board.ranksOf v).card = (o.board.ranksOf w).card)
+  :
+    (o.board.ranksOf v).card ≤ 2
+  :=
+    by
+    have := Hand.card_ranksOf_add_le o.board apart
+    have := o.size_board
+    have := o.street.nBoard_le
+    omega
+
 /-- Suits with equal stats hold the same ranks, in the pocket and on the board. -/
 theorem
   ranksOf_eq_of_stat
@@ -94,33 +128,17 @@ theorem
     rcases eq_or_ne v w with rfl | apart
     · exact ⟨rfl, rfl⟩
     simp only [stat, Hand.size_of, Hand.minRank_of, Hand.maxRank_of] at same
-    have := card_ranksOf_lt o.pocket.toHand v
-    have := card_ranksOf_lt o.pocket.toHand w
-    have := card_ranksOf_lt o.board v
-    have := card_ranksOf_lt o.board w
-    have := digit_lt (o.pocket.toHand.ranksOf v).min
-    have := digit_lt (o.pocket.toHand.ranksOf w).min
-    have := digit_lt (o.board.ranksOf v).min
-    have := digit_lt (o.board.ranksOf w).min
-    have := digit_lt (o.pocket.toHand.ranksOf v).max
-    have := digit_lt (o.pocket.toHand.ranksOf w).max
-    have := digit_lt (o.board.ranksOf v).max
-    have := digit_lt (o.board.ranksOf w).max
-    have pocketCard : (o.pocket.toHand.ranksOf v).card = (o.pocket.toHand.ranksOf w).card := by omega
-    have boardCard : (o.board.ranksOf v).card = (o.board.ranksOf w).card := by omega
-    have pocketLow := digit_injective
-      (show digit (o.pocket.toHand.ranksOf v).min = digit (o.pocket.toHand.ranksOf w).min by omega)
-    have boardLow := digit_injective (show digit (o.board.ranksOf v).min = digit (o.board.ranksOf w).min by omega)
-    have pocketHigh := digit_injective
-      (show digit (o.pocket.toHand.ranksOf v).max = digit (o.pocket.toHand.ranksOf w).max by omega)
-    have boardHigh := digit_injective (show digit (o.board.ranksOf v).max = digit (o.board.ranksOf w).max by omega)
-    refine ⟨Finset.eq_of_card_le_two pocketCard ?_ pocketLow pocketHigh,
-      Finset.eq_of_card_le_two boardCard ?_ boardLow boardHigh⟩
-    · exact o.pocket.size_toHand ▸ Hand.card_ranksOf_le _ _
-    · have := Hand.card_ranksOf_add_le o.board apart
-      have := o.size_board
-      have := o.street.nBoard_le
-      omega
+    obtain ⟨same, boardHigh⟩       := eq_and_eq_of_mul_add (digit_lt _) (digit_lt _) same
+    obtain ⟨same, pocketHigh⟩      := eq_and_eq_of_mul_add (digit_lt _) (digit_lt _) same
+    obtain ⟨same, boardLow⟩        := eq_and_eq_of_mul_add (digit_lt _) (digit_lt _) same
+    obtain ⟨same, pocketLow⟩       := eq_and_eq_of_mul_add (digit_lt _) (digit_lt _) same
+    obtain ⟨pocketCard, boardCard⟩ := eq_and_eq_of_mul_add (card_ranksOf_lt _ _) (card_ranksOf_lt _ _) same
+    have pocketTwo := o.pocket.size_toHand ▸ Hand.card_ranksOf_le o.pocket.toHand v
+    have boardTwo  := o.card_ranksOf_board_le_two apart boardCard
+    exact ⟨
+      Finset.eq_of_card_le_two pocketCard pocketTwo (digit_injective pocketLow) (digit_injective pocketHigh),
+      Finset.eq_of_card_le_two boardCard  boardTwo  (digit_injective boardLow)  (digit_injective boardHigh)
+    ⟩
 
 /-- The stat with the suit as tiebreaker: the engine's sort key, now with no ties. -/
 def

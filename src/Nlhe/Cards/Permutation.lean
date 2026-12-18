@@ -141,6 +141,15 @@ theorem
       revert same
       cases a <;> cases b <;> revert i <;> decide
 
+/-- A relabeling reaches every suit. -/
+theorem
+  map_surjective
+    (p : Permutation)
+  :
+    Function.Surjective p.map
+  :=
+    Finite.injective_iff_surjective.mp fun _ _ => p.map_injective
+
 @[simp]
 theorem
   map_comp

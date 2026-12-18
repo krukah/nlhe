@@ -21,6 +21,33 @@ def
   :=
     relabeling o • o
 
+/-- Each slot of the two representatives is filled from suits holding the same ranks. -/
+theorem
+  exists_slot_ranksOf
+    (p    : Permutation)
+    (o    : Observation)
+    (slot : Suit)
+  :
+    ∃ v w,
+      (relabeling o).map v = slot ∧
+      (relabeling (p • o)).map (p.map w) = slot ∧
+      o.pocket.toHand.ranksOf v = o.pocket.toHand.ranksOf w ∧
+      o.board.ranksOf v = o.board.ranksOf w
+  :=
+    by
+    obtain ⟨v, hv⟩   := (relabeling o).map_surjective slot
+    obtain ⟨w', hw'⟩ := (relabeling (p • o)).map_surjective slot
+    obtain ⟨w, rfl⟩  := p.map_surjective w'
+    refine ⟨v, w, hv, hw', ranksOf_eq_of_stat ?_⟩
+    have place : position o v = position (p • o) (p.map w) := by
+      rw [map_relabeling] at hv hw'
+      simpa using congrArg Suit.toFin (hv.trans hw'.symm)
+    have w₁ := below_le_position (p • o) (p.map w)
+    have w₂ := position_lt_atMost (p • o) (p.map w)
+    rw [stat_smul, below_smul] at w₁
+    rw [stat_smul, atMost_smul] at w₂
+    exact eq_of_place (below_le_position o v) (position_lt_atMost o v) (place ▸ w₁) (place ▸ w₂)
+
 /-- Relabeling suits first does not change the representative. -/
 theorem
   canonical_smul
@@ -30,29 +57,11 @@ theorem
     canonical (p • o) = canonical o
   :=
     by
-    have onto : ∀ q : Permutation, Function.Surjective q.map := fun q =>
-      Finite.injective_iff_surjective.mp fun _ _ => q.map_injective
-    have meet :
-        ∀ slot, ∃ v w, (relabeling o).map v = slot ∧ (relabeling (p • o)).map (p.map w) = slot ∧
-          o.pocket.toHand.ranksOf v = o.pocket.toHand.ranksOf w ∧ o.board.ranksOf v = o.board.ranksOf w := by
-      intro slot
-      obtain ⟨v, hv⟩ := onto (relabeling o) slot
-      obtain ⟨w', hw'⟩ := onto (relabeling (p • o)) slot
-      obtain ⟨w, rfl⟩ := onto p w'
-      refine ⟨v, w, hv, hw', ranksOf_eq_of_stat ?_⟩
-      have place : position o v = position (p • o) (p.map w) := by
-        rw [map_relabeling] at hv hw'
-        simpa using congrArg Suit.toFin (hv.trans hw'.symm)
-      have w₁ := below_le_position (p • o) (p.map w)
-      have w₂ := position_lt_atMost (p • o) (p.map w)
-      rw [stat_smul, below_smul] at w₁
-      rw [stat_smul, atMost_smul] at w₂
-      exact eq_of_place (below_le_position o v) (position_lt_atMost o v) (place ▸ w₁) (place ▸ w₂)
     have part :
         ∀ (q : Permutation) (h : Hand) (u : Suit), (q.image h).ranksOf (q.map u) = h.ranksOf u :=
       Permutation.ranksOf_image
     refine ext (Hole.ext (Hand.eq_of_ranksOf fun slot => ?_)) (Hand.eq_of_ranksOf fun slot => ?_) <;>
-      obtain ⟨v, w, hv, hw, pocket, board⟩ := meet slot
+      obtain ⟨v, w, hv, hw, pocket, board⟩ := exists_slot_ranksOf p o slot
     · calc _ = (p • o).pocket.toHand.ranksOf (p.map w) := by
             rw [
               canonical,
@@ -137,6 +146,44 @@ private theorem
     by
     decide
 
+theorem
+  toFin_map_relabeling
+    (o : Observation)
+    (v : Suit)
+  :
+    ((relabeling o).map v).toFin = position o v
+  :=
+    by
+    rw [map_relabeling, Suit.toFin_ofFin]
+
+/-- A representative's keys rise with its suits. -/
+theorem
+  key_canonical_strictMono
+    (o : Observation)
+  :
+    StrictMono (key (canonical o))
+  :=
+    by
+    intro a b lt
+    obtain ⟨v, rfl⟩ := (relabeling o).map_surjective a
+    obtain ⟨w, rfl⟩ := (relabeling o).map_surjective b
+    have ordered : position o v < position o w := by
+      rw [← toFin_map_relabeling, ← toFin_map_relabeling]
+      exact lt
+    have := position_lt_iff.mp ordered
+    unfold key at this ⊢
+    rw [
+      canonical,
+      stat_smul,
+      stat_smul,
+      toFin_map_relabeling,
+      toFin_map_relabeling
+    ]
+    have := (position o v).isLt
+    have := (position o w).isLt
+    have : (position o v : Nat) < position o w := ordered
+    omega
+
 /-- A representative sorts its own suits in place. -/
 theorem
   relabeling_canonical
@@ -145,28 +192,6 @@ theorem
     relabeling (canonical o) = 1
   :=
     by
-    have onto : Function.Surjective (relabeling o).map :=
-      Finite.injective_iff_surjective.mp fun _ _ => (relabeling o).map_injective
-    have slot : ∀ v, ((relabeling o).map v).toFin = position o v := fun v => by rw [map_relabeling, Suit.toFin_ofFin]
-    have sorted :
-        ∀ a b : Suit, a.toFin < b.toFin → key (canonical o) a < key (canonical o) b := by
-      intro a b lt
-      obtain ⟨v, rfl⟩ := onto a
-      obtain ⟨w, rfl⟩ := onto b
-      rw [slot, slot] at lt
-      have := position_lt_iff.mp lt
-      unfold key at this ⊢
-      rw [
-        canonical,
-        stat_smul,
-        stat_smul,
-        slot,
-        slot
-      ]
-      have := (position o v).isLt
-      have := (position o w).isLt
-      have : (position o v : Nat) < position o w := lt
-      omega
     refine Permutation.ext fun a => ?_
     rw [map_relabeling, Permutation.map_one]
     refine Suit.toFin_injective (Fin.ext ?_)
@@ -174,15 +199,7 @@ theorem
     congr 1
     ext t
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro lt
-      rcases lt_trichotomy t.toFin a.toFin with less | eq | more
-      · exact less
-      · exact absurd lt (by
-          rw [Suit.toFin_injective eq]
-          exact lt_irrefl _)
-      · exact absurd lt (sorted a t more).asymm
-    · exact sorted t a
+    exact (key_canonical_strictMono o).lt_iff_lt
 
 theorem
   isCanonical_iff
