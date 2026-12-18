@@ -86,6 +86,29 @@ private theorem
     by
     decide
 
+private theorem
+  testBit_nibbles_add
+    {k     : Nat}
+    (lt    : k < 13)
+    {i     : Nat}
+    (small : i < 4 := by decide)
+  :
+    (0x1111111111111 : UInt64).toNat.testBit (4 * k + i) = decide (i = 0)
+  :=
+    by
+    rw [testBit_nibbles ⟨4 * k + i, by omega⟩]
+    exact decide_eq_decide.mpr (show 4 * k + i < 52 ∧ (4 * k + i) % 4 = 0 ↔ i = 0 by omega)
+
+private theorem
+  testBit_nibbles_mul
+    {k  : Nat}
+    (lt : k < 13)
+  :
+    (0x1111111111111 : UInt64).toNat.testBit (4 * k) = true
+  :=
+    by
+    simpa using testBit_nibbles_add lt (i := 0)
+
 /-- Bit `r` of `atLeast h n` is set exactly when the hand holds at least `n` cards of rank `r`. -/
 theorem
   testBit_atLeast
@@ -103,33 +126,18 @@ theorem
       ranksWord_testBit,
       count_bits
     ]
-    have lt := r.toFin.isLt
-    generalize r.toFin.val = k at lt ⊢
-    have nib :
-        ∀ i, i < 4 → (0x1111111111111 : UInt64).toNat.testBit (4 * k + i) = decide (i = 0) := fun i small => by
-      rw [testBit_nibbles ⟨4 * k + i, by omega⟩]
-      exact decide_eq_decide.mpr (show 4 * k + i < 52 ∧ (4 * k + i) % 4 = 0 ↔ i = 0 by omega)
-    have nib0 := nib 0 (by decide)
-    rw [Nat.add_zero] at nib0
+    generalize r.toFin = k
     simp only [
       UInt64.toNat_and,
       Nat.testBit_and,
-      nib0,
-      nib 1 (by decide),
-      nib 2 (by decide),
-      nib 3 (by decide)
-    ]
-    simp only [
-      decide_true,
-      Bool.and_true,
-      Bool.and_false,
-      Bool.or_false,
-      show decide ((1 : Nat) = 0) = false from rfl,
-      show decide ((2 : Nat) = 0) = false from rfl,
-      show decide ((3 : Nat) = 0) = false from rfl
+      testBit_nibbles_mul k.isLt,
+      testBit_nibbles_add k.isLt (i := 1),
+      testBit_nibbles_add k.isLt (i := 2),
+      testBit_nibbles_add k.isLt (i := 3),
+      Bool.and_true
     ]
     rcases n with _ | _ | _ | _ | _ | n
-    · rw [nibbleAtLeast, nib0]
+    · rw [nibbleAtLeast, testBit_nibbles_mul k.isLt]
       simp
     all_goals simp only [nibbleAtLeast, word]
     all_goals
