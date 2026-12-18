@@ -1,5 +1,6 @@
 import Nlhe.Cards.Hand
 import Nlhe.Cards.Hand.Finset
+import Nlhe.Cards.Hand.Finset.Ops
 import Nlhe.Cards.Hand.Ops
 import Nlhe.Cards.Hand.Ops.Overlaps
 import Nlhe.Cards.Hand.Size

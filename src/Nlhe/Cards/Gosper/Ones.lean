@@ -1,4 +1,5 @@
 import Nlhe.Cards.Gosper
+import Nlhe.Cards.Bits.Bound
 import Nlhe.Cards.Gosper.Step
 import Nlhe.Cards.Gosper.Bounds
 

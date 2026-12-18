@@ -1,4 +1,5 @@
 import Nlhe.Cards.Hand.Ops
+import Nlhe.Cards.Hand.Finset.Ops
 import Nlhe.Cards.Hand.Ops.ToFinset
 import Nlhe.Cards.Hand.Bits
 

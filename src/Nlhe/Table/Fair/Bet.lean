@@ -1,4 +1,5 @@
 import Nlhe.Table.Fair.Replace
+import Nlhe.Table.Fair.Replace.Covered
 
 namespace Nlhe
 

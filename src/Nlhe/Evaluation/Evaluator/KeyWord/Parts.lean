@@ -2,6 +2,7 @@ import Nlhe.Evaluation.Evaluator.Strength
 import Nlhe.Evaluation.Evaluator.KeyNat
 import Nlhe.Evaluation.Evaluator.KeyWord.Top
 import Nlhe.Evaluation.Evaluator.Run
+import Nlhe.Evaluation.Evaluator.Run.Bits
 import Nlhe.Word.Members
 
 namespace Nlhe

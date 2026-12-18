@@ -1,5 +1,6 @@
 import Nlhe.Tree.Reachable
 import Nlhe.Cfr.Gridded.Termination
+import Nlhe.Cfr.Gridded.Termination.Follow
 import Nlhe.Table.Apart
 import Nlhe.Table.Apart.Reachable
 
