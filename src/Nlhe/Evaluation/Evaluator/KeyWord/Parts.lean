@@ -2,6 +2,7 @@ import Nlhe.Evaluation.Evaluator.Strength
 import Nlhe.Evaluation.Evaluator.KeyNat
 import Nlhe.Evaluation.Evaluator.KeyWord.Top
 import Nlhe.Evaluation.Evaluator.Run
+import Nlhe.Word.Members
 
 namespace Nlhe
 
@@ -88,7 +89,7 @@ theorem
   :=
     by
     unfold encW enc
-    simp only [UInt32.toNat_add, UInt32.toNat_mul, UInt32.reduceToNat]
+    simp only [word]
     have : (cat.toNat * 169 + a.toNat * 13 + b.toNat) * 8192 + k.toNat < 2 ^ 32 := by
       have : cat.toNat * 169 + a.toNat * 13 + b.toNat ≤ 8 * 169 + 12 * 13 + 12 := by omega
       omega

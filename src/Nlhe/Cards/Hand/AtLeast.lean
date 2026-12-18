@@ -3,6 +3,7 @@ import Nlhe.Cards.Hand.Suit
 import Nlhe.Cards.Hand.Count
 import Nlhe.Cards.Hand.Of
 import Nlhe.Cards.Hand.Ranks
+import Nlhe.Word.Members
 
 namespace Nlhe
 
@@ -130,18 +131,7 @@ theorem
     rcases n with _ | _ | _ | _ | _ | n
     · rw [nibbleAtLeast, nib0]
       simp
-    all_goals simp only [
-      nibbleAtLeast,
-      UInt64.toNat_or,
-      UInt64.toNat_and,
-      UInt64.toNat_shiftRight,
-      Nat.testBit_or,
-      Nat.testBit_and,
-      Nat.testBit_shiftRight,
-      UInt64.reduceToNat,
-      Nat.reduceMod,
-      Nat.zero_testBit
-    ]
+    all_goals simp only [nibbleAtLeast, word]
     all_goals
       try simp only [Nat.add_comm 1 (4 * k), Nat.add_comm 2 (4 * k), Nat.add_comm 3 (4 * k)]
       cases h.bits.toNat.testBit (4 * k) <;> cases h.bits.toNat.testBit (4 * k + 1) <;>

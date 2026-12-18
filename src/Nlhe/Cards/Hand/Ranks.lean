@@ -2,6 +2,7 @@ import Nlhe.Cards.Hand
 import Nlhe.Cards.Hand.Finset
 import Nlhe.Cards.Hand.Suit
 import Nlhe.Cards.Hand.Of
+import Nlhe.Word.Members
 
 namespace Nlhe
 
@@ -36,17 +37,7 @@ theorem
   :=
     by
     intro ⟨k, lt⟩
-    simp only [
-      ranksWord,
-      UInt64.toNat_or,
-      UInt64.toNat_and,
-      UInt64.toNat_shiftRight,
-      Nat.testBit_or,
-      Nat.testBit_and,
-      Nat.testBit_shiftRight,
-      UInt64.reduceToNat,
-      Nat.reduceMod
-    ]
+    simp only [ranksWord, word]
     interval_cases k <;> simp [Nat.testBit, Bool.or_assoc]
 
 theorem

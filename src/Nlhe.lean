@@ -1,5 +1,6 @@
 import Nlhe.Units
 import Nlhe.Least
+import Nlhe.Word.Members
 import Nlhe.Cards.Rank
 import Nlhe.Cards.Rank.Mask
 import Nlhe.Cards.Suit

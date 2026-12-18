@@ -1,4 +1,5 @@
 import Nlhe.Cards.Hand.Ops
+import Nlhe.Word.Members
 
 namespace Nlhe
 
@@ -40,10 +41,8 @@ theorem
     simp only [
       contains_eq,
       complement,
-      UInt64.toNat_xor,
       deck_toNat,
-      Nat.testBit_xor,
-      Nat.testBit_two_pow_sub_one,
+      word,
       this,
       decide_true,
       Bool.xor_true
@@ -65,13 +64,9 @@ theorem
     simp only [
       contains_eq,
       remove,
-      UInt64.toNat_and,
-      UInt64.toNat_xor,
       bit_toNat,
       deck_toNat,
-      Nat.testBit_and,
-      Nat.testBit_xor,
-      Nat.testBit_two_pow_sub_one,
+      word,
       one,
       decide_eq_true lt,
       Bool.xor_true
