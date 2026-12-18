@@ -21,6 +21,16 @@ def
     else 0
 
 theorem
+  toNat_straightsWord_lt
+    (r : UInt16)
+  :
+    (straightsWord r).toNat < 8192
+  :=
+    by
+    rw [straightsWord, UInt16.toNat_and]
+    exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+
+theorem
   run_runW
     (r : UInt16)
   :
@@ -29,17 +39,13 @@ theorem
     | some top => (runW r).toNat = top.toFin.val + 1
   :=
     by
-    rw [run_eq_runBits]
-    unfold runBits runW
+    rw [run_eq_runBits, runBits, runW]
     simp only [UInt16.ofNat_toNat, Nat.toUInt16_eq]
-    generalize hb : straightsWord r = bits
-    have lt : bits.toNat < 8192 := by
-      rw [← hb, UInt16.toNat_and]
-      exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+    have lt := toNat_straightsWord_lt r
+    generalize straightsWord r = bits at lt ⊢
     by_cases zero : bits = 0
     · simp only [zero, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
-      split <;> simp_all
-      obtain ⟨_, rfl⟩ := ‹_ ∧ Rank.five = _›
+      split <;> simp_all [eq_comm (a := Rank.five)]
       rfl
     · have pos : bits.toNat % 8192 ≠ 0 := by rwa [Nat.mod_eq_of_lt lt, Ne, toNat_eq_zero]
       simp only [
@@ -51,15 +57,7 @@ theorem
         Rank.ofMask?_eq_ite,
         pos
       ]
-      rw [
-        Nat.mod_eq_of_lt lt,
-        toFin_ofTop lt,
-        UInt16.toNat_add,
-        show (1 : UInt16).toNat = 1 from rfl,
-        Nat.mod_eq_of_lt (by
-          have := log2_lt lt
-          omega)
-      ]
+      rw [Nat.mod_eq_of_lt lt, toFin_ofTop lt, toNat_log2_add_one lt]
 
 /-- The key from its category, ranks and kickers. -/
 @[inline]

@@ -42,6 +42,18 @@ theorem
     · exact (Nat.log2_lt (Nat.pos_iff_ne_zero.mp pos)).mpr lt
 
 theorem
+  toNat_log2_add_one
+    {m  : UInt16}
+    (lt : m.toNat < 8192)
+  :
+    (m.log2 + 1).toNat = m.log2.toNat + 1
+  :=
+    by
+    have := log2_lt lt
+    rw [UInt16.toNat_add, show (1 : UInt16).toNat = 1 from rfl]
+    omega
+
+theorem
   toFin_ofTop
     {m  : UInt16}
     (lt : m.toNat < 8192)
