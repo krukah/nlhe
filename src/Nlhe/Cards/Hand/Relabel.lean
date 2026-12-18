@@ -10,6 +10,17 @@ namespace Hand
 
 /-! ### Moving a suit -/
 
+theorem
+  suit_eq_iff
+    (c : Card)
+    (t : Suit)
+  :
+    c.suit = t ↔ c.index.val % 4 = t.toFin.val
+  :=
+    by
+    have ct := Card.suit_toFin c
+    exact ⟨fun eq => by rw [← ct, eq], fun eq => Suit.toFin_injective (Fin.ext (by rw [ct, eq]))⟩
+
 private theorem
   testBit_suitWord
     (u : Suit)
@@ -21,11 +32,7 @@ private theorem
     by_cases lt : j < 52
     · have := suitWord_testBit ⟨j, lt⟩ u
       simp only at this
-      rw [this]
-      apply decide_eq_decide.mpr
-      have := Card.suit_toFin (Card.ofIndex ⟨j, lt⟩)
-      rw [Card.index_ofIndex] at this
-      exact ⟨fun eq => ⟨lt, by rw [← this, eq]⟩, fun ⟨_, eq⟩ => Suit.toFin_injective (Fin.ext (by rw [this, eq]))⟩
+      simp [this, suit_eq_iff, lt]
     · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (suitWord_small u) (Nat.pow_le_pow_right (by decide) (by omega)))]
       simp [lt]
 
@@ -43,16 +50,69 @@ def
     ofBits (if u.toFin ≤ t.toFin then y <<< (t.toFin.val - u.toFin.val).toUInt64
       else y >>> (u.toFin.val - t.toFin.val).toUInt64)
 
-theorem
-  suit_eq_iff
-    (c : Card)
-    (t : Suit)
+/-- A shift between suits is less than a word. -/
+private theorem
+  toNat_toUInt64_sub
+    (a : Suit)
+    (b : Suit)
   :
-    c.suit = t ↔ c.index.val % 4 = t.toFin.val
+    (a.toFin.val - b.toFin.val).toUInt64.toNat % 64 = a.toFin.val - b.toFin.val
   :=
     by
-    have ct := Card.suit_toFin c
-    exact ⟨fun eq => by rw [← ct, eq], fun eq => Suit.toFin_injective (Fin.ext (by rw [ct, eq]))⟩
+    have := a.toFin.isLt
+    rw [
+      Nat.toUInt64_eq,
+      UInt64.toNat_ofNat',
+      Nat.mod_eq_of_lt (by omega),
+      Nat.mod_eq_of_lt (by omega)
+    ]
+
+/-- Bit `c` of a suit's cards shifted up by `t - u` is the bit of `c`'s rank in suit `u`, if `c`
+is in suit `t`. -/
+private theorem
+  shiftUp_bit
+    (x  : Nat → Bool)
+    {c  : Nat}
+    {u  : Nat}
+    {t  : Nat}
+    (ci : c < 52)
+    (ut : u ≤ t)
+    (tt : t < 4)
+  :
+    (decide (c < 64) && (decide (c ≥ t - u) && (x (c - (t - u)) && decide (c - (t - u) < 52 ∧ (c - (t - u)) % 4 = u))))
+      = (decide (c % 4 = t) && x (4 * (c / 4) + u))
+  :=
+    by
+    by_cases on : c % 4 = t
+    · have eq : c - (t - u) = 4 * (c / 4) + u := by omega
+      have fits : c < 64 ∧ c ≥ t - u ∧ 4 * (c / 4) + u < 52 ∧ (4 * (c / 4) + u) % 4 = u := by omega
+      simp [eq, fits, on]
+    · have off : ¬(c ≥ t - u ∧ c - (t - u) < 52 ∧ (c - (t - u)) % 4 = u) := by omega
+      simp only [decide_eq_false on, Bool.false_and]
+      by_cases ge : c ≥ t - u <;> simp_all
+
+/-- Bit `c` of a suit's cards shifted down by `u - t` is the bit of `c`'s rank in suit `u`, if `c`
+is in suit `t`. -/
+private theorem
+  shiftDown_bit
+    (x  : Nat → Bool)
+    {c  : Nat}
+    {u  : Nat}
+    {t  : Nat}
+    (ci : c < 52)
+    (tu : t < u)
+    (uu : u < 4)
+  :
+    (x (u - t + c) && decide (u - t + c < 52 ∧ (u - t + c) % 4 = u))
+      = (decide (c % 4 = t) && x (4 * (c / 4) + u))
+  :=
+    by
+    by_cases on : c % 4 = t
+    · have eq : u - t + c = 4 * (c / 4) + u := by omega
+      have fits : 4 * (c / 4) + u < 52 ∧ (4 * (c / 4) + u) % 4 = u := by omega
+      simp [eq, fits, on]
+    · have off : ¬(u - t + c < 52 ∧ (u - t + c) % 4 = u) := by omega
+      simp [off, on]
 
 /-- Shifting suit `u` up to suit `t` moves each card to its rank in `t`. -/
 private theorem
@@ -67,49 +127,17 @@ private theorem
       (decide (c.suit = t) && h.bits.toNat.testBit (4 * (c.index.val / 4) + u.toFin.val))
   :=
     by
-    have ct := Card.suit_toFin c
-    have st := u.toFin.isLt
-    have tt := t.toFin.isLt
-    have ci := c.index.isLt
-    have same := suit_eq_iff c t
-    rw [Fin.le_def] at le
-    have k : (t.toFin.val - u.toFin.val).toUInt64.toNat = t.toFin.val - u.toFin.val := by
-      rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega)]
     rw [
       UInt64.toNat_shiftLeft,
-      k,
-      Nat.mod_eq_of_lt (by omega : t.toFin.val - u.toFin.val < 64),
+      toNat_toUInt64_sub,
       Nat.testBit_mod_two_pow,
       Nat.testBit_shiftLeft,
       UInt64.toNat_and,
       Nat.testBit_and,
-      testBit_suitWord
+      testBit_suitWord,
+      decide_eq_decide.mpr (suit_eq_iff c t)
     ]
-    by_cases on : c.index.val % 4 = t.toFin.val
-    · have ge : c.index.val ≥ t.toFin.val - u.toFin.val := by omega
-      have eq :
-          c.index.val - (t.toFin.val - u.toFin.val)
-            = 4 * (c.index.val / 4) + u.toFin.val := by omega
-      have fits :
-          4 * (c.index.val / 4) + u.toFin.val < 52 ∧
-            (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
-      have small : c.index.val < 64 := by omega
-      simp only [
-        eq,
-        decide_eq_true fits,
-        decide_eq_true small,
-        decide_eq_true ge,
-        decide_eq_true (same.mpr on),
-        Bool.true_and,
-        Bool.and_true
-      ]
-    · rw [decide_eq_false (mt same.mp on), Bool.false_and]
-      by_cases ge : c.index.val ≥ t.toFin.val - u.toFin.val
-      · have off :
-            ¬(c.index.val - (t.toFin.val - u.toFin.val) < 52 ∧
-              (c.index.val - (t.toFin.val - u.toFin.val)) % 4 = u.toFin.val) := by omega
-        simp only [decide_eq_false off, Bool.and_false]
-      · simp only [decide_eq_false ge, Bool.false_and, Bool.and_false]
+    exact shiftUp_bit _ c.index.isLt le t.toFin.isLt
 
 /-- Shifting suit `u` down to suit `t` moves each card to its rank in `t`. -/
 private theorem
@@ -124,38 +152,16 @@ private theorem
       (decide (c.suit = t) && h.bits.toNat.testBit (4 * (c.index.val / 4) + u.toFin.val))
   :=
     by
-    have ct := Card.suit_toFin c
-    have st := u.toFin.isLt
-    have tt := t.toFin.isLt
-    have ci := c.index.isLt
-    have same := suit_eq_iff c t
-    rw [Fin.le_def] at gt
-    have k : (u.toFin.val - t.toFin.val).toUInt64.toNat = u.toFin.val - t.toFin.val := by
-      rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by omega)]
     rw [
       UInt64.toNat_shiftRight,
-      k,
-      Nat.mod_eq_of_lt (by omega : u.toFin.val - t.toFin.val < 64),
+      toNat_toUInt64_sub,
       Nat.testBit_shiftRight,
       UInt64.toNat_and,
       Nat.testBit_and,
-      testBit_suitWord
+      testBit_suitWord,
+      decide_eq_decide.mpr (suit_eq_iff c t)
     ]
-    by_cases on : c.index.val % 4 = t.toFin.val
-    · have :
-          u.toFin.val - t.toFin.val + c.index.val
-            = 4 * (c.index.val / 4) + u.toFin.val := by omega
-      have fits :
-          4 * (c.index.val / 4) + u.toFin.val < 52 ∧
-            (4 * (c.index.val / 4) + u.toFin.val) % 4 = u.toFin.val := by omega
-      rw [this]
-      simp only [decide_eq_true (same.mpr on), decide_eq_true fits]
-      simp
-    · have off :
-          ¬(u.toFin.val - t.toFin.val + c.index.val < 52 ∧
-            (u.toFin.val - t.toFin.val + c.index.val) % 4 = u.toFin.val) := by omega
-      simp [decide_eq_false off, decide_eq_false (mt same.mp on)]
-
+    exact shiftDown_bit _ c.index.isLt (Nat.lt_of_not_le gt) u.toFin.isLt
 
 @[simp]
 theorem
