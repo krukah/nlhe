@@ -19,6 +19,11 @@ import Nlhe.Cards.Permutation
 import Nlhe.Cards.Hole
 import Nlhe.Cards.Observation
 import Nlhe.Cards.Isomorphism
+import Nlhe.Cards.Observation.Canonical
+import Nlhe.Cards.Observation.Below
+import Nlhe.Cards.Observation.Position
+import Nlhe.Cards.Observation.Key
+import Nlhe.Cards.Hand.RanksOf
 import Nlhe.Cards.HandIterator
 import Nlhe.Cards.HandIterator.Of
 import Nlhe.Cards.HandIterator.Yields
