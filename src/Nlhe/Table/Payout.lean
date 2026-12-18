@@ -1,5 +1,7 @@
 import Nlhe.Table.Act
 import Nlhe.Settle.ZeroSum
+import Nlhe.Settle.ZeroSum.Settle
+import Nlhe.Settle.ZeroSum.Run
 import Nlhe.Evaluation.Evaluator
 import Nlhe.Evaluation.Evaluator.Eval
 

@@ -74,6 +74,11 @@ import Nlhe.Settle.PnL
 import Nlhe.Settle.Settlement
 import Nlhe.Settle.Showdown
 import Nlhe.Settle.ZeroSum
+import Nlhe.Settle.ZeroSum.Settle
+import Nlhe.Settle.ZeroSum.Run
+import Nlhe.Settle.ZeroSum.Pots
+import Nlhe.Settle.ZeroSum.Pay
+import Nlhe.Settle.ZeroSum.Capped
 import Nlhe.Info.Path
 import Nlhe.Info.Live
 import Nlhe.Info.Field
