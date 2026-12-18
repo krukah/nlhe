@@ -1,5 +1,4 @@
 import Nlhe.Cards.Permutation
-import Nlhe.Cards.Permutation.Group
 import Nlhe.Cards.Permutation.Image
 import Nlhe.Cards.HandIterator
 import Nlhe.Cards.HandIterator.Of
