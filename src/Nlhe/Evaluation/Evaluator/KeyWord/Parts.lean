@@ -14,7 +14,7 @@ def
   :
     UInt16
   :=
-    let bits := r &&& r <<< 1 &&& r <<< 2 &&& r <<< 3 &&& r <<< 4 &&& 0x1FFF
+    let bits := straightsWord r
     if bits != 0 then bits.log2 + 1
     else if (0x100F : UInt16) &&& r == 0x100F then 4
     else 0
@@ -31,7 +31,7 @@ theorem
     rw [run_eq_runBits]
     unfold runBits runW
     simp only [UInt16.ofNat_toNat, Nat.toUInt16_eq]
-    generalize hb : r &&& r <<< 1 &&& r <<< 2 &&& r <<< 3 &&& r <<< 4 &&& 0x1FFF = bits
+    generalize hb : straightsWord r = bits
     have lt : bits.toNat < 8192 := by
       rw [← hb, UInt16.toNat_and]
       exact Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
