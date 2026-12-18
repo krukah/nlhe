@@ -1,4 +1,5 @@
 import Nlhe.History.Arrangement
+import Nlhe.History.Arrangement.Justify
 import Nlhe.History.Recall
 
 namespace Nlhe

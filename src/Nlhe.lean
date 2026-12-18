@@ -109,6 +109,8 @@ import Nlhe.Translate.Translated
 import Nlhe.Translate.Translation
 import Nlhe.Table.Translate
 import Nlhe.History.Arrangement
+import Nlhe.History.Arrangement.Canonical
+import Nlhe.History.Arrangement.Justify
 import Nlhe.History.Stride
 import Nlhe.History.Recall
 import Nlhe.History.Perfect

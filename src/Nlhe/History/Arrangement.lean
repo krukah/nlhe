@@ -16,13 +16,13 @@ has no order, and the board has one, so it keeps its deal order. -/
 structure
   Arrangement
   where
-    private ofSeq ::
+    ofSeq ::
     private seen : Observation
     private perm : Lehmer.Order seen.board.size
 
 namespace Arrangement
 
-private theorem
+theorem
   overlaps_false
     {a : Hand}
     {b : Hand}
@@ -125,7 +125,7 @@ def
     right_inv _ := rfl
 
 /-- A hole and a board, none shared. -/
-private def
+def
   ofParts
     (pocket : Hole)
     (board  : Board)
@@ -263,177 +263,6 @@ def
   :=
     ([Street.flop, .turn, .rive].filter (·.toNat ≤ a.street.toNat)).map fun s => .draw (Hand.ofList (a.revealed s))
 
-private theorem
-  board_apart_deck
-    (a : Arrangement)
-  :
-    a.board.toHand.overlaps a.deck.toHand = false
-  :=
-    by
-    rw [
-      overlaps_false,
-      deck,
-      Deck.toHand_ofHand,
-      Hand.toFinset_complement,
-      toHand,
-      Hand.toFinset_union
-    ]
-    exact disjoint_compl_right_iff.mpr Finset.subset_union_right
-
-/-- At most seven cards are seen. -/
-theorem
-  size_toHand_le
-    (a : Arrangement)
-  :
-    a.toHand.size ≤ 7
-  :=
-    by
-    have union : a.toHand.size ≤ a.pocket.toHand.size + a.board.toHand.size := by
-      simp only [toHand, Hand.size, Hand.toFinset_union]
-      exact Finset.card_union_le _ _
-    have board : a.board.toHand.size = a.board.street.nBoard := by
-      rw [Board.toHand, Board.size_hand, Board.length_toList]
-    have := a.board.street.nBoard_le
-    rw [a.pocket.size_toHand, board] at union
-    omega
-
-/-- At least forty-five cards are left. -/
-theorem
-  le_size_deck
-    (a : Arrangement)
-  :
-    45 ≤ a.deck.size
-  :=
-    by
-    have := a.size_toHand_le
-    change 45 ≤ a.toHand.complement.size
-    rw [Hand.size_complement]
-    omega
-
-private theorem
-  enough
-    (a : Arrangement)
-    (s : Street)
-  :
-    s.nBoard ≤ a.board.street.nBoard + a.deck.toHand.size
-  :=
-    by
-    have := a.le_size_deck
-    have := s.nBoard_le
-    change _ ≤ _ + a.deck.size
-    omega
-
-/-- Dealt on to `s` off the deck, lowest cards first, or cut back to it: the engine's `justify`. -/
-def
-  justify
-    (a : Arrangement)
-    (s : Street)
-  :
-    Arrangement
-  :=
-    ofParts a.pocket (a.board.fill s a.deck.toHand a.board_apart_deck (a.enough s)) (by
-      rw [overlaps_false]
-      refine Finset.disjoint_of_subset_right (Board.toFinset_fill_subset _ _ _ _ _) ?_
-      rw [
-        Finset.disjoint_union_right,
-        deck,
-        Deck.toHand_ofHand,
-        Hand.toFinset_complement,
-        toHand,
-        Hand.toFinset_union
-      ]
-      exact ⟨a.disjoint, disjoint_compl_right_iff.mpr Finset.subset_union_left⟩)
-
-@[simp]
-theorem
-  street_justify
-    (a : Arrangement)
-    (s : Street)
-  :
-    (a.justify s).street = s
-  :=
-    Board.street_fill _ _ _ a.board_apart_deck (a.enough s)
-
-/-- The board low to high, the identity order: the engine's `From<Observation>`. -/
-def
-  ofObservation
-    (o : Observation)
-  :
-    Arrangement
-  :=
-    ⟨o, .identity _⟩
-
-@[simp]
-theorem
-  observation_ofObservation
-    (o : Observation)
-  :
-    (ofObservation o).observation = o
-  :=
-    rfl
-
-/-- Every suit relabelled, order kept: the engine's `permute_by`. -/
-def
-  permuteBy
-    (a : Arrangement)
-    (p : Permutation)
-  :
-    Arrangement
-  :=
-    ofParts (p • a.pocket) (a.board.permute p) (by
-      rw [Hole.toHand_smul, Board.toHand_permute, Observation.image_overlaps]
-      exact a.apart)
-
-@[simp]
-theorem
-  observation_permuteBy
-    (a : Arrangement)
-    (p : Permutation)
-  :
-    (a.permuteBy p).observation = p • a.observation
-  :=
-    Observation.ext rfl (Board.toHand_permute _ _)
-
-/-- Each part low to high: the engine's `normalize_sorts`. -/
-def
-  normalizeSorts
-    (a : Arrangement)
-  :
-    Arrangement
-  :=
-    ofObservation a.observation
-
-/-- Suits relabelled to the observation's canonical ones: the engine's `normalize_suits`. -/
-def
-  normalizeSuits
-    (a : Arrangement)
-  :
-    Arrangement
-  :=
-    a.permuteBy a.observation.relabeling
-
-/-- Canonical suits, then each street low to high: the engine's `canonical`. -/
-def
-  canonical
-    (a : Arrangement)
-  :
-    Arrangement
-  :=
-    let suited := a.normalizeSuits
-    ofParts suited.pocket suited.board.sortStreets (by
-      rw [Board.toHand_sortStreets]
-      exact suited.apart)
-
-@[simp]
-theorem
-  observation_canonical
-    (a : Arrangement)
-  :
-    a.canonical.observation = a.observation.relabeling • a.observation
-  :=
-    (Observation.ext (a := a.canonical.observation) (b := a.normalizeSuits.observation) rfl
-      (Board.toHand_sortStreets _)).trans (observation_permuteBy _ _)
-
 instance
   :
     ToString Arrangement
@@ -445,13 +274,6 @@ instance
     Repr Arrangement
   :=
     ⟨fun a _ => toString a⟩
-
-/-- The engine's default: the lowest hole and no board. -/
-instance
-  :
-    Inhabited Arrangement
-  :=
-    ⟨ofObservation default⟩
 
 end Arrangement
 
