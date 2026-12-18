@@ -25,14 +25,6 @@ theorem
   :=
     equivShape.injective h
 
-instance
-  :
-    DecidableEq Edge
-  :=
-    fun a b =>
-      decidable_of_iff (a.byte = b.byte) ⟨fun h => code_injective (Fin.ext (congrArg UInt8.toNat h)),
-        fun h => h ▸ rfl⟩
-
 noncomputable instance
   :
     Fintype Edge

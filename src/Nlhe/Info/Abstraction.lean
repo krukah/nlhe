@@ -14,6 +14,7 @@ structure
     ofBits ::
     bits          : UInt16
     private valid : ∃ s : Street, ∃ i < s.nAbstractions, bits.toNat = s.toNat * 256 + i
+  deriving DecidableEq
 
 namespace Abstraction
 
@@ -137,18 +138,6 @@ theorem
     simp only [ofBits.injEq]
     apply UInt16.toNat_inj.mp
     simp_all
-
-instance
-  :
-    DecidableEq Abstraction
-  :=
-    fun a b =>
-      decidable_of_iff (a.bits = b.bits) ⟨fun h => by
-        obtain ⟨_, _⟩ := a
-        obtain ⟨_, _⟩ := b
-        simp only at h
-        subst h
-        rfl, fun h => h ▸ rfl⟩
 
 instance
   :

@@ -13,6 +13,7 @@ structure
     ofWord ::
     word          : UInt32
     private valid : ∃ v : Ranking, ∃ k : Kickers, word.toNat = v.key * 8192 + k.toNat
+  deriving DecidableEq
 
 namespace Strength
 

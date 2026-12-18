@@ -5,12 +5,6 @@ namespace Nlhe
 
 namespace Strength
 
-instance
-  :
-    DecidableEq Strength
-  :=
-    fun a b => decidable_of_iff (a.key = b.key) key_injective.eq_iff
-
 /-- Ordered as their keys. -/
 instance
   :

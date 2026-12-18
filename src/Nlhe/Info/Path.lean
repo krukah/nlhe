@@ -17,6 +17,7 @@ structure
     private ofStowed ::
     private words' : Vector UInt64 w
     private valid  : ∃ edges : List Edge, edges.length ≤ maxPathEdges * w ∧ words' = Path.stow w edges
+  deriving DecidableEq
 
 namespace Path
 
@@ -161,18 +162,6 @@ def
     invFun l := ofList l.val
     left_inv := ofList_toList
     right_inv l := Subtype.ext (toList_ofList_of_le l.property)
-
-instance
-  :
-    DecidableEq (Path w)
-  :=
-    fun a b =>
-      decidable_of_iff (a.words = b.words) ⟨fun h => by
-        obtain ⟨_, ⟨ea, fa, qa⟩⟩ := a
-        obtain ⟨_, ⟨eb, fb, qb⟩⟩ := b
-        simp only [words] at h
-        subst h
-        rfl, fun h => h ▸ rfl⟩
 
 instance
   :

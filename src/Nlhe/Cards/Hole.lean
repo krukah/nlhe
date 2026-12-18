@@ -14,6 +14,7 @@ structure
     private ofHand ::
     private hand : Hand
     private two  : hand.size = 2
+  deriving DecidableEq
 
 namespace Hole
 
@@ -54,13 +55,6 @@ theorem
     a = b
   :=
     toHand_injective same
-
-instance
-  :
-    DecidableEq Hole
-  :=
-    fun a b =>
-      if same : a.toHand = b.toHand then isTrue (ext same) else isFalse fun eq => same (eq ▸ rfl)
 
 /-- The engine's `Hole::from(hand)`, which asserts the size. -/
 def

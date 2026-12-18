@@ -19,6 +19,7 @@ structure
     mk ::
     bits  : UInt64
     small : bits.toNat < 2 ^ 52
+  deriving DecidableEq
 
 namespace Hand
 
@@ -122,16 +123,6 @@ theorem
     cases a
     cases b
     simp_all
-
-instance
-  :
-    DecidableEq Hand
-  :=
-    fun a b =>
-      if same : a.bits = b.bits then isTrue (by
-        cases a
-        cases b
-        simp_all) else isFalse fun eq => same (eq ▸ rfl)
 
 end Hand
 end Nlhe

@@ -15,6 +15,7 @@ structure
     private ofSlot ::
     private slot  : Option (Live × Fin n)
     private sized : slot.isSome = decide (2 < n)
+  deriving DecidableEq
 
 namespace Field
 
@@ -124,18 +125,6 @@ def
     match f.slot with
     | none => 0
     | some (live, hero) => (hero.val.toInt32 <<< 16) ||| live.toUInt16.toUInt32.toInt32
-
-instance
-  :
-    DecidableEq (Field n)
-  :=
-    fun a b =>
-      decidable_of_iff (a.slot = b.slot) ⟨fun h => by
-        obtain ⟨sa, ha⟩ := a
-        obtain ⟨sb, hb⟩ := b
-        simp only at h
-        subst h
-        rfl, fun h => h ▸ rfl⟩
 
 /-- Heads-up the empty field; otherwise nobody in, seat zero to act. -/
 instance

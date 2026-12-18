@@ -18,6 +18,7 @@ structure
     private board'  : Hand
     sizes           : (Street.ofBoard? board'.size).isSome
     apart           : pocket'.toHand.overlaps board' = false
+  deriving DecidableEq
 
 namespace Observation
 
@@ -81,14 +82,6 @@ theorem
     cases a
     cases b
     simp_all [Observation.pocket, Observation.board]
-
-instance
-  :
-    DecidableEq Observation
-  :=
-    fun a b =>
-      if same : a.pocket = b.pocket ∧ a.board = b.board then isTrue (ext same.1 same.2)
-      else isFalse fun eq => same (eq ▸ ⟨rfl, rfl⟩)
 
 /-- Every card seen: the engine's `Hand::from(observation)`. -/
 def

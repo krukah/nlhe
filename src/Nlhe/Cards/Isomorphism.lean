@@ -27,6 +27,7 @@ structure
     private mk ::
     private observation : Observation
     private fixed       : observation.canonical = observation
+  deriving DecidableEq
 
 namespace Isomorphism
 
@@ -79,14 +80,6 @@ theorem
     cases b
     cases same
     rfl
-
-instance
-  :
-    DecidableEq Isomorphism
-  :=
-    fun a b =>
-      if same : a.toObservation = b.toObservation then isTrue (ext same)
-      else isFalse fun eq => same (eq ▸ rfl)
 
 @[simp]
 theorem

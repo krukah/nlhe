@@ -12,6 +12,7 @@ structure
     ofSeq ::
     seq   : HandSeq
     sized : (Street.ofBoard? seq.toHand.size).isSome
+  deriving DecidableEq
 
 namespace Board
 
@@ -100,12 +101,6 @@ theorem
     have : a = b := HandSeq.equivList.injective (Subtype.ext same)
     subst this
     rfl
-
-instance
-  :
-    DecidableEq Board
-  :=
-    fun a b => decidable_of_iff (a.toList = b.toList) ⟨ext, fun h => h ▸ rfl⟩
 
 theorem
   size_hand

@@ -23,6 +23,7 @@ structure
     ofSeq ::
     private seen : Observation
     private perm : Lehmer.Order seen.board.size
+  deriving DecidableEq
 
 namespace Arrangement
 

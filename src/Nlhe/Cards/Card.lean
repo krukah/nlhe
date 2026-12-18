@@ -12,6 +12,7 @@ structure
     private ofByte ::
     private byte : UInt8
     private lt   : byte.toNat < 52
+  deriving DecidableEq
 
 namespace Card
 
@@ -64,12 +65,20 @@ theorem
     rw [Nat.toUInt8_eq, UInt8.toNat_ofNat']
     exact Nat.mod_eq_of_lt (by omega)
 
+/-- Cards are `Fin 52`. -/
+def
+  equivFin
+  :
+    Card ≃ Fin 52
+  :=
+    ⟨index, ofIndex, ofIndex_index, index_ofIndex⟩
+
 theorem
   index_injective
   :
     Function.Injective index
   :=
-    Function.LeftInverse.injective ofIndex_index
+    equivFin.injective
 
 /-- Two cards with the same index are the same card. -/
 @[ext]
@@ -82,22 +91,6 @@ theorem
     a = b
   :=
     index_injective same
-
-/-- Cards are `Fin 52`. -/
-def
-  equivFin
-  :
-    Card ≃ Fin 52
-  :=
-    ⟨index, ofIndex, ofIndex_index, index_ofIndex⟩
-
-instance
-  :
-    DecidableEq Card
-  :=
-    fun a b =>
-      if same : a.byte = b.byte then isTrue (ext (Fin.ext (congrArg UInt8.toNat same)))
-      else isFalse fun eq => same (eq ▸ rfl)
 
 instance
   :

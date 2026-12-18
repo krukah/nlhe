@@ -15,6 +15,7 @@ structure
     private perm  : Lehmer
     private small : hand.size ≤ 5
     private fits  : perm.toNat < hand.size.factorial
+  deriving DecidableEq
 
 namespace HandSeq
 

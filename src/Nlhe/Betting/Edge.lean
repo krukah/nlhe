@@ -14,6 +14,7 @@ structure
     ofByte ::
     byte  : UInt8
     valid : 1 ≤ byte.toNat ∧ byte.toNat < 20
+  deriving DecidableEq
 
 namespace Edge
 

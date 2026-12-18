@@ -38,13 +38,5 @@ theorem
   :=
     equivParts.injective (Subtype.ext (Prod.ext pocket board))
 
-instance
-  :
-    DecidableEq Arrangement
-  :=
-    fun a b =>
-      if same : a.pocket = b.pocket ∧ a.board = b.board then isTrue (ext same.1 same.2)
-      else isFalse fun eq => same (eq ▸ ⟨rfl, rfl⟩)
-
 end Arrangement
 end Nlhe

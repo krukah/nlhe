@@ -11,6 +11,7 @@ structure
     private ofBits ::
     private bits  : UInt16
     private small : bits.toNat < 8192
+  deriving DecidableEq
 
 namespace Kickers
 
@@ -78,17 +79,6 @@ theorem
     ofNat k.toNat = k
   :=
     toNat_injective (by rw [toNat_ofNat, Nat.mod_eq_of_lt k.toNat_lt])
-
-instance
-  :
-    DecidableEq Kickers
-  :=
-    fun a b => decidable_of_iff (a.bits = b.bits) ⟨fun h => by
-      obtain ⟨_, _⟩ := a
-      obtain ⟨_, _⟩ := b
-      simp only at h
-      subst h
-      rfl, fun h => h ▸ rfl⟩
 
 /-- Kickers are the numbers below `2 ^ 13`. -/
 def
