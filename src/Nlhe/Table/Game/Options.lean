@@ -1,4 +1,5 @@
 import Nlhe.Table.Game.Everyone
+import Nlhe.Cards.Board.Cards
 import Nlhe.Cards.Deck.Deal
 import Nlhe.Cards.Deck.Lowest
 

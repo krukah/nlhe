@@ -2,6 +2,7 @@ import Mathlib.Algebra.Order.Round
 import Mathlib.Data.Rat.Floor
 import Mathlib.Logic.Equiv.Defs
 import Nlhe.Cards.Street
+import Nlhe.Cards.Street.Index
 
 namespace Nlhe
 

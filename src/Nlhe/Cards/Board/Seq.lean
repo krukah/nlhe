@@ -1,4 +1,5 @@
 import Nlhe.Cards.Board
+import Nlhe.Cards.Board.Cards
 
 namespace Nlhe
 

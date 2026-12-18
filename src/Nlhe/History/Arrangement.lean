@@ -2,6 +2,7 @@ import Nlhe.Cards.Isomorphism
 import Nlhe.Cards.Observation.Canonical
 import Nlhe.Cards.Observation.Position
 import Nlhe.Cards.Board
+import Nlhe.Cards.Board.Cards
 import Nlhe.Cards.Board.Sigma
 import Nlhe.Cards.Board.Seq
 import Nlhe.Cards.Board.Permute

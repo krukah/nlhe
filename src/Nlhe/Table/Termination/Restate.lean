@@ -1,4 +1,5 @@
 import Nlhe.Table.Termination.Owes
+import Nlhe.Table.Termination.Owes.Before
 
 /-!
 # Restating the actor
