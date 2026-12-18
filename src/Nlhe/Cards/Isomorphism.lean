@@ -19,10 +19,6 @@ would need six board cards. That is why the representative is the same for the w
 
 namespace Nlhe
 
-namespace Observation
-
-end Observation
-
 /-- A suit-relabeling class of observations, held as its canonical member: the engine's
 `Isomorphism`. -/
 structure
@@ -30,7 +26,7 @@ structure
   where
     private mk ::
     private observation : Observation
-    fixed       : observation.canonical = observation
+    private fixed       : observation.canonical = observation
 
 namespace Isomorphism
 
