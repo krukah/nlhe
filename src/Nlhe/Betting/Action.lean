@@ -9,10 +9,10 @@ post. -/
 inductive
   Action
   where
-  | draw (cards : Hand)
-  | fold
-  | call (chips : Chips)
   | check
+  | fold
+  | draw  (cards : Hand)
+  | call  (chips : Chips)
   | raise (chips : Chips)
   | shove (chips : Chips)
   | blind (chips : Chips)

@@ -59,7 +59,7 @@ def
   :
     Game 2
   :=
-    start 0 #v[buyin, buyin] holes
+    start 0 #v[buyIn, buyIn] holes
 
 /-- The heads-up root under a placeholder deal. Betting never reads the cards. -/
 def

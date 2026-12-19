@@ -14,7 +14,7 @@ macro "chips" : tactic => `(tactic| (
 
 /-- Starting stack: 100bb. -/
 def
-  buyin
+  buyIn
   :
     Chips
   :=

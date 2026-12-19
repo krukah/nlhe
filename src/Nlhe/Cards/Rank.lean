@@ -40,8 +40,20 @@ def
   toFin
   :
     Rank → Fin 13
-  | two => 0 | three => 1 | four => 2 | five => 3 | six => 4 | seven => 5 | eight => 6
-  | nine => 7 | ten => 8 | jack => 9 | queen => 10 | king => 11 | ace => 12
+  | two   => 0
+  | three => 1
+  | four  => 2
+  | five  => 3
+  | six   => 4
+  | seven => 5
+  | eight => 6
+  | nine  => 7
+  | ten   => 8
+  | jack  => 9
+  | queen => 10
+  | king  => 11
+  | ace   => 12
+
 
 /-- The engine's `Rank::from(u8)`, total because the index is in range. -/
 def
@@ -130,8 +142,19 @@ def
   symbol
   :
     Rank → Char
-  | two => '2' | three => '3' | four => '4' | five => '5' | six => '6' | seven => '7'
-  | eight => '8' | nine => '9' | ten => 'T' | jack => 'J' | queen => 'Q' | king => 'K' | ace => 'A'
+  | two   => '2'
+  | three => '3'
+  | four  => '4'
+  | five  => '5'
+  | six   => '6'
+  | seven => '7'
+  | eight => '8'
+  | nine  => '9'
+  | ten   => 'T'
+  | jack  => 'J'
+  | queen => 'Q'
+  | king  => 'K'
+  | ace   => 'A'
 
 def
   parse?

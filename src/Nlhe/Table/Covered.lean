@@ -81,11 +81,11 @@ theorem
     (rootWith holes).Sound
   :=
     by
-    have first := (sound_preblind 0 #v[buyin, buyin] holes).post (by
+    have first := (sound_preblind 0 #v[buyIn, buyIn] holes).post (by
       rw [actor_eq_seat, seat_preblind]
       rfl)
-    have tick : (preblind 0 #v[buyin, buyin] holes).post.ticker = 1 := rfl
-    have untouched : (preblind 0 #v[buyin, buyin] holes).post.isEveryoneTouched = false := by
+    have tick : (preblind 0 #v[buyIn, buyIn] holes).post.ticker = 1 := rfl
+    have untouched : (preblind 0 #v[buyIn, buyIn] holes).post.isEveryoneTouched = false := by
       simp only [isEveryoneTouched, tick]
       split <;> decide
     refine first.post (first.actor ?_)

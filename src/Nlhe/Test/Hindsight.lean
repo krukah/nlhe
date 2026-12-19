@@ -55,7 +55,7 @@ private def
 #guard (default : Field 2).toInt32 = 0
 #guard let f : Field 6 := .new (Live.ofList [0, 3, 4]) 3; f.hero = some 3 ∧ f.count = 3
 -- three-handed: a fold leaves the folder out of the field
-#guard let g : Game 3 := Game.start 0 #v[buyin, buyin, buyin] #v[.placeholder 0, .placeholder 1, .placeholder 2]
+#guard let g : Game 3 := Game.start 0 #v[buyIn, buyIn, buyIn] #v[.placeholder 0, .placeholder 1, .placeholder 2]
   let offset := (g.actorIdx.val + 3 - g.dealer.val) % 3
   (g.act .fold).field.count = 2 ∧ !(g.act .fold).field.live.contains offset
 

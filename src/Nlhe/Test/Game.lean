@@ -27,7 +27,7 @@ private def
   :
     Game 3
   :=
-    Game.start 0 #v[buyin, buyin, buyin] #v[.placeholder 0, .placeholder 1, .placeholder 2]
+    Game.start 0 #v[buyIn, buyIn, buyIn] #v[.placeholder 0, .placeholder 1, .placeholder 2]
 
 private def
   root
