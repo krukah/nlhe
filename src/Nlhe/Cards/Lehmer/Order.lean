@@ -22,6 +22,17 @@ def
     ⟨Lehmer.identity, Nat.factorial_pos k⟩
 
 theorem
+  Order.lt_factorial
+    {h : Hand}
+    (p : Order h.size)
+  :
+    p.1.toNat < h.cards.length.factorial
+  :=
+    by
+    rw [Hand.length_cards]
+    exact p.2
+
+theorem
   perm_arrange
     (h : Hand)
     (p : Order h.size)
@@ -29,9 +40,7 @@ theorem
     (p.1.arrange h).Perm h.cards
   :=
     by
-    have := perm_pick (s := h.cards) (code := p.1.toNat) (by
-      rw [Hand.length_cards]
-      exact p.2)
+    have := perm_pick p.lt_factorial
     rwa [Hand.length_cards] at this
 
 theorem
@@ -48,9 +57,7 @@ theorem
       rw [(perm_arrange h p).length_eq, Hand.length_cards]
       exact small
     rw [toNat, toNat_of len, arrange]
-    have := code_pick (Hand.cards_sorted h) (code := p.1.toNat) (by
-      rw [Hand.length_cards]
-      exact p.2)
+    have := code_pick (Hand.cards_sorted h) p.lt_factorial
     rwa [Hand.length_cards] at this
 
 /-- A sequence of a hand's cards is that hand. -/

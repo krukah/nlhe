@@ -18,6 +18,19 @@ theorem
     have double : 2 ^ (t + r + 2) = 2 * 2 ^ (t + r + 1) := by ring
     omega
 
+/-- A run and the bit below it fill up to the bit above it. -/
+theorem
+  run_add_two_pow
+    (t : Nat)
+    (r : Nat)
+  :
+    run t r + 2 ^ t = 2 ^ (t + r + 1)
+  :=
+    by
+    have below := Nat.pow_le_pow_right (n := 2) (by decide) (show t ≤ t + r + 1 by omega)
+    rw [run_span]
+    omega
+
 theorem
   run_wide
     {B     : Nat}
@@ -29,8 +42,7 @@ theorem
   :=
     by
     by_contra ge
-    have span := run_span t r
-    have base := Nat.two_pow_pos t
+    have span := run_add_two_pow t r
     have below := Nat.pow_le_pow_right (n := 2) (by decide) (show t ≤ t + r by omega)
     have above := Nat.pow_le_pow_right (n := 2) (by decide) (Nat.le_of_not_lt ge)
     simp only [block] at small
@@ -59,9 +71,8 @@ theorem
     block B t r < ripple B t r + (2 ^ r - 1)
   :=
     by
-    have span := run_span t r
+    have span := run_add_two_pow t r
     have base := Nat.two_pow_pos t
-    have below := Nat.pow_le_pow_right (n := 2) (by decide) (show t ≤ t + r by omega)
     simp only [block, ripple]
     omega
 

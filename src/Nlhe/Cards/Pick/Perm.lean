@@ -64,13 +64,13 @@ private theorem
     {n     : Nat}
     (h     : s.length = n + 1)
     {code  : Nat}
-    (small : code < (n + 1).factorial)
+    (small : code < s.length.factorial)
   :
     code / n.factorial < s.length
   :=
     by
     rw [h, Nat.div_lt_iff_lt_mul (Nat.factorial_pos _)]
-    rwa [Nat.factorial_succ] at small
+    rwa [h, Nat.factorial_succ] at small
 
 private theorem
   length_eraseIdx_div
@@ -78,7 +78,7 @@ private theorem
     {n     : Nat}
     (h     : s.length = n + 1)
     {code  : Nat}
-    (small : code < (n + 1).factorial)
+    (small : code < s.length.factorial)
   :
     (s.eraseIdx (code / n.factorial)).length = n
   :=
@@ -99,10 +99,9 @@ theorem
     induction h : s.length generalizing s code with
     | zero => simp_all [pick]
     | succ n ih =>
-      rw [h] at small
       have lt := div_lt_length h small
-      have len := length_eraseIdx_div h small
       simp only [pick, List.getElem?_eq_getElem lt]
+      have len := length_eraseIdx_div h small
       refine List.Perm.trans (List.Perm.cons _ (ih ?_ len)) (List.getElem_cons_eraseIdx_perm lt)
       rw [len]
       exact Nat.mod_lt _ (Nat.factorial_pos _)
@@ -121,7 +120,6 @@ theorem
     induction h : s.length generalizing s code with
     | zero => simp_all [pick, Lehmer.code]
     | succ n ih =>
-      rw [h] at small
       have lt := div_lt_length h small
       have len := length_eraseIdx_div h small
       have mod : code % n.factorial < (s.eraseIdx (code / n.factorial)).length.factorial := by
