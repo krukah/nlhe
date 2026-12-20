@@ -1,6 +1,6 @@
 import Mccfr.Compute.Update
-import Mccfr.Compute.Walks
-import Mccfr.Extensive.Solve
+import Mccfr.Compute.TraversalCasts
+import Mccfr.Extensive.CfrVanilla
 namespace Compute
 
 variable
@@ -16,8 +16,8 @@ variable
 
 /-- The rational values CFR feeds each infoset, cast, are the game's. -/
 theorem
-  casts_flow
-    {past     : Past I}
+  casts_counterfactualTable
+    {past     : InfosetPast I}
     (lawful   : rules.Lawful past)
     (tree     : Tree I E P)
     {policy   : Compute.Table I E}
@@ -25,75 +25,75 @@ theorem
     (plays    : Casts policy.get fun info => (strategy info).density)
   :
     Casts
-      (flow rules tree policy).get
+      (counterfactualTable rules tree policy).get
       fun info => tree.game.counterfactual strategy (Info.player info) 1 info
   :=
     by
     intro info edge
     rw [
-      flow,
+      counterfactualTable,
       lawful.get_tabulate _ info edge,
-      pick_walks,
+      pick_traversals,
       lawful.player info,
-      walks lawful plays info (Info.player info) tree 1 edge,
+      traversalCasts lawful plays info (Info.player info) tree 1 edge,
       Rat.cast_one
     ]
 
 /-- One rational epoch, cast, is one epoch of the cast memory. -/
 theorem
-  casts_step
+  casts_cfrVanillaStep
     (lawful : rules.Lawful extensive.past)
     (same   : tree.game = extensive.game)
     {memory : Compute.Memory I E}
     {real   : _root_.Memory I}
     (casts  : memory.Casts real)
   :
-    (step rules tree memory).Casts (extensive.step real)
+    (cfrVanillaStep rules tree memory).Casts (extensive.cfrVanillaStep real)
   :=
     by
-    have plays := casts_current lawful casts.regret
-    have worth := casts_flow lawful tree plays
+    have plays := casts_matching lawful casts.regret
+    have worth := casts_counterfactualTable lawful tree plays
     rw [same] at worth
     exact casts_update lawful casts plays worth
 
 /-- The rational iterate, cast, is the library's: exact vanilla CFR [Zinkevich et al. 2007] over the rationals
-computes `Extensive.solve`, on any game whose rational rules are lawful and whose rational tree stands for it. -/
+computes `Extensive.cfrVanilla`, on any game whose rational rules are lawful and whose rational tree stands for it. -/
 theorem
-  casts_solve
+  casts_cfrVanilla
     (lawful : rules.Lawful extensive.past)
     (same   : tree.game = extensive.game)
     (epochs : ℕ)
   :
-    (solve rules tree epochs).Casts (extensive.solve epochs)
+    (cfrVanilla rules tree epochs).Casts (extensive.cfrVanilla epochs)
   :=
-    Nat.rec ⟨fun _ _ => Rat.cast_zero, fun _ _ => Rat.cast_zero⟩ (fun _ => casts_step lawful same) epochs
+    Nat.rec ⟨fun _ _ => Rat.cast_zero, fun _ _ => Rat.cast_zero⟩ (fun _ => casts_cfrVanillaStep lawful same) epochs
 
 /-- The rational average strategy, cast, is the library's average strategy. -/
 theorem
-  casts_average_solve
+  casts_averageStrategy_cfrVanilla
     (lawful : rules.Lawful extensive.past)
     (same   : tree.game = extensive.game)
     (epochs : ℕ)
   :
     Casts
-      ((solve rules tree epochs).average rules).get
-      fun info => ((extensive.solve epochs).average info).density
+      ((cfrVanilla rules tree epochs).averageStrategy rules).get
+      fun info => ((extensive.cfrVanilla epochs).averageStrategy info).density
   :=
-    casts_current lawful (casts_solve lawful same epochs).weight
+    casts_matching lawful (casts_cfrVanilla lawful same epochs).weight
 
 /-- The rational value of the rational average strategy, cast, is the game's value under the library's. -/
 theorem
-  cast_value_average
+  cast_value_averageStrategy
     (lawful : rules.Lawful extensive.past)
     (same   : tree.game = extensive.game)
     (epochs : ℕ)
     (player : P)
   :
-    ((tree.value rules ((solve rules tree epochs).average rules).get player : ℚ) : ℝ) =
-    extensive.game.value (extensive.solve epochs).average player
+    ((tree.value rules ((cfrVanilla rules tree epochs).averageStrategy rules).get player : ℚ) : ℝ) =
+    extensive.game.value (extensive.cfrVanilla epochs).averageStrategy player
   :=
     by
     rw [← same]
-    exact cast_value lawful (casts_average_solve lawful same epochs) player tree
+    exact cast_value lawful (casts_averageStrategy_cfrVanilla lawful same epochs) player tree
 
 end Compute

@@ -1,4 +1,4 @@
-import Mccfr.Compute.Solve
+import Mccfr.Compute.CfrVanilla
 import Mccfr.Normal.Reward.Game
 import Mccfr.Example.RockPaperScissors.Weighted
 import Compute.RockPaperScissors
@@ -107,33 +107,33 @@ theorem
     ]
 
 /-- What `lake exe rps` computes is the library's CFR [Zinkevich et al. 2007] on weighted rock-paper-scissors: the
-rational memory after any number of epochs, cast to the reals, is `Normal.Reward.extensive`'s `solve`, in regret and
-in weight, at every throw of both turns. -/
+rational memory after any number of epochs, cast to the reals, is `Normal.Reward.extensive`'s `cfrVanilla`, in regret
+and in weight, at every throw of both turns. -/
 theorem
-  cast_solve
+  cast_cfrVanilla
     (epochs : ℕ)
     (turn   : Normal.Turn (Fin 3) (Fin 3))
     (edge   : Menu turn)
   :
-    (((solve rules (tree weighted) epochs).regret.get turn edge.1 : ℚ) : ℝ) =
-    (Example.RockPaperScissors.Weighted.reward.extensive.solve epochs).regret turn edge ∧
-    (((solve rules (tree weighted) epochs).weight.get turn edge.1 : ℚ) : ℝ) =
-    (Example.RockPaperScissors.Weighted.reward.extensive.solve epochs).weight turn edge
+    (((cfrVanilla rules (tree weighted) epochs).regret.get turn edge.1 : ℚ) : ℝ) =
+    (Example.RockPaperScissors.Weighted.reward.extensive.cfrVanilla epochs).regret turn edge ∧
+    (((cfrVanilla rules (tree weighted) epochs).weight.get turn edge.1 : ℚ) : ℝ) =
+    (Example.RockPaperScissors.Weighted.reward.extensive.cfrVanilla epochs).weight turn edge
   :=
-    ⟨(casts_solve (lawful _) game_weighted epochs).regret turn edge,
-     (casts_solve (lawful _) game_weighted epochs).weight turn edge⟩
+    ⟨(casts_cfrVanilla (lawful _) game_weighted epochs).regret turn edge,
+     (casts_cfrVanilla (lawful _) game_weighted epochs).weight turn edge⟩
 
 /-- The average strategy `lake exe rps` reports on is the library's average strategy. -/
 theorem
-  cast_average
+  cast_averageStrategy
     (epochs : ℕ)
     (turn   : Normal.Turn (Fin 3) (Fin 3))
     (edge   : Menu turn)
   :
-    ((((solve rules (tree weighted) epochs).average rules).get turn edge.1 : ℚ) : ℝ) =
-    ((Example.RockPaperScissors.Weighted.reward.extensive.solve epochs).average turn).density edge
+    ((((cfrVanilla rules (tree weighted) epochs).averageStrategy rules).get turn edge.1 : ℚ) : ℝ) =
+    ((Example.RockPaperScissors.Weighted.reward.extensive.cfrVanilla epochs).averageStrategy turn).density edge
   :=
-    casts_average_solve (lawful _) game_weighted epochs turn edge
+    casts_averageStrategy_cfrVanilla (lawful _) game_weighted epochs turn edge
 
 /-- The value `lake exe rps` prints is the game's value under the library's average strategy. -/
 theorem
@@ -141,11 +141,12 @@ theorem
     (epochs : ℕ)
     (player : Normal.Turn (Fin 3) (Fin 3))
   :
-    (((tree weighted).value rules ((solve rules (tree weighted) epochs).average rules).get player : ℚ) : ℝ) =
+    (((tree weighted).value rules
+      ((cfrVanilla rules (tree weighted) epochs).averageStrategy rules).get player : ℚ) : ℝ) =
     Example.RockPaperScissors.Weighted.reward.extensive.game.value
-      (Example.RockPaperScissors.Weighted.reward.extensive.solve epochs).average
+      (Example.RockPaperScissors.Weighted.reward.extensive.cfrVanilla epochs).averageStrategy
       player
   :=
-    cast_value_average (lawful _) game_weighted epochs player
+    cast_value_averageStrategy (lawful _) game_weighted epochs player
 
 end Compute.RockPaperScissors

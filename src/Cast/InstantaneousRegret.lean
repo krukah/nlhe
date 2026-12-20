@@ -1,5 +1,5 @@
 import Mccfr.Compute.Lists
-import Mccfr.Regret.Gain
+import Mccfr.Regret.InstantaneousRegret
 namespace Compute
 
 variable
@@ -9,9 +9,9 @@ variable
   {list : List E}
   {code : X → E}
 
-/-- A rational gain, cast, is the gain of the cast values under the cast policy. -/
+/-- A rational instantaneous regret, cast, is the instantaneous regret of the cast values under the cast policy. -/
 theorem
-  cast_gain
+  cast_instantaneousRegret
     (lists   : Lists list code)
     (policy  : Simplex X)
     (plan    : E → ℚ)
@@ -21,12 +21,12 @@ theorem
     (worth   : ∀ x, (values (code x) : ℝ) = weights x)
     (x       : X)
   :
-    ((gain list plan values (code x) : ℚ) : ℝ) = Regret.gain policy weights x
+    ((instantaneousRegret list plan values (code x) : ℚ) : ℝ) = Regret.instantaneousRegret policy weights x
   :=
     by
     simp [
-      gain,
-      Regret.gain_apply,
+      instantaneousRegret,
+      Regret.instantaneousRegret_apply,
       cast_sum lists,
       dotProduct,
       plays,

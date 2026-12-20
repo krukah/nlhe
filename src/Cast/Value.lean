@@ -14,7 +14,7 @@ variable
 theorem
   cast_value
     {rules    : Rules I E P}
-    {past     : Past I}
+    {past     : InfosetPast I}
     {policy   : I → E → ℚ}
     {strategy : Strategy I}
     (lawful   : rules.Lawful past)

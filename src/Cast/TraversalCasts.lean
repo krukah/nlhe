@@ -1,5 +1,5 @@
 import Mccfr.Compute.Value
-import Mccfr.Compute.Walk
+import Mccfr.Compute.Traverse
 import Mccfr.Game.Counterfactual
 namespace Compute
 
@@ -11,15 +11,15 @@ variable
   [Info I E P]
   [DecidableEq E]
   {rules    : Rules I E P}
-  {past     : Past I}
+  {past     : InfosetPast I}
   {policy   : I → E → ℚ}
   {strategy : Strategy I}
   {info     : I}
 
-/-- Below `tree`, the rational walk's counterfactual values at `info`, cast, are its game's, whatever the others'
+/-- Below `tree`, the rational traversal's counterfactual values at `info`, cast, are its game's, whatever the others'
 reach. -/
 abbrev
-  Tree.Walks
+  Tree.TraversalCasts
     (rules    : Rules I E P)
     (policy   : I → E → ℚ)
     (strategy : Strategy I)
@@ -30,25 +30,25 @@ abbrev
     Prop
   :=
     ∀ (reach : ℚ) (edge : Menu info),
-    (((tree.walk rules policy player reach).counterfactual info edge.1 : ℚ) : ℝ) =
+    (((tree.traverse rules policy player reach).counterfactual info edge.1 : ℚ) : ℝ) =
     tree.game.counterfactual strategy player (reach : ℝ) info edge
 
-/-- The rational walk's counterfactual values, cast, are the game's. -/
+/-- The rational traversal's counterfactual values, cast, are the game's. -/
 theorem
-  walks
+  traversalCasts
     (lawful : rules.Lawful past)
     (plays  : Casts policy fun info => (strategy info).density)
     (info   : I)
     (player : P)
     (tree   : Tree I E P)
   :
-    tree.Walks rules policy strategy info player
+    tree.TraversalCasts rules policy strategy info player
   :=
     Tree.rec
       (fun _ _ _ => Rat.cast_zero)
       (fun _ _ previous _ _ => by
         simp [
-          counterfactual_walk_roll,
+          counterfactual_traverse_roll,
           Tree.game,
           Game.gather_roll,
           cast_sum lawful.edges,
@@ -56,11 +56,11 @@ theorem
           cast_matching lawful.edges
         ])
       (fun node _ previous _ _ => by
-        by_cases myturn : Info.player node = player
-        · obtain rfl := myturn
+        by_cases infosetsOf : Info.player node = player
+        · obtain rfl := infosetsOf
           by_cases same : info = node
           · obtain rfl := same
-            rw [counterfactual_walk_mine _ (lawful.player info)]
+            rw [counterfactual_traverse_mine _ (lawful.player info)]
             simp [
               Tree.game,
               Game.gather_self,
@@ -71,7 +71,7 @@ theorem
               cast_value lawful plays
             ]
           · simp [
-              counterfactual_walk_mine _ (lawful.player _),
+              counterfactual_traverse_mine _ (lawful.player _),
               Ne.symm same,
               Tree.game,
               Game.gather_mine same,
@@ -79,9 +79,9 @@ theorem
               previous
             ]
         · simp [
-            counterfactual_walk_them _ ((lawful.player node).trans_ne myturn),
+            counterfactual_traverse_them _ ((lawful.player node).trans_ne infosetsOf),
             Tree.game,
-            Game.gather_them myturn,
+            Game.gather_them infosetsOf,
             cast_sum (lawful.menus _),
             previous,
             plays node

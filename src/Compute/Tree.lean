@@ -22,9 +22,9 @@ def Tree.value (rules : Rules I E P) (policy : I → E → ℚ) (player : P) : T
 /-- Terms gathered by infoset: each entry an infoset and terms at its edges. -/
 abbrev Terms (I E : Type) := List (I × List (E × ℚ))
 
-/-- One walk's harvest for a player: the value of the tree walked, and, gathered by infoset, a term per edge of each of
-the player's nodes, the others' reach times what the edge leads to. -/
-structure Walk (I E : Type) where
+/-- One traversal's harvest for a player: the value of the tree traversed, and, gathered by infoset, a term per edge of
+each of the player's nodes, the others' reach times what the edge leads to. -/
+structure Traversal (I E : Type) where
   value : ℚ
   terms : Terms I E
 
@@ -41,25 +41,25 @@ def gather (info : I) (row : List (E × ℚ)) : Terms I E → Terms I E
 def merge (terms more : Terms I E) : Terms I E :=
   more.foldl (fun gathered entry => gather entry.1 entry.2 gathered) terms
 
-/-- An infoset's counterfactual value at an edge: the walk's terms there, summed. -/
-def Walk.counterfactual (walk : Walk I E) (info : I) (edge : E) : ℚ :=
-  tally walk.terms info edge
+/-- An infoset's counterfactual value at an edge: the traversal's terms there, summed. -/
+def Traversal.counterfactual (traversal : Traversal I E) (info : I) (edge : E) : ℚ :=
+  tally traversal.terms info edge
 
 /-- One pass for `player`, weighting each node by the others' reach: the value below, and every counterfactual
 term of `player`'s nodes below. -/
-def Tree.walk (rules : Rules I E P) (policy : I → E → ℚ) (player : P) : ℚ → Tree I E P → Walk I E
+def Tree.traverse (rules : Rules I E P) (policy : I → E → ℚ) (player : P) : ℚ → Tree I E P → Traversal I E
   | _,     leaf reward     => ⟨reward player, []⟩
   | reach, roll odds child =>
-    let below := rules.edges.map fun e => (e, (child e).walk rules policy player (reach * matching rules.edges odds e))
+    let below := rules.edges.map fun e => (e, (child e).traverse rules policy player (reach * matching rules.edges odds e))
     ⟨sum below fun b => matching rules.edges odds b.1 * b.2.value, below.foldl (fun t b => merge t b.2.terms) []⟩
   | reach, move node child =>
     if rules.player node = player
     then
-      let below := (rules.menu node).map fun e => (e, (child e).walk rules policy player reach)
+      let below := (rules.menu node).map fun e => (e, (child e).traverse rules policy player reach)
       ⟨sum below fun b => policy node b.1 * b.2.value,
         gather node (below.map fun b => (b.1, reach * b.2.value)) (below.foldl (fun t b => merge t b.2.terms) [])⟩
     else
-      let below := (rules.menu node).map fun e => (e, (child e).walk rules policy player (reach * policy node e))
+      let below := (rules.menu node).map fun e => (e, (child e).traverse rules policy player (reach * policy node e))
       ⟨sum below fun b => policy node b.1 * b.2.value, below.foldl (fun t b => merge t b.2.terms) []⟩
 
 end Compute

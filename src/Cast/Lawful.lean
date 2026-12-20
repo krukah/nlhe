@@ -1,5 +1,5 @@
 import Mccfr.Compute.Lists
-import Mccfr.Past
+import Mccfr.InfosetPast
 import Mccfr.Table
 namespace Compute
 
@@ -9,12 +9,12 @@ variable
   {P : Type}
   [Info I E P]
 
-/-- The lists a rational walk folds over are the library's: every infoset, every edge once, each menu once, the
+/-- The lists a rational traversal folds over are the library's: every infoset, every edge once, each menu once, the
 same player and the same past at each infoset. -/
 structure
   Rules.Lawful
     (rules : Rules I E P)
-    (past  : Past I)
+    (past  : InfosetPast I)
   :
     Prop
   where
@@ -29,7 +29,7 @@ theorem
   Rules.Lawful.get_tabulate
     [DecidableEq E]
     {rules  : Rules I E P}
-    {past   : Past I}
+    {past   : InfosetPast I}
     (lawful : rules.Lawful past)
     (entry  : I → E → ℚ)
     (info   : I)

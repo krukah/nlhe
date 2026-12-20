@@ -20,7 +20,7 @@ noncomputable def
   :=
     match tree with
     | leaf reward     => .leaf fun player => (reward player : ℝ)
-    | roll odds child => .roll (Regret.current fun e => (odds e : ℝ)) fun e => (child e).game
+    | roll odds child => .roll (Regret.matching fun e => (odds e : ℝ)) fun e => (child e).game
     | move info child => .move info fun a => (child a.1).game
 
 end Compute
