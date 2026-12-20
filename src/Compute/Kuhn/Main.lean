@@ -4,8 +4,8 @@ import Compute.Report
 open Compute
 
 /-- Kuhn poker: rewards within two chips (`Example.Kuhn.bounded`), worth `-1/18` to the first player.
-`Example.Kuhn.isNash_average` proves the bound as `48 * √(2 * epochs) / epochs`; the memory, average strategy and
-value are the library's, cast: `Compute.Kuhn.cast_solve`, `cast_average`, `cast_value`. -/
+`Example.Kuhn.isNash_averageStrategy` proves the bound as `48 * √(2 * epochs) / epochs`; the memory, average strategy and
+value are the library's, cast: `Compute.Kuhn.cast_cfrVanilla`, `cast_averageStrategy`, `cast_value`. -/
 def
   kuhn
   :

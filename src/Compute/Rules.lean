@@ -6,7 +6,8 @@ namespace Compute
 
 local notation "ℚ" => Rat
 
-/-- What the walk needs to know of the infosets `I`, the edges `E` and the players `P`, as lists it can fold over. -/
+/-- What the traversal needs to know of the infosets `I`, the edges `E` and the players `P`, as lists it can fold
+over. -/
 structure Rules (I E P : Type) where
   /-- Every infoset. -/
   infos   : List I
@@ -45,11 +46,11 @@ def matching (menu : List E) (regret : E → ℚ) (edge : E) : ℚ :=
   else max (regret edge) 0 / sum menu (fun e => max (regret e) 0)
 
 /-- Regret matching at every infoset of a table. -/
-def Table.current (rules : Rules I E P) (table : Table I E) : Table I E :=
-  rules.tabulate fun info => matching (rules.menu info) (table.get info)
+def Table.matching (rules : Rules I E P) (table : Table I E) : Table I E :=
+  rules.tabulate fun info => Compute.matching (rules.menu info) (table.get info)
 
-/-- An edge's gain: its value over the policy's expected value. -/
-def gain (menu : List E) (policy : E → ℚ) (values : E → ℚ) (edge : E) : ℚ :=
+/-- An edge's instantaneous regret: its value over the policy's expected value. -/
+def instantaneousRegret (menu : List E) (policy : E → ℚ) (values : E → ℚ) (edge : E) : ℚ :=
   values edge - sum menu fun e => policy e * values e
 
 /-- The probability that `policy` makes every choice in a history. -/

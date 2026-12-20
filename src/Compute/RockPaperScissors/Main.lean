@@ -20,7 +20,7 @@ def
 /-- Weighted rock-paper-scissors: a win involving scissors pays two, so rewards lie within two; worth `0`. Its only
 Nash equilibrium is rock and paper two times in five each, scissors one time in five
 (`Example.RockPaperScissors.Weighted.isNash_iff`). The memory, average strategy and value are the library's, cast:
-`Compute.RockPaperScissors.cast_solve`, `cast_average`, `cast_value`. -/
+`Compute.RockPaperScissors.cast_cfrVanilla`, `cast_averageStrategy`, `cast_value`. -/
 def
   weightedRockPaperScissors
   :

@@ -1,4 +1,4 @@
-import Mccfr.Compute.Solve
+import Mccfr.Compute.CfrVanilla
 import Mccfr.Example.Leduc.Recall
 import Compute.Leduc
 namespace Compute.Leduc
@@ -80,20 +80,20 @@ theorem
 
 /-- The first card's odds are odds already. -/
 theorem
-  current_first
+  matching_first
   :
-    Regret.current (fun edge => (first edge : ℝ)) = Example.Leduc.first
+    Regret.matching (fun edge => (first edge : ℝ)) = Example.Leduc.first
   :=
-    (congrArg Regret.current (funext (Sum.rec (fun _ => by simp [first, Example.Leduc.first])
-      fun _ => by simp [first, Example.Leduc.first]))).trans (Regret.current_density _)
+    (congrArg Regret.matching (funext (Sum.rec (fun _ => by simp [first, Example.Leduc.first])
+      fun _ => by simp [first, Example.Leduc.first]))).trans (Regret.matching_density _)
 
 /-- The odds of a later card are odds already: five cards are left after one hole card, four after two. -/
 theorem
-  current_deal
+  matching_deal
     (mine : Example.Leduc.Card)
     (hers : Example.Leduc.Card)
   :
-    Regret.current (fun edge => (deal mine hers edge : ℝ)) = Example.Leduc.deal mine hers
+    Regret.matching (fun edge => (deal mine hers edge : ℝ)) = Example.Leduc.deal mine hers
   :=
     by
     have left :
@@ -101,7 +101,7 @@ theorem
           (Finset.univ.filter fun left : Example.Leduc.Card => left ≠ mine ∧ left ≠ hers).card =
           if mine = hers then 5 else 4 :=
       by decide
-    refine (congrArg Regret.current (funext (Sum.rec (fun card => ?_) fun _ => ?_))).trans (Regret.current_density _)
+    refine (congrArg Regret.matching (funext (Sum.rec (fun card => ?_) fun _ => ?_))).trans (Regret.matching_density _)
     · simp [
         deal,
         Example.Leduc.deal,
@@ -174,8 +174,8 @@ theorem
       cast_paid,
       Tree.game,
       game_elim,
-      current_first,
-      current_deal,
+      matching_first,
+      matching_deal,
       Example.Leduc.extensive,
       Example.Leduc.game,
       Example.Leduc.hand,
@@ -187,31 +187,32 @@ theorem
 
 /-- What `lake exe leduc` computes is the library's CFR [Zinkevich et al. 2007] on Leduc hold'em
 [Southey et al. 2005]: the rational memory after any number of epochs, cast to the reals, is
-`Example.Leduc.extensive.solve`, in regret and in weight, at every action of every infoset. -/
+`Example.Leduc.extensive.cfrVanilla`, in regret and in weight, at every action of every infoset. -/
 theorem
-  cast_solve
+  cast_cfrVanilla
     (epochs : ℕ)
     (spot   : Example.Leduc.Spot)
     (edge   : Menu spot)
   :
-    (((solve rules tree epochs).regret.get spot edge.1 : ℚ) : ℝ) =
-    (Example.Leduc.extensive.solve epochs).regret spot edge ∧
-    (((solve rules tree epochs).weight.get spot edge.1 : ℚ) : ℝ) =
-    (Example.Leduc.extensive.solve epochs).weight spot edge
+    (((cfrVanilla rules tree epochs).regret.get spot edge.1 : ℚ) : ℝ) =
+    (Example.Leduc.extensive.cfrVanilla epochs).regret spot edge ∧
+    (((cfrVanilla rules tree epochs).weight.get spot edge.1 : ℚ) : ℝ) =
+    (Example.Leduc.extensive.cfrVanilla epochs).weight spot edge
   :=
-    ⟨(casts_solve lawful game_tree epochs).regret spot edge, (casts_solve lawful game_tree epochs).weight spot edge⟩
+    ⟨(casts_cfrVanilla lawful game_tree epochs).regret spot edge,
+     (casts_cfrVanilla lawful game_tree epochs).weight spot edge⟩
 
 /-- The average strategy `lake exe leduc` reports on is the library's average strategy. -/
 theorem
-  cast_average
+  cast_averageStrategy
     (epochs : ℕ)
     (spot   : Example.Leduc.Spot)
     (edge   : Menu spot)
   :
-    ((((solve rules tree epochs).average rules).get spot edge.1 : ℚ) : ℝ) =
-    ((Example.Leduc.extensive.solve epochs).average spot).density edge
+    ((((cfrVanilla rules tree epochs).averageStrategy rules).get spot edge.1 : ℚ) : ℝ) =
+    ((Example.Leduc.extensive.cfrVanilla epochs).averageStrategy spot).density edge
   :=
-    casts_average_solve lawful game_tree epochs spot edge
+    casts_averageStrategy_cfrVanilla lawful game_tree epochs spot edge
 
 /-- The value `lake exe leduc` prints is Leduc hold'em's value under the library's average strategy. -/
 theorem
@@ -219,9 +220,9 @@ theorem
     (epochs : ℕ)
     (player : Fin 2)
   :
-    ((tree.value rules ((solve rules tree epochs).average rules).get player : ℚ) : ℝ) =
-    Example.Leduc.extensive.game.value (Example.Leduc.extensive.solve epochs).average player
+    ((tree.value rules ((cfrVanilla rules tree epochs).averageStrategy rules).get player : ℚ) : ℝ) =
+    Example.Leduc.extensive.game.value (Example.Leduc.extensive.cfrVanilla epochs).averageStrategy player
   :=
-    cast_value_average lawful game_tree epochs player
+    cast_value_averageStrategy lawful game_tree epochs player
 
 end Compute.Leduc

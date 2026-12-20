@@ -1,5 +1,5 @@
 import Mccfr.Compute.Lists
-import Mccfr.Regret.Current
+import Mccfr.Regret.Matching
 namespace Compute
 
 variable
@@ -43,13 +43,13 @@ theorem
     (x      : X)
   :
     ((matching list regret (code x) : ℚ) : ℝ) =
-    (Regret.current fun x => (regret (code x) : ℝ)).density x
+    (Regret.matching fun x => (regret (code x) : ℝ)).density x
   :=
     by
     have dies := sum_positive_eq_zero_iff lists regret
     rw [
       matching,
-      Regret.current
+      Regret.matching
     ]
     by_cases nonzero : (fun x => (regret (code x) : ℝ))⁺ ≠ 0
     · rw [

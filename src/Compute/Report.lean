@@ -53,7 +53,7 @@ structure Spec (I E P : Type) where
 
 variable {I E P : Type} [DecidableEq I] [DecidableEq E] [DecidableEq P]
 
-/-- The bound of `Extensive.isNash_average`, `regretBound / epochs`: every infoset's `2 * bound * √(|menu| * epochs)`,
+/-- The bound of `Extensive.isNash_averageStrategy`, `summedBlackwell / epochs`: every infoset's `2 * bound * √(|menu| * epochs)`,
 summed and divided by `epochs`. Each root is taken to six decimal places from below, so this is at most the bound. -/
 def Spec.limit (spec : Spec I E P) (epochs : Nat) : ℚ :=
   (sum spec.rules.infos fun info =>
@@ -63,8 +63,8 @@ def Spec.limit (spec : Spec I E P) (epochs : Nat) : ℚ :=
 /-- Run vanilla CFR for `epochs` epochs and report on its average strategy. The exploitability is the best pure
 deviation's gain, which no theorem yet ties to `Extensive.exploit`. -/
 def Spec.report (spec : Spec I E P) (epochs : Nat) (exact : Bool) : IO Bool := do
-  let memory  := solve spec.rules spec.tree epochs
-  let average := memory.average spec.rules
+  let memory  := cfrVanilla spec.rules spec.tree epochs
+  let average := memory.averageStrategy spec.rules
   let exploit := exploit spec.rules spec.tree average.get
   let value   := spec.tree.value spec.rules average.get spec.first
   let limit   := spec.limit epochs

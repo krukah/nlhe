@@ -1,8 +1,8 @@
-import Mccfr.Compute.Gain
+import Mccfr.Compute.InstantaneousRegret
 import Mccfr.Compute.Matching
 import Mccfr.Compute.Reach
 import Mccfr.Memory.Update
-import Compute.Solve
+import Compute.CfrVanilla
 namespace Compute
 
 variable
@@ -26,41 +26,41 @@ structure
 
 /-- Rational regret matching at every infoset, cast, is regret matching on the cast table. -/
 theorem
-  casts_current
-    {past   : Past I}
+  casts_matching
+    {past   : InfosetPast I}
     (lawful : rules.Lawful past)
     {table  : Compute.Table I E}
     {real   : _root_.Table I}
     (casts  : Casts table.get real)
   :
     Casts
-      (table.current rules).get
-      fun info => (Regret.current (real info)).density
+      (table.matching rules).get
+      fun info => (Regret.matching (real info)).density
   :=
     by
     intro info edge
     rw [
-      Table.current,
+      Table.matching,
       lawful.get_tabulate _ info edge,
       cast_matching (lawful.menus info) (table.get info) edge
     ]
-    exact congrArg (fun regret => (Regret.current regret).density edge) (funext (casts info))
+    exact congrArg (fun regret => (Regret.matching regret).density edge) (funext (casts info))
 
 /-- A rational update, cast, is the update of the cast memory. -/
 theorem
   casts_update
-    {past   : Past I}
+    {past   : InfosetPast I}
     (lawful : rules.Lawful past)
     {memory : Compute.Memory I E}
     {real   : _root_.Memory I}
     (casts  : memory.Casts real)
     {policy : Compute.Table I E}
     {values : Compute.Table I E}
-    {flow   : _root_.Table I}
-    (plays  : Casts policy.get fun info => (real.current info).density)
-    (worth  : Casts values.get flow)
+    {table  : _root_.Table I}
+    (plays  : Casts policy.get fun info => (real.currentStrategy info).density)
+    (worth  : Casts values.get table)
   :
-    (memory.update rules policy values).Casts (real.update flow past)
+    (memory.update rules policy values).Casts (real.update table past)
   where
     regret := fun info edge => by
       simp only [Memory.update]
@@ -68,7 +68,8 @@ theorem
         lawful.get_tabulate _ info edge,
         Rat.cast_add,
         casts.regret info edge,
-        cast_gain (lawful.menus info) (real.current info) _ _ (flow info) (plays info) (worth info) edge
+        cast_instantaneousRegret (lawful.menus info) (real.currentStrategy info) _ _ (table info) (plays info)
+          (worth info) edge
       ]
       rfl
     weight := fun info edge => by
