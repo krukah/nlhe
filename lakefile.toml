@@ -18,11 +18,18 @@ weak.linter.style.whitespace = false
 weak.linter.style.longLine.maxLineLength = 120
 maxSynthPendingDepth = 3
 
-# The theory: `Mccfr` (and, through it, Mathlib) and the house linters `Style`.
+# The theory: `Mccfr` and, through it, Mathlib.
 [[require]]
 name = "mccfr"
 git = "https://github.com/krukah/mccfr.git"
-rev = "master"
+rev = "shared-style"
+
+# The house-style linters (github:krukah/lint, lean/). Every module that imports `Style` is linted.
+[[require]]
+name = "style"
+git = "https://github.com/krukah/lint.git"
+subDir = "lean"
+rev = "main"
 
 # Exact CFR over the rationals, for running: no Mathlib, no reals.
 [[lean_lib]]
@@ -33,7 +40,7 @@ leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak
 # What `Compute` computes, cast to the reals, is `Mccfr`'s CFR.
 [[lean_lib]]
 name = "Cast"
-# `Cast/` holds namespace `Compute`; `Style.long` lists only `mccfr`'s modules.
+# `Cast/` holds namespace `Compute`, against its path; length stays off until `weak.linter.length.long` lists its long files.
 leanOptions = { weak.linter.header = false, weak.linter.length = false }
 
 # No-Limit Hold'em game logic over Mathlib's models, outside the house linters.
