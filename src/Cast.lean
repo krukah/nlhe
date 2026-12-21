@@ -1,3 +1,3 @@
-import Mccfr.Compute.Kuhn
-import Mccfr.Compute.Leduc
-import Mccfr.Compute.RockPaperScissors
+import Cast.Kuhn
+import Cast.Leduc
+import Cast.RockPaperScissors

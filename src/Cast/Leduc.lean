@@ -1,4 +1,4 @@
-import Mccfr.Compute.CfrVanilla
+import Cast.CfrVanilla
 import Mccfr.Example.Leduc.Recall
 import Compute.Leduc
 namespace Compute.Leduc

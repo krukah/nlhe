@@ -1,5 +1,5 @@
-import Mccfr.Compute.Game
-import Mccfr.Compute.Lawful
+import Cast.Game
+import Cast.Lawful
 import Mccfr.Game.Value
 namespace Compute
 

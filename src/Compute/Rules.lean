@@ -1,5 +1,5 @@
 /-!
-Exact vanilla CFR over the rationals, for running: no Mathlib, no reals. `Mccfr/Compute/` proves that what this
+Exact vanilla CFR over the rationals, for running: no Mathlib, no reals. `Cast/` proves that what this
 computes, cast to the reals, is the library's CFR.
 -/
 namespace Compute

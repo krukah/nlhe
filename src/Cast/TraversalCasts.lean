@@ -1,5 +1,5 @@
-import Mccfr.Compute.Value
-import Mccfr.Compute.Traverse
+import Cast.Value
+import Cast.Traverse
 import Mccfr.Game.Counterfactual
 namespace Compute
 

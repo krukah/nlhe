@@ -1,4 +1,4 @@
-import Mccfr.Compute.CfrVanilla
+import Cast.CfrVanilla
 import Mccfr.Example.Kuhn.Recall
 import Compute.Kuhn
 namespace Compute.Kuhn

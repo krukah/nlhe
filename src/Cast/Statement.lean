@@ -1,4 +1,4 @@
-import Mccfr.Compute.CfrVanilla
+import Cast.CfrVanilla
 
 namespace Compute
 

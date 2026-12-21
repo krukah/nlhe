@@ -1,0 +1,71 @@
+name = "nlhe"
+version = "0.1.0"
+description = "Implementations over krukah/mccfr: exact CFR over the rationals, its cast proofs, and No-Limit Hold'em"
+keywords = ["math", "game-theory", "cfr", "poker"]
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+readmeFile = "README.md"
+defaultTargets = ["Compute", "Cast", "Nlhe", "Axioms"]
+allowNonModules = true
+srcDir = "src"
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+weak.linter.style.whitespace = false
+weak.linter.style.longLine.maxLineLength = 120
+maxSynthPendingDepth = 3
+
+# The theory: `Mccfr` (and, through it, Mathlib) and the house linters `Style`.
+[[require]]
+name = "mccfr"
+git = "https://github.com/krukah/mccfr.git"
+rev = "master"
+
+# Exact CFR over the rationals, for running: no Mathlib, no reals.
+[[lean_lib]]
+name = "Compute"
+globs = ["Compute.+"] # the executables' `Main` modules too; `lake exe` links them
+leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false, weak.linter.length = false }
+
+# What `Compute` computes, cast to the reals, is `Mccfr`'s CFR.
+[[lean_lib]]
+name = "Cast"
+# `Cast/` holds namespace `Compute`; `Style.long` stayed in `mccfr`.
+leanOptions = { weak.linter.header = false, weak.linter.length = false }
+
+# No-Limit Hold'em game logic over Mathlib's models, outside the house linters.
+[[lean_lib]]
+name = "Nlhe"
+globs = ["Nlhe.*"] # the tests' `#guard` modules and the executable's `Main` too
+leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false, weak.linter.layout = false, weak.linter.length = false }
+
+# The axioms of the `Cast` headlines, pinned.
+[[lean_lib]]
+name = "Axioms"
+leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false, weak.linter.length = false, weak.linter.repeats = false }
+
+[[lean_exe]]
+name = "kuhn"
+root = "Compute.Kuhn.Main"
+leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
+
+[[lean_exe]]
+name = "rps"
+root = "Compute.RockPaperScissors.Main"
+leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
+
+[[lean_exe]]
+name = "leduc"
+root = "Compute.Leduc.Main"
+leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
+
+[[lean_exe]]
+name = "keyspace"
+root = "Nlhe.Cfr.Keyspace.Main"
+
+[[lean_exe]]
+name = "nlhe-bench"
+root = "Nlhe.Bench.Main"

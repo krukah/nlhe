@@ -1,4 +1,4 @@
-import Mccfr.Compute.CfrVanilla
+import Cast.CfrVanilla
 import Mccfr.Normal.Reward.Game
 import Mccfr.Example.RockPaperScissors.Weighted
 import Compute.RockPaperScissors

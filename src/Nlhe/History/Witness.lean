@@ -38,8 +38,8 @@ def
     (few     : n ≤ maxSeats := by decide)
   :
     Witness n
-  :=buyIn
-    ⟨pov, .replicate n buyin, 0, [], reveals, few⟩
+  :=
+    ⟨pov, .replicate n buyIn, 0, [], reveals, few⟩
 
 def
   withPov

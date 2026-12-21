@@ -1,6 +1,6 @@
-import Mccfr.Compute.InstantaneousRegret
-import Mccfr.Compute.Matching
-import Mccfr.Compute.Reach
+import Cast.InstantaneousRegret
+import Cast.Matching
+import Cast.Reach
 import Mccfr.Memory.Update
 import Compute.CfrVanilla
 namespace Compute

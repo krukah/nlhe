@@ -1,5 +1,5 @@
-import Mccfr.Compute.Update
-import Mccfr.Compute.TraversalCasts
+import Cast.Update
+import Cast.TraversalCasts
 import Mccfr.Extensive.CfrVanilla
 namespace Compute
 

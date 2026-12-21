@@ -1,4 +1,4 @@
-import Mccfr.Compute.Lawful
+import Cast.Lawful
 import Mccfr.Strategy.Reach
 namespace Compute
 

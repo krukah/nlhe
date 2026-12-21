@@ -1,0 +1,26 @@
+# nlhe
+
+Implementations on top of [krukah/mccfr](https://github.com/krukah/mccfr), the Lean 4 + Mathlib proof that Monte
+Carlo CFR converges to Nash. The theory lives there; what runs lives here.
+
+| Library | What it holds |
+|---|---|
+| [`Compute`](src/Compute.lean) | Exact vanilla CFR over $\mathbb{Q}$, no Mathlib, run on Kuhn, Leduc and rock-paper-scissors |
+| [`Cast`](src/Cast.lean) | `Compute.casts_cfrVanilla`: what `Compute.cfrVanilla` computes, cast to $\mathbb{R}$, is `Extensive.cfrVanilla`, on any game |
+| [`Nlhe`](src/Nlhe/README.md) | No-Limit Hold'em game logic over Mathlib's models |
+| [`Axioms`](src/Axioms.lean) | The axioms of the `Cast` headlines, pinned |
+
+## Build
+
+```bash
+lake exe cache get   # Mathlib's compiled files
+lake build --wfail   # libraries, linters, axiom check
+lake exe kuhn        # exact CFR on Kuhn poker vs. the proved bound
+lake exe leduc       # Leduc hold'em
+lake exe rps         # weighted rock-paper-scissors (`symmetric` for the plain game)
+lake exe keyspace    # NLHE infoset keyspace
+lake exe nlhe-bench  # NLHE evaluator benchmark
+```
+
+The `mccfr` dependency also brings its house linters (`Style`); see its
+[AGENTS.md](https://github.com/krukah/mccfr/blob/master/AGENTS.md) for the conventions they enforce.
