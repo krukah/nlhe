@@ -22,5 +22,6 @@ lake exe keyspace    # NLHE infoset keyspace
 lake exe nlhe-bench  # NLHE evaluator benchmark
 ```
 
-The `mccfr` dependency also brings its house linters (`Style`); see its
-[AGENTS.md](https://github.com/krukah/mccfr/blob/master/AGENTS.md) for the conventions they enforce.
+A change is ready when `lake build --wfail` passes and `lake exe kuhn` exits 0. The style linters come from `mccfr`;
+its [CONTRIBUTING.md](https://github.com/krukah/mccfr/blob/master/CONTRIBUTING.md) is the house style. A lemma about
+CFR in general belongs in `mccfr`. `lake update mccfr` takes its latest `master`.

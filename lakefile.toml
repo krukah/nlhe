@@ -33,7 +33,7 @@ leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak
 # What `Compute` computes, cast to the reals, is `Mccfr`'s CFR.
 [[lean_lib]]
 name = "Cast"
-# `Cast/` holds namespace `Compute`; `Style.long` stayed in `mccfr`.
+# `Cast/` holds namespace `Compute`; `Style.long` lists only `mccfr`'s modules.
 leanOptions = { weak.linter.header = false, weak.linter.length = false }
 
 # No-Limit Hold'em game logic over Mathlib's models, outside the house linters.
