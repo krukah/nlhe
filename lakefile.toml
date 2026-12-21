@@ -22,7 +22,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mccfr"
 git = "https://github.com/krukah/mccfr.git"
-rev = "shared-style"
+rev = "master"
 
 # The house-style linters (github:krukah/lint, lean/). Every module that imports `Style` is linted.
 [[require]]
