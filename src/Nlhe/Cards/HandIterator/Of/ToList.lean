@@ -55,7 +55,7 @@ theorem
       Finset.subset_compl_iff_disjoint_right
     ]
     constructor
-    · rintro ⟨h, ⟨size, clear⟩, rfl⟩
+    · rintro ⟨hand, ⟨size, clear⟩, rfl⟩
       exact ⟨clear, size⟩
     · rintro ⟨clear, card⟩
       have back : (Hand.ofFinset s).toFinset = s := Hand.equivFinset.right_inv s

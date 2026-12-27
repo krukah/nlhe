@@ -30,7 +30,7 @@ theorem
     induction ledger with
     | nil => rfl
     | cons p rest ih =>
-      have := ih fun q hq => under q (List.mem_cons_of_mem _ hq)
+      have := ih fun q held => under q (List.mem_cons_of_mem _ held)
       have := under p List.mem_cons_self
       simp only [capped, risked, List.map_cons, List.sum_cons] at *
       chips

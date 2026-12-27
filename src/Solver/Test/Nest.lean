@@ -5,7 +5,7 @@ Nesting, on a pot that only grows. One seat moves until it holds a hundred.
 -/
 namespace Solver.Test.Nest
 
-inductive
+private inductive
   Move
   where
   | check

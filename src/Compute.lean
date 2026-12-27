@@ -1,4 +1,4 @@
 import Compute.Kuhn
-import Compute.RockPaperScissors
-import Compute.Report
 import Compute.Leduc
+import Compute.RockPaperScissors
+import Compute.Spec

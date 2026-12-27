@@ -37,7 +37,7 @@ theorem
     {t     : Nat}
     {r     : Nat}
     {L     : Nat}
-    (lo    : L < 2 ^ (t + r + 1))
+    (low   : L < 2 ^ (t + r + 1))
     (same  : ones (t + r + 2) L = r + 1)
     (above : run t r < L)
   :
@@ -45,8 +45,8 @@ theorem
   :=
     by
     have span := run_span t r
-    have room := add_two_pow_sub_ones_le _ _ lo
-    rw [show t + r + 2 = t + r + 1 + 1 by omega, ones_low _ lo] at same
+    have room := add_two_pow_sub_ones_le _ _ low
+    rw [show t + r + 2 = t + r + 1 + 1 by omega, ones_low _ low] at same
     rw [same, show t + r + 1 - (r + 1) = t by omega] at room
     omega
 
@@ -56,7 +56,7 @@ theorem
     {t     : Nat}
     {r     : Nat}
     {L     : Nat}
-    (hi    : 2 ^ (t + r + 1) ≤ L)
+    (high  : 2 ^ (t + r + 1) ≤ L)
     (lt    : L < 2 ^ (t + r + 2))
     (same  : ones (t + r + 2) L = r + 1)
     (under : L < 2 ^ (t + r + 1) + (2 ^ r - 1))
@@ -67,7 +67,7 @@ theorem
     have double : 2 ^ (t + r + 2) = 2 * 2 ^ (t + r + 1) := by ring
     have rest : L - 2 ^ (t + r + 1) < 2 ^ (t + r + 1) := by omega
     have split := ones_add (t + r + 1) 1 1 _ rest
-    rw [Nat.mul_one, Nat.add_sub_cancel' hi, same] at split
+    rw [Nat.mul_one, Nat.add_sub_cancel' high, same] at split
     have count : ones (t + r + 1) (L - 2 ^ (t + r + 1)) = r := by
       have one : ones 1 1 = 1 := rfl
       omega
@@ -99,8 +99,8 @@ theorem
       Nat.add_right_cancel_iff
     ] at same
     generalize y % 2 ^ (t + r + 2) = L at parts mod_lt same
-    rcases Nat.lt_or_ge L (2 ^ (t + r + 1)) with lo | hi
-    · exact least_low lo same (by omega)
-    · exact least_high hi mod_lt same (by omega)
+    rcases Nat.lt_or_ge L (2 ^ (t + r + 1)) with low | high
+    · exact least_low low same (by omega)
+    · exact least_high high mod_lt same (by omega)
 
 end Nlhe.Gosper

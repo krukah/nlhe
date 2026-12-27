@@ -75,9 +75,9 @@ private def
     let e := runout d
     let f := (e.act .check).act (.raise 4)
     let g := f.act (.call 4)
-    let h := runout g
-    let i := (h.act .check).act .check
-    [a, b, c, d, e, f, g, h, i]
+    let river := runout g
+    let i := (river.act .check).act .check
+    [a, b, c, d, e, f, g, river, i]
 
 #guard checked.map (·.pot) = [4, 4, 4, 4, 4, 8, 12, 12, 12]
 #guard checked.map (·.street) = [.pref, .pref, .flop, .flop, .turn, .turn, .turn, .rive, .rive]

@@ -99,7 +99,7 @@ theorem
   :=
     by
     have := and_two_pow_eq_zero h.bits.toNat c.index.val
-    cases hb : h.bits.toNat.testBit c.index.val <;>
+    cases held : h.bits.toNat.testBit c.index.val <;>
       simp_all [contains, ← UInt64.toNat_inj, UInt64.toNat_and, bit_toNat]
 
 /-- A hand is its cards: two hands holding the same cards are the same hand. -/

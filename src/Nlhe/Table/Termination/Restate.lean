@@ -50,12 +50,12 @@ theorem
     Before (g.setActor (·.withState state)).nextPlayer g
   :=
     by
-    obtain ⟨hs, hb, hc, -⟩ :=
+    obtain ⟨streets, behind, census, -⟩ :=
       frame (nextPlayer_seats (g.setActor (·.withState state))) (nextPlayer_pot _) (nextPlayer_board _)
     have betting := census_restate g state .betting
     simp only [bets, quits, ↓reduceIte] at betting
-    refine before_census hs (hb.trans (behind_restate g state)) ?_
-    rw [hc]
+    refine before_census streets (behind.trans (behind_restate g state)) ?_
+    rw [census]
     omega
 
 /-- An actor that leaves `third` for another state off betting lowers `third`'s census and
@@ -74,16 +74,16 @@ theorem
     Before (g.setActor (·.withState state)).nextPlayer g
   :=
     by
-    obtain ⟨hs, hb, hc, hp⟩ :=
+    obtain ⟨streets, behind, census, posture⟩ :=
       frame (nextPlayer_seats (g.setActor (·.withState state))) (nextPlayer_pot _) (nextPlayer_board _)
     have betting := census_restate g state .betting
     have other   := census_restate g state third
     simp only [leaves, idle, quits, ↓reduceIte] at betting
     simp only [leaves, moves.symm, ↓reduceIte] at other
-    refine before_posture hs (hb.trans (behind_restate g state)) ?_ ?_
-    · rw [hc]
+    refine before_posture streets (behind.trans (behind_restate g state)) ?_ ?_
+    · rw [census]
       omega
-    · rw [hp, post (g.setActor (·.withState state)) rfl rfl, post g rfl rfl]
+    · rw [posture, post (g.setActor (·.withState state)) rfl rfl, post g rfl rfl]
       omega
 
 /-- Folding or going all-in for nothing: one seat's state moves, and never back to betting. -/

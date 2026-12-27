@@ -5,7 +5,7 @@ Depth limits, on two streets where every seat acts once and nothing is at stake 
 -/
 namespace Solver.Test.Horizon
 
-structure
+private structure
   Table
   where
     street : Nat := 0

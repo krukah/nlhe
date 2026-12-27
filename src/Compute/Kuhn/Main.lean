@@ -1,5 +1,5 @@
 import Compute.Kuhn
-import Compute.Report
+import Compute.Spec
 
 open Compute
 

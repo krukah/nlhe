@@ -1,8 +1,8 @@
+import Cast.Casts
 import Cast.InstantaneousRegret
 import Cast.Matching
 import Cast.Reach
 import Mccfr.Memory.Update
-import Compute.CfrVanilla
 namespace Compute
 
 variable
@@ -12,17 +12,6 @@ variable
   [Info I E P]
   [DecidableEq E]
   {rules : Rules I E P}
-
-/-- A rational memory, cast, is a real one: its regret and its weight at every legal edge. -/
-structure
-  Memory.Casts
-    (memory : Compute.Memory I E)
-    (real   : _root_.Memory I)
-  :
-    Prop
-  where
-    regret : Compute.Casts memory.regret.get real.regret
-    weight : Compute.Casts memory.weight.get real.weight
 
 /-- Rational regret matching at every infoset, cast, is regret matching on the cast table. -/
 theorem

@@ -62,7 +62,7 @@ theorem
     rw [split]
     congr 1
     unfold ones
-    rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
+    rcases Nat.mod_two_eq_zero_or_one n with parity | parity <;> simp [parity]
 
 theorem
   ones_le

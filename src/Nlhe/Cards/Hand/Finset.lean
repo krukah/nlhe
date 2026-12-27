@@ -124,7 +124,7 @@ theorem
     induction cards with
     | nil => simp
     | cons d rest ih =>
-      intro h
+      intro hand
       rw [List.foldl_cons, ih]
       by_cases same : c = d
       · subst same

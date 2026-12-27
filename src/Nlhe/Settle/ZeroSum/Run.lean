@@ -45,7 +45,7 @@ theorem
     · obtain ⟨top, mem, live, most⟩ := covered
       have reached := paid top mem live
       rw [show (run ledger).rewards.sum = _ from books, show (tiers ledger.length _).ledger = ledger from same]
-      exact capped_full fun q hq => Nat.le_trans (most q hq) reached
+      exact capped_full fun q held => Nat.le_trans (most q held) reached
 
 theorem
   run_length

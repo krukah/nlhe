@@ -69,7 +69,7 @@ private theorem
 private theorem
   toFinset_min_eq
     {h       : Hand}
-    (nonzero : ¬h.bits = 0)
+    (nonzero : h.bits ≠ 0)
   :
     h.toFinset.min = some (Card.ofIndex ⟨scan 7 h.bits, scan_lt nonzero⟩)
   :=
@@ -85,7 +85,7 @@ private theorem
 private theorem
   toFinset_max_eq
     {h       : Hand}
-    (nonzero : ¬h.bits = 0)
+    (nonzero : h.bits ≠ 0)
   :
     h.toFinset.max = some (Card.ofIndex ⟨h.bits.log2.toNat, log2_lt nonzero⟩)
   :=

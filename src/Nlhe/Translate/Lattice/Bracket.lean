@@ -15,8 +15,8 @@ structure
     {P : Type}
     (l : Lattice P)
   where
-    lo : l.Anchor
-    hi : l.Anchor
+    low  : l.Anchor
+    high : l.Anchor
   deriving DecidableEq
 
 def
@@ -26,7 +26,7 @@ def
   :
     Prop
   :=
-    b.lo = b.hi
+    b.low = b.high
 
 instance
   {l : Lattice P}
@@ -37,7 +37,7 @@ instance
     inferInstanceAs (Decidable (_ = _))
 
 /-- The anchors either side of `x`: the engine's `bracket`. Below the first anchor or above the
-last it clamps there; otherwise `hi` is the first anchor at or past `x`. -/
+last it clamps there; otherwise `high` is the first anchor at or past `x`. -/
 def
   bracket
     (x : ℚ)
@@ -47,8 +47,8 @@ def
     if x ≤ l.scalar l.first then ⟨l.first, l.first⟩
     else if l.scalar l.last ≤ x then ⟨l.last, l.last⟩
     else
-      let hi := ((List.finRange l.pairs.length).find? (x ≤ l.scalar ·)).getD l.last
-      ⟨⟨hi.val - 1, by omega⟩, hi⟩
+      let high := ((List.finRange l.pairs.length).find? (x ≤ l.scalar ·)).getD l.last
+      ⟨⟨high.val - 1, by omega⟩, high⟩
 
 end Lattice
 end Nlhe

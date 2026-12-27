@@ -16,8 +16,8 @@ private theorem
     by
     rw [List.countP_eq_length.mpr, List.length_take, min_eq_left lt.le]
     intro x held
-    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem held
-    rw [List.length_take] at hj
+    obtain ⟨j, within, rfl⟩ := List.getElem_of_mem held
+    rw [List.length_take] at within
     simpa [List.getElem_take] using List.pairwise_iff_getElem.mp sorted j k (by omega) lt (by omega)
 
 private theorem
@@ -32,8 +32,8 @@ private theorem
     by
     rw [List.countP_eq_zero]
     intro x held below
-    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem held
-    rw [List.length_drop] at hj
+    obtain ⟨j, within, rfl⟩ := List.getElem_of_mem held
+    rw [List.length_drop] at within
     have := List.pairwise_iff_getElem.mp sorted k (k + 1 + j) lt (by omega) (by omega)
     simp only [List.getElem_drop, decide_eq_true_eq] at below
     exact absurd (lt_trans this below) (lt_irrefl _)

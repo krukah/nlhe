@@ -12,9 +12,9 @@ theorem
     induction m using Nat.strongRecOn with
     | _ m ih =>
       intro holds
-      rcases Classical.em (∃ j, j < m ∧ p j) with ⟨j, lt, hj⟩ | none
-      · exact ih j lt hj
-      · exact ⟨m, holds, fun j hj => Nat.le_of_not_lt fun lt => none ⟨j, lt, hj⟩⟩
+      rcases Classical.em (∃ j, j < m ∧ p j) with ⟨j, lt, satisfies⟩ | none
+      · exact ih j lt satisfies
+      · exact ⟨m, holds, fun j satisfies => Nat.le_of_not_lt fun lt => none ⟨j, lt, satisfies⟩⟩
 
 theorem
   exists_least'

@@ -140,10 +140,10 @@ theorem
       highCard,
       oak_eq_ite
     ] at eq
-    rcases hf : flushSuit h with _ | u <;> simp only [
+    rcases found : flushSuit h with _ | u <;> simp only [
       keyNat,
       keyLow,
-      hf,
+      found,
       Option.map_none,
       Option.map_some,
       Option.bind_none,
@@ -165,7 +165,7 @@ theorem
       Ranking.nKickers,
       eligible,
       Ranking.used,
-      hf,
+      found,
       Kickers.empty
     ]
 

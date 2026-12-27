@@ -25,9 +25,9 @@ private def
 #guard (Lattice.ofList? ([] : List (ℚ × Unit))).isNone
 #guard (Lattice.ofList? [((1 : ℚ), ()), (1, ())]).isNone
 -- brackets clamp at the ends and straddle inside
-#guard let l := unit [1 / 2, 1, 2]; [1 / 10, 1 / 2].all fun x => (l.bracket x).lo.val = 0 ∧ (l.bracket x).hi.val = 0
-#guard let l := unit [1 / 2, 1, 2]; [2, 3].all fun x => (l.bracket x).lo.val = 2 ∧ (l.bracket x).hi.val = 2
-#guard let b := (unit [1 / 2, 1, 2]).bracket (3 / 4); b.lo.val = 0 ∧ b.hi.val = 1
+#guard let l := unit [1 / 2, 1, 2]; [1 / 10, 1 / 2].all fun x => (l.bracket x).low.val = 0 ∧ (l.bracket x).high.val = 0
+#guard let l := unit [1 / 2, 1, 2]; [2, 3].all fun x => (l.bracket x).low.val = 2 ∧ (l.bracket x).high.val = 2
+#guard let b := (unit [1 / 2, 1, 2]).bracket (3 / 4); b.low.val = 0 ∧ b.high.val = 1
 #guard let l := unit [1 / 2, 1]
   l.pharmonic (l.bracket (3 / 4)) (3 / 4) = (1 - 3 / 4) * (1 + 1 / 2) / ((1 - 1 / 2) * (1 + 3 / 4))
 -- snap is nearest; phargmax its likelier side; harmonic clamps outside and draws inside

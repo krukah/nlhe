@@ -85,7 +85,7 @@ theorem
           List.map_cons,
           List.sum_cons,
           fresh p List.mem_cons_self,
-          ih fun q hq => fresh q (List.mem_cons_of_mem _ hq)
+          ih fun q held => fresh q (List.mem_cons_of_mem _ held)
         ]
     rw [settle, zip_reward _ _ (run_length ledger), none, run_sum covered]
     exact Nat.zero_add _

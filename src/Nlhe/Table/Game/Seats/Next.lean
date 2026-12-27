@@ -40,14 +40,14 @@ theorem
     ∃ j, j < n ∧ (a + (j + 1)) % n = i
   :=
     by
-    obtain ⟨k, hk⟩ := reach n a i lt
+    obtain ⟨k, reached⟩ := reach n a i lt
     have pos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) lt
     have below := Nat.mod_lt k pos
     by_cases zero : k % n = 0
     · refine ⟨n - 1, by omega, ?_⟩
       rw [
         Nat.sub_add_cancel pos,
-        ← hk,
+        ← reached,
         Nat.add_mod a k,
         zero,
         Nat.add_zero,
@@ -57,7 +57,7 @@ theorem
     · refine ⟨k % n - 1, by omega, ?_⟩
       rw [
         Nat.sub_add_cancel (Nat.pos_of_ne_zero zero),
-        ← hk,
+        ← reached,
         Nat.add_mod,
         Nat.mod_mod,
         ← Nat.add_mod
@@ -111,12 +111,12 @@ theorem
     g'.maxStake = g.maxStake
   :=
     by
-    obtain ⟨i, hi⟩ := g.exists_maxStake
-    obtain ⟨j, hj⟩ := g'.exists_maxStake
+    obtain ⟨i, attained⟩ := g.exists_maxStake
+    obtain ⟨j, attained'⟩ := g'.exists_maxStake
     refine Nat.le_antisymm ?_ ?_
-    · rw [← hj, same]
+    · rw [← attained', same]
       exact g.seat_stake_le_maxStake j
-    · rw [← hi, ← same]
+    · rw [← attained, ← same]
       exact g'.seat_stake_le_maxStake i
 
 /-- A table with an open round has a betting seat. -/

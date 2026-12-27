@@ -25,14 +25,18 @@ lake exe keyspace    # NLHE infoset keyspace
 lake exe nlhe-bench  # NLHE evaluator benchmark
 ```
 
-A change is ready when `lake build --wfail` passes and `lake exe kuhn`, `solver` and `holdem` exit 0. The style
-linters come from `mccfr`; its [CONTRIBUTING.md](https://github.com/krukah/mccfr/blob/master/CONTRIBUTING.md) is the
-house style. A lemma about CFR in general belongs in `mccfr`. `lake update mccfr` takes its latest `master`.
+A change is ready when `lake build --wfail` passes, `lake exe kuhn`, `solver` and `holdem` exit 0, and `lake exe audit`
+finds nothing (its arguments are in [CI](.github/workflows/lean_action_ci.yml)). The style linters come from
+[krukah/lint](https://github.com/krukah/lint/tree/main/lean) and are all on, except where `linter.waived` in
+[lakefile.toml](lakefile.toml) says why not. `mccfr`'s
+[CONTRIBUTING.md](https://github.com/krukah/mccfr/blob/master/CONTRIBUTING.md) is the house style. A lemma about CFR in
+general belongs in `mccfr`. `lake update mccfr` takes its latest `master`, and `lake update style` the latest linters.
 
 Its rule for files, one definition and its theorems, reads like this for code that runs (`Solver`, `Nlhe/Solve`):
 
 - One `structure`, `inductive` or `class` to a file, which is named for it and holds its instances and the functions
   in its namespace. An alias sits with the type it is made of.
 - A function that needs more than its type does has a file of its own, in the folder of what it builds.
-- What no other file uses is `private`. A type that only its own file should make has a `private` constructor.
+- What no other file uses is `private`, and what nothing uses is deleted; `lake exe audit` checks both. A type that only
+  its own file should make has a `private` constructor.
 - A folder is one idea. Past 150 lines a file is split, and past about ten files a folder.

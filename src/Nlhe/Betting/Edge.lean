@@ -57,10 +57,10 @@ theorem
     Function.Injective code
   :=
     by
-    intro ⟨a, _⟩ ⟨b, _⟩ h
-    simp only [code, Fin.mk.injEq] at h
+    intro ⟨a, _⟩ ⟨b, _⟩ same
+    simp only [code, Fin.mk.injEq] at same
     simp only [ofByte.injEq]
-    exact UInt8.toNat_inj.mp h
+    exact UInt8.toNat_inj.mp same
 
 theorem
   isSome_ofCode?

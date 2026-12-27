@@ -12,14 +12,14 @@ variable
 private theorem
   follow_legal_draw
     (g       : Game n)
-    (stop    : ¬g.mustStop = true)
+    (stop    : g.mustStop ≠ true)
     (deal    : g.mustDeal = true)
     (allowed : g.isAllowed (.draw g.runout) = true)
   :
     ∃ a, g.Legal a ∧ g.follow .draw = g.act a
   :=
     by
-    simp only [Bool.not_eq_true] at stop
+    simp only [ne_eq, Bool.not_eq_true] at stop
     refine ⟨_, allowed, ?_⟩
     simp only [
       Game.follow,
@@ -36,14 +36,14 @@ private theorem
   follow_legal_choice
     (x    : Node r n)
     {e    : Edge}
-    (stop : ¬x.game.mustStop = true)
-    (deal : ¬x.game.mustDeal = true)
+    (stop : x.game.mustStop ≠ true)
+    (deal : x.game.mustDeal ≠ true)
     (mem  : e ∈ x.info.menu)
   :
     ∃ a, x.game.Legal a ∧ x.game.follow e = x.game.act a
   :=
     by
-    simp only [Bool.not_eq_true] at stop deal
+    simp only [ne_eq, Bool.not_eq_true] at stop deal
     simp only [info, Public.observe, Public.menu, Path.toList_ofList] at mem
     obtain ⟨chance, posted⟩ := mem_choices stop deal (List.mem_of_mem_drop mem)
     obtain ⟨a, some, dealt, owed⟩ := actionize_some x.game chance

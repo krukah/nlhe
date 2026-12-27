@@ -27,6 +27,13 @@ jobs:
         uses: leanprover/lean-action@v1
         with:
           build-args: "--wfail"
+      - name: Every Module Is Linted
+        run: >
+          lake exe audit --linted Compute,Cast,Solver,Nlhe
+          Compute.Kuhn.Main Compute.Leduc.Main Compute.RockPaperScissors.Main Cast Solver.Main
+          Nlhe Nlhe.Solve.Main Nlhe.Cfr.Keyspace.Main Nlhe.Bench.Main
+      - name: Nothing in the Solver Is Unused or Needlessly Public
+        run: lake exe audit Solver,Nlhe.Solve Solver.Main Nlhe.Solve.Main Solver.Test.Horizon Solver.Test.Nest
       - name: Exact CFR on Kuhn Poker Is Within the Proved Bound
         run: lake exe kuhn
       - name: MCCFR and Live Solves Hold on Kuhn and Leduc
