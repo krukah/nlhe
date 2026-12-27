@@ -215,3 +215,12 @@ import Nlhe.Cards.Deck.Pick
 import Nlhe.Table.Act.Root
 import Nlhe.Table.Conservation.Afford
 import Nlhe.Table.Conservation.Act
+import Nlhe.Table.Read
+import Nlhe.Solve.Holdem
+import Nlhe.Solve.Rollout
+import Nlhe.Solve.Detour
+import Nlhe.Solve.Story
+import Nlhe.Solve.Spot
+import Nlhe.Solve.Respond
+import Nlhe.Solve.Flagship
+import Nlhe.Solve.Runout
