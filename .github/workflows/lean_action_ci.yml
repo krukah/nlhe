@@ -29,3 +29,7 @@ jobs:
           build-args: "--wfail"
       - name: Exact CFR on Kuhn Poker Is Within the Proved Bound
         run: lake exe kuhn
+      - name: MCCFR and Live Solves Hold on Kuhn and Leduc
+        run: lake exe solver
+      - name: Live Solves Hold on One Hold'em Board
+        run: lake exe holdem

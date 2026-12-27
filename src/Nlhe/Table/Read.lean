@@ -1,20 +1,18 @@
-import Mathlib.Algebra.Order.Field.Rat
 import Nlhe.Table.Abstraction
 import Nlhe.Translate.Translation
-import Solver.Seed
+import Solver.Game.Seed
 
 /-!
 Reading an action that was really taken as an edge of the grid. A bet within a twentieth of what an edge bets
 here is that edge. One that is further from them all strays, and is placed by a `Translation`.
 -/
-namespace Nlhe
-namespace Game
+namespace Nlhe.Game
 
 variable
   {n : Nat}
 
 /-- What an edge bets here, once it is made legal, if it bets at all. -/
-def
+private def
   bets?
     (g : Game n)
     (e : Edge)
@@ -28,7 +26,7 @@ def
 
 /-- The edge that a raise of `chips` really is: the closest within tolerance, each taken at what it bets here.
 A minimum raise can make several alike, and then it is the largest. -/
-def
+private def
   size?
     (g     : Game n)
     (r     : Regime)
@@ -48,7 +46,7 @@ def
 
 /-- The edge a raise of `chips` is placed at. All-in is an anchor too, since without it an overbet of any size
 reads as the largest raise on the grid. An edge is anchored at the whole chips it bets. -/
-def
+private def
   place
     (g     : Game n)
     (r     : Regime)
@@ -111,36 +109,4 @@ def
           g.place r chips depth t ((word.toNat : ℚ) / 2 ^ 64)
     | a => g.edgify r depth a
 
-/-- This state as training would hold it, had the raise out of `before` been its on-tree edge: the menus that
-follow a size off the grid are not ones a blueprint has seen. Itself when the two disagree on who acts. -/
-def
-  retold
-    (g      : Game n)
-    (before : Game n)
-    (e      : Edge)
-  :
-    Game n
-  :=
-    if e.isAggro then
-      match before.actionize e with
-      | some a =>
-        let told := before.act (before.snap a)
-        if told.turn = g.turn then told else g
-      | none => g
-    else
-      g
-
-/-- What an edge means here, chosen as if this were `told`. The answer to an all-in is itself all-in, so where
-the bet was only told as one, that answer is a call. -/
-def
-  reply
-    (g    : Game n)
-    (told : Game n)
-    (e    : Edge)
-  :
-    Edge
-  :=
-    if e.isShove && g.mayCall && !told.mayCall then .call else e
-
-end Game
-end Nlhe
+end Nlhe.Game

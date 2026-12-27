@@ -1,4 +1,4 @@
-import Solver.Nest
+import Solver.Nest.Code
 
 /-!
 Nesting, on a pot that only grows. One seat moves until it holds a hundred.

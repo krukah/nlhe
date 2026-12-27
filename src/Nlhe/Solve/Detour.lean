@@ -1,5 +1,7 @@
 import Nlhe.Solve.Holdem
+import Nlhe.Solve.Holdem.Hash
 import Nlhe.Table.Read
+import Solver.Nest.Edge
 
 /-!
 A bet that the grid does not have, let into a solve at the node where it was made.
@@ -15,29 +17,14 @@ structure
     near   : Bool
   deriving DecidableEq, Hashable
 
-@[reducible]
-def
-  offGrid
-    (r      : Regime)
-    (rivals : Nat)
-  :
-    Solver.Detours (holdem r rivals)
-  :=
-    {
-      Off := Detour
-      augment := fun x detour ↦ ⟨x.game.act detour.action, detour.edge :: x.past⟩
-      standin := Detour.edge
-      near := Detour.near
-    }
+variable
+  {n : Nat}
 
 /-- An edge a live solve can offer. -/
 abbrev
   LiveEdge
   :=
     Solver.Nest.Edge Edge Detour
-
-variable
-  {n : Nat}
 
 /-- An action as the grid knows it. -/
 def
@@ -65,5 +52,20 @@ def
     LiveEdge
   :=
     if (g.actionize detour.edge).map g.snap = some detour.action then .game detour.edge else .off detour
+
+@[reducible]
+def
+  offGrid
+    (r      : Regime)
+    (rivals : Nat)
+  :
+    Solver.Detours (holdem r rivals)
+  :=
+    {
+      Off := Detour
+      augment := fun x detour ↦ ⟨x.game.act detour.action, detour.edge :: x.past⟩
+      standin := Detour.edge
+      near := Detour.near
+    }
 
 end Nlhe

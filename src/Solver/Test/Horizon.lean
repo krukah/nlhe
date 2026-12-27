@@ -1,4 +1,4 @@
-import Solver.Subgame
+import Solver.Subgame.Subgame
 
 /-!
 Depth limits, on two streets where every seat acts once and nothing is at stake but how it plays on.

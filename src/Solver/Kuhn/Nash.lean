@@ -1,12 +1,13 @@
-import Solver.Exploit
-import Solver.Kuhn.Game
+import Solver.Kuhn.Code
 
 /-!
 The equilibrium of Kuhn poker that a uniform start comes to, with the slack each number is given.
 -/
 namespace Solver.Kuhn
 
-def
+open Pack
+
+private def
   targets
   :
     List (Rank × Spot × Edge × Float × Float)

@@ -1,5 +1,7 @@
-import Nlhe.Solve.Spot
-import Solver.Respond
+import Nlhe.Solve.Nested
+import Nlhe.Solve.Story
+import Solver.Range.Reach
+import Solver.Subgame.Response
 
 /-!
 Local best response at a hold'em decision, which tries bets the grid does not have.
@@ -12,7 +14,7 @@ variable
   {rivals : Nat}
 
 /-- Raises from the least there is, each twice the last, short of all-in. -/
-def
+private def
   doubling
     (g : Game (rivals + 1))
   :
@@ -30,7 +32,7 @@ def
       []
 
 /-- The bets to try that are off the grid, and the grid's own. -/
-def
+private def
   Story.replies
     (t     : Translation)
     (story : Story r rivals)

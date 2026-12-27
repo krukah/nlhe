@@ -20,17 +20,18 @@ flowchart LR
   Nest --> Response["Response"]
 ```
 
-| Module | What it holds |
+| Folder | What it holds |
 |---|---|
-| [`Game`](Game.lean) | `Node`, `Game`, `Menu`, `Encoding`: who moves, and what each seat sees |
-| [`Trainer`](Trainer.lean) | every solve there is: `Schedule`, `Sampling` and `Guide` are its arguments |
-| [`Source`](Source.lean) | what a solve reads of a blueprint: how to key it, what it plays, what it prices a cut at |
-| [`Depth`](Depth.lean) | the game cut at a horizon, where each seat picks one of `D` ways to play on |
-| [`Subgame`](Subgame.lean) | a solve from a public state, every hand dealt afresh from its range |
-| [`Nest`](Nest.lean) | the game with an action off its menus let in, and the stand-in the blueprint is told of |
-| [`Exact`](Exact.lean) | hands told apart by their cards, worked out once for the board |
-| [`Respond`](Respond.lean) | local best response, a floor under exploitability |
-| [`Exploit`](Exploit.lean) | exploitability, on games small enough for whole trees |
+| [`Game`](Game) | `Node`, `Game`, `Menu`, `Encoding`: who moves, and what each seat sees. `Seed`, `Row` and `Policy` are its numbers |
+| [`Profile`](Profile) | what is known of every decision, and `Source`, what a solve reads of a blueprint |
+| [`Tree`](Tree) | a game grown under a `Sampling`, what it teaches (`lessons`), and exploitability on a whole one |
+| [`Train`](Train) | `Trainer`, every solve there is: `Rule`, `Sampling`, `Guide` and `Tuning` are its arguments, a `Ledger` its result |
+| [`Range`](Range) | what each seat may hold, by how likely each hand was to play the line it did |
+| [`Depth`](Depth) | the game cut at a horizon, where each seat picks one of `D` ways to play on |
+| [`Nest`](Nest) | the game with an action off its menus let in, and the stand-in the blueprint is told of |
+| [`Exact`](Exact) | hands told apart by their cards, worked out once for the board |
+| [`Subgame`](Subgame) | a solve from a public state, every hand dealt afresh from its range, and local best response |
+| [`Kuhn`](Kuhn), [`Leduc`](Leduc) | the two games it is checked on, by [`Check`](Check) |
 
 ## robopoker and Lean
 

@@ -1,5 +1,6 @@
+import Nlhe.Cards.Deck.Choose
 import Nlhe.Solve.Holdem
-import Solver.Trainer
+import Solver.Train.Trainer
 
 /-!
 The blueprint's solve: linear CFR with the Pluribus way of sampling, over hands dealt afresh.
@@ -7,7 +8,7 @@ The blueprint's solve: linear CFR with the Pluribus way of sampling, over hands 
 namespace Nlhe
 
 /-- A hand with both blinds posted, its hole cards dealt by `seed`. -/
-def
+private def
   shuffled
     (r      : Regime)
     (rivals : Nat)
@@ -15,9 +16,9 @@ def
   :
     Node r (rivals + 1)
   :=
-    let deal := (List.finRange (rivals + 1)).foldl (init := (Hand.full.cards, #[], seed)) fun (deck, out, seed) _ ↦
-      let two := choose 2 deck ((seed.nth 0).below (choices 2 deck.length - 1))
-      (deck.filter (!two.contains ·), out.push (((Hole.ofHand? (.ofList two)).getD default)), seed.nth 1)
+    let deal := (List.finRange (rivals + 1)).foldl (init := (Deck.full, #[], seed)) fun (deck, out, seed) _ ↦
+      let (two, deck) := deck.sample 2 (seed.nth 0)
+      (deck, out.push ((Hole.ofHand? (.ofList two)).getD default), seed.nth 1)
     let holes := Vector.ofFn fun i : Fin (rivals + 1) ↦ deal.2.1.getD i default
     ⟨.start 0 (.replicate _ buyIn) holes, []⟩
 

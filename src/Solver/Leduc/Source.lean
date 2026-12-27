@@ -1,8 +1,6 @@
-import Solver.Exact
 import Solver.Leduc.Game
-import Solver.Nest
-import Solver.Respond
-import Solver.Subgame
+import Solver.Nest.Detours
+import Solver.Profile.Source
 
 /-!
 What Leduc gives the live solves: its hands, a price for every state, worked out in full, and one action to
@@ -10,23 +8,9 @@ treat as if the blueprint had never heard of it.
 -/
 namespace Solver.Leduc
 
-@[reducible]
-def
-  holding
-  :
-    Holding game
-  :=
-    {
-      Hand := Card
-      hands := fun state ↦ (Array.finRange 6).filter (state.board? ≠ some ·)
-      held := fun state seat ↦ state.hole[seat]
-      put := State.put
-      clash := fun a b ↦ a = b
-    }
-
 /-- What a state pays on average when everyone plays `profile`, which is asked about the state as it is
 told. -/
-partial def
+private partial def
   value
     {code    : Encoding game}
     (profile : Profile code)
@@ -72,17 +56,6 @@ def
       augment := fun state _ ↦ game.apply state .raise
       standin := fun _ ↦ .raise
       near := fun _ ↦ false
-    }
-
-/-- A policy that takes a queen for a king, asked about each. -/
-def
-  blur
-  :
-    Lens code coarse
-  :=
-    {
-      info := fun (seen, rank) ↦ (seen, dull rank)
-      edge := fun _ i ↦ some i
     }
 
 end Solver.Leduc

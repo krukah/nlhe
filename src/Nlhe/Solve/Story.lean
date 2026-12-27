@@ -1,6 +1,10 @@
 import Nlhe.History.Perfect
-import Nlhe.Solve.Detour
-import Solver.Subgame
+import Nlhe.Solve.Holdem.Holes
+import Nlhe.Solve.Story.Beat
+import Nlhe.Table.Retell
+import Solver.Nest.State
+import Solver.Profile.Profile
+import Solver.Range.Line
 
 /-!
 A hand really played, as the solver needs it told: the states it went through with the edges they read as, and
@@ -12,17 +16,6 @@ deriving instance DecidableEq for Game
 
 variable
   {rivals : Nat}
-
-/-- One action of a hand: the state before it, that state as a blueprint should be asked about it, and how the
-action reads. -/
-structure
-  Beat
-    (r      : Regime)
-    (rivals : Nat)
-  where
-    real   : Node r (rivals + 1)
-    told   : Node r (rivals + 1)
-    detour : Detour
 
 /-- A hand read through: its actions, and the state they came to. -/
 structure
@@ -139,26 +132,6 @@ def
     List LiveEdge
   :=
     (story.beats.toList.drop steps).map fun beat ↦ beat.detour.live beat.real.game
-
-/-- How a blueprint plays a hand where the story has come to: what each edge of its menu does at the real state,
-and how often. -/
-def
-  strategy
-    {code      : Solver.Encoding (holdem r rivals)}
-    (blueprint : Solver.Profile code)
-    (story     : Story r rivals)
-    (seat      : Fin (rivals + 1))
-    (hole      : Hole)
-  :
-    List (Action × Float)
-  :=
-    let info := code.infoOf ((holes r rivals).put story.told seat hole) seat
-    let policy := blueprint.average info
-    let g := story.real.game
-    (List.finRange _).foldl (init := []) fun played i ↦
-      let action := ((g.actionize (g.reply story.told.game (code.edge info i))).map g.snap).getD .fold
-      let mass := (played.lookup action).getD 0 + policy.mass[i]
-      (action, mass) :: played.filter (·.1 ≠ action)
 
 end Story
 end Nlhe
