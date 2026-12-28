@@ -18,10 +18,14 @@ flowchart LR
   Info --> Cfr
   Tree["Tree<br/>Rules · Tree · Bush"] --> Cfr
   Mccfr["Mccfr<br/>Game · Zerosum"] --> Cfr
+  Cfr --> Solve["Solve<br/>holdem · Story<br/>Spot · respond"]
+  History --> Solve
+  Solver["Solver"] --> Solve
 ```
 
 ```bash
 lake build Nlhe       # the library, its proofs, and the engine's unit tests as #guard
+lake exe holdem       # live solves, rollouts and responses on one board, checked
 lake exe keyspace     # public keys per street, per regime
 lake exe nlhe-bench   # native timings of the hot card operations
 ```
@@ -52,6 +56,20 @@ Every `Hand` operation has a lemma through `toFinset`. Fast twins (`@[csimp]`) r
 `count` and the evaluator's scans, each proved equal to its definition. A type keeps an order exactly when it holds
 a `Lehmer`.
 
+## Solving
+
+[`Solve`](Solve) is hold'em as [`Solver`](../Solver/README.md) sees it. `holdem r rivals` is the game on a bet grid,
+`gridded` how a blueprint keys it, `flagship` the blueprint's own solve. A hand really played is read once, as a
+`Story`: `Spot.enter` solves its last decision from the start of the street, and `respond` answers a blueprint
+there. Both take the real bets, on the grid or off it.
+
+```lean
+let story := Story.ofWitness .pluribus .snap witness
+let live := Spot.enter blueprint (.byHand _) story hero
+live.solve 1024 hole     -- each edge's policy, value and regret
+respond blueprint .snap story hero
+```
+
 ## robopoker and Lean
 
 | robopoker | Lean | Difference |
@@ -70,6 +88,7 @@ a `Lehmer`.
 | `Game::is_allowed` | `Game.Legal` | decidable; `Game.apply` takes its proof |
 | `Game::actionize` (panics) | `Game.actionize` | `Option Action` |
 | `Regime::current()`, `rand::rng()` | arguments | no globals; sampling is in the signature |
+| `Game::{size, approximate, retold, reply}` | [`Table/Read.lean`](Table/Read.lean) | the translation and its draw are arguments |
 | `mccfr::Rules` | `Rules σ` | moves indexed by the state they are legal in |
 
 Discrepancies:
