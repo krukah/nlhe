@@ -1,5 +1,5 @@
 import Compute.Leduc
-import Compute.Report
+import Compute.Spec
 
 open Compute
 

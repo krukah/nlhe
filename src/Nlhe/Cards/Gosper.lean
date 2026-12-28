@@ -53,7 +53,7 @@ theorem
     by
     induction n using Nat.strongRecOn with
     | _ n ih =>
-      rcases Nat.mod_two_eq_zero_or_one n with h | h
+      rcases Nat.mod_two_eq_zero_or_one n with even | odd
       · obtain ⟨k, w, eq⟩ := ih (n / 2) (by omega) (by omega)
         exact ⟨k + 1, w, by
           rw [Nat.pow_succ, Nat.mul_right_comm, ← eq]

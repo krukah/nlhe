@@ -1,5 +1,5 @@
 import Compute.RockPaperScissors
-import Compute.Report
+import Compute.Spec
 
 open Compute
 

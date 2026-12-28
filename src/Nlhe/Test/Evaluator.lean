@@ -77,7 +77,7 @@ def
       "2s 3s 4s 5s 6s"
     ]
 
-#guard (ladder.zip ladder.tail).all fun (lo, hi) => strength hi > strength lo
+#guard (ladder.zip ladder.tail).all fun (low, high) => strength high > strength low
 #guard strength "7c7h 2s5s5c7sKs" > strength "QsQh 2s5s5c7sKs"
 #guard strength "As8c 7dJc5c4c3c" > strength "Ks6c 7dJc5c4c3c"
 #guard strength "As Ts 4s 3s 2s 7h 8d" > strength "As 9s 4s 3s 2s Kh Qd"

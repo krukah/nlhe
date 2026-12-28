@@ -35,13 +35,13 @@ theorem
       o.board.ranksOf v = o.board.ranksOf w
   :=
     by
-    obtain ⟨v, hv⟩   := (relabeling o).map_surjective slot
-    obtain ⟨w', hw'⟩ := (relabeling (p • o)).map_surjective slot
-    obtain ⟨w, rfl⟩  := p.map_surjective w'
-    refine ⟨v, w, hv, hw', ranksOf_eq_of_stat ?_⟩
+    obtain ⟨v, filled⟩ := (relabeling o).map_surjective slot
+    obtain ⟨w', moved⟩ := (relabeling (p • o)).map_surjective slot
+    obtain ⟨w, rfl⟩    := p.map_surjective w'
+    refine ⟨v, w, filled, moved, ranksOf_eq_of_stat ?_⟩
     have place : position o v = position (p • o) (p.map w) := by
-      rw [map_relabeling] at hv hw'
-      simpa using congrArg Suit.toFin (hv.trans hw'.symm)
+      rw [map_relabeling] at filled moved
+      simpa using congrArg Suit.toFin (filled.trans moved.symm)
     have w₁ := below_le_position (p • o) (p.map w)
     have w₂ := position_lt_atMost (p • o) (p.map w)
     rw [stat_smul, below_smul] at w₁
@@ -61,13 +61,13 @@ theorem
         ∀ (q : Permutation) (h : Hand) (u : Suit), (q.image h).ranksOf (q.map u) = h.ranksOf u :=
       Permutation.ranksOf_image
     refine ext (Hole.ext (Hand.eq_of_ranksOf fun slot => ?_)) (Hand.eq_of_ranksOf fun slot => ?_) <;>
-      obtain ⟨v, w, hv, hw, pocket, board⟩ := exists_slot_ranksOf p o slot
+      obtain ⟨v, w, filled, moved, pocket, board⟩ := exists_slot_ranksOf p o slot
     · calc _ = (p • o).pocket.toHand.ranksOf (p.map w) := by
             rw [
               canonical,
               pocket_smul,
               Hole.toHand_smul,
-              ← hw,
+              ← moved,
               part
             ]
         _ = o.pocket.toHand.ranksOf v := by rw [pocket_smul, Hole.toHand_smul, part, pocket]
@@ -75,12 +75,12 @@ theorem
           canonical,
           pocket_smul,
           Hole.toHand_smul,
-          ← hv,
+          ← filled,
           part
         ]
-    · calc _ = (p • o).board.ranksOf (p.map w) := by rw [canonical, board_smul, ← hw, part]
+    · calc _ = (p • o).board.ranksOf (p.map w) := by rw [canonical, board_smul, ← moved, part]
         _ = o.board.ranksOf v := by rw [board_smul, part, board]
-        _ = _ := by rw [canonical, board_smul, ← hv, part]
+        _ = _ := by rw [canonical, board_smul, ← filled, part]
 
 theorem
   canonical_canonical

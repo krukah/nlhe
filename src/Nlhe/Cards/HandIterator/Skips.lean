@@ -69,7 +69,7 @@ private theorem
   go_small
     {mask : UInt64}
     {x    : UInt64}
-    (go   : ¬(exhausted x || x &&& mask == 0) = true)
+    (go   : (exhausted x || x &&& mask == 0) ≠ true)
   :
     x.toNat < 2 ^ 52 ∧ x &&& mask ≠ 0
   :=
@@ -103,7 +103,7 @@ private theorem
   skip_go
     {mask  : UInt64}
     {x     : UInt64}
-    (go    : ¬(exhausted x || x &&& mask == 0) = true)
+    (go    : (exhausted x || x &&& mask == 0) ≠ true)
     (grows : x < permute x)
   :
     skip mask x = skip mask (permute x)
@@ -123,7 +123,7 @@ private theorem
     {mask  : UInt64}
     {x     : UInt64}
     (pos   : x.toNat ≠ 0)
-    (go    : ¬(exhausted x || x &&& mask == 0) = true)
+    (go    : (exhausted x || x &&& mask == 0) ≠ true)
     (grows : x < permute x)
     (onto  : (permute x).toNat ≠ 0 → Skips mask (permute x))
   :
@@ -144,7 +144,7 @@ private theorem
     {mask  : UInt64}
     {x     : UInt64}
     (pos   : x.toNat ≠ 0)
-    (go    : ¬(exhausted x || x &&& mask == 0) = true)
+    (go    : (exhausted x || x &&& mask == 0) ≠ true)
     (grows : ¬x < permute x)
   :
     Skips mask x

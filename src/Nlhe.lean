@@ -196,6 +196,7 @@ import Nlhe.Tree.Bush
 import Nlhe.Tree.Tree
 import Nlhe.Cfr.Exact
 import Nlhe.Cfr.Gridded
+import Nlhe.Cfr.Gridded.Node
 import Nlhe.Cfr.Keyspace
 import Nlhe.Table.Termination
 import Nlhe.Table.Termination.Act

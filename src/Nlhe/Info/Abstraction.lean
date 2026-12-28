@@ -71,8 +71,8 @@ private theorem
     a.slot < a.street.nAbstractions
   :=
     by
-    obtain ⟨s, i, lt, hs, hi, -⟩ := a.decode
-    rw [hs, hi]
+    obtain ⟨s, i, lt, street, slot, -⟩ := a.decode
+    rw [street, slot]
     exact lt
 
 /-- The bucket's index on its street: the engine's `index()`, bounded by the street's count. -/
@@ -93,7 +93,7 @@ theorem
     (mk s i).street = s
   :=
     by
-    obtain ⟨t, j, lt, hs, hi, eq⟩ := (mk s i).decode
+    obtain ⟨t, j, lt, street, slot, eq⟩ := (mk s i).decode
     have := t.nAbstractions_le
     have := s.nAbstractions_le
     have := i.isLt
@@ -101,7 +101,7 @@ theorem
     have bits : (mk s i).bits.toNat = s.toNat * 256 + i.val := by
       simp only [mk, UInt16.toNat_ofNat']
       exact Nat.mod_eq_of_lt (by omega)
-    rw [hs]
+    rw [street]
     exact Street.toNat_injective (by omega)
 
 @[simp]
@@ -130,10 +130,10 @@ theorem
     a = b
   :=
     by
-    obtain ⟨s, i, -, hs, hi, ea⟩ := a.decode
-    obtain ⟨t, j, -, ht, hj, eb⟩ := b.decode
-    have hi' : a.index.val = i := hi
-    have hj' : b.index.val = j := hj
+    obtain ⟨s, i, -, streetA, slotA, ea⟩ := a.decode
+    obtain ⟨t, j, -, streetB, slotB, eb⟩ := b.decode
+    have indexA : a.index.val = i := slotA
+    have indexB : b.index.val = j := slotB
     obtain ⟨_, _⟩ := a
     obtain ⟨_, _⟩ := b
     simp only [ofBits.injEq]

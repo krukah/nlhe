@@ -8,12 +8,12 @@ apart in `Kickers`. Constructor order is strength order; `key` is that order as 
 inductive
   Ranking
   where
-  | highCard (hi : Rank)
+  | highCard (high : Rank)
   | onePair (pair : Rank)
-  | twoPair (hi lo : Rank)
+  | twoPair (high low : Rank)
   | threeOAK (trips : Rank)
   | straight (top : Rank)
-  | flush (hi : Rank)
+  | flush (high : Rank)
   | fullHouse (trips pair : Rank)
   | fourOAK (quads : Rank)
   | straightFlush (top : Rank)
@@ -26,12 +26,12 @@ def
   key
   :
     Ranking → Nat
-  | highCard hi => hi.toFin.val * 13
+  | highCard high => high.toFin.val * 13
   | onePair pair => 169 + pair.toFin.val * 13
-  | twoPair hi lo => 2 * 169 + hi.toFin.val * 13 + lo.toFin.val
+  | twoPair high low => 2 * 169 + high.toFin.val * 13 + low.toFin.val
   | threeOAK trips => 3 * 169 + trips.toFin.val * 13
   | straight top => 4 * 169 + top.toFin.val * 13
-  | flush hi => 5 * 169 + hi.toFin.val * 13
+  | flush high => 5 * 169 + high.toFin.val * 13
   | fullHouse trips pair => 6 * 169 + trips.toFin.val * 13 + pair.toFin.val
   | fourOAK quads => 7 * 169 + quads.toFin.val * 13
   | straightFlush top => 8 * 169 + top.toFin.val * 13
@@ -110,7 +110,7 @@ def
   used
   :
     Ranking → Nat
-  | twoPair hi lo => hi.bit ||| lo.bit
+  | twoPair high low => high.bit ||| low.bit
   | highCard r | onePair r | fourOAK r | threeOAK r | flush r => r.bit
   | _ => 0
 

@@ -59,8 +59,8 @@ private theorem
       false_iff,
       true_and
     ]
-    rintro h ⟨-, -, le⟩
-    have := Hand.toBits_lt h
+    rintro hand ⟨-, -, le⟩
+    have := Hand.toBits_lt hand
     omega
 
 private theorem
@@ -165,7 +165,7 @@ private theorem
     (pos   : x.toNat ≠ 0)
     (small : x.toNat < 2 ^ 52)
     (clear : x &&& mask = 0)
-    (live  : ¬exhausted x = true)
+    (live  : exhausted x ≠ true)
     (rest  : Yields mask (skip mask (permute x)))
   :
     Yields mask x
@@ -215,7 +215,7 @@ private theorem
 private theorem
   small_of_live
     {x    : UInt64}
-    (live : ¬exhausted x = true)
+    (live : exhausted x ≠ true)
   :
     x.toNat < 2 ^ 52
   :=

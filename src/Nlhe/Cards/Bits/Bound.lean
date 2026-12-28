@@ -17,7 +17,7 @@ theorem
       rw [ones_succ, Nat.pow_add]
       have := ih (L / 2)
       have := Nat.one_le_two_pow (n := ones w (L / 2))
-      rcases Nat.mod_two_eq_zero_or_one L with h | h <;> rw [h] <;> omega
+      rcases Nat.mod_two_eq_zero_or_one L with parity | parity <;> rw [parity] <;> omega
 
 /-- One more bit: a word's bound follows from its upper bits' bound. -/
 theorem
@@ -32,7 +32,7 @@ theorem
     rw [ones_succ]
     have := ones_le s (L / 2)
     have := Nat.one_le_two_pow (n := s - ones s (L / 2))
-    rcases Nat.mod_two_eq_zero_or_one L with h | h <;> rw [h]
+    rcases Nat.mod_two_eq_zero_or_one L with parity | parity <;> rw [parity]
     · rw [show s + 1 - (0 + ones s (L / 2)) = (s - ones s (L / 2)) + 1 by omega, Nat.pow_succ, Nat.pow_succ]
       omega
     · rw [show s + 1 - (1 + ones s (L / 2)) = s - ones s (L / 2) by omega, Nat.pow_succ]

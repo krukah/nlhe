@@ -26,10 +26,10 @@ def
 
 def
   time
-    (label : String)
-    (reps  : Nat)
-    (hs    : Array Hand)
-    (f     : Hand → Nat)
+    (label  : String)
+    (reps   : Nat)
+    (sample : Array Hand)
+    (f      : Hand → Nat)
   :
     IO Unit
   :=
@@ -37,10 +37,10 @@ def
       let start ← IO.monoNanosNow
       let mut sum := 0
       for _ in [0:reps] do
-        for h in hs do
+        for h in sample do
           sum := sum + f h
       let stop ← IO.monoNanosNow
-      let per := (stop - start).toFloat / (reps * hs.size).toFloat
+      let per := (stop - start).toFloat / (reps * sample.size).toFloat
       IO.println s!"{label}: {per} ns/hand (checksum {sum})"
 
 def
@@ -49,25 +49,25 @@ def
     IO Unit
   :=
     do
-      let hs := hands 100000
-      time "size" 100 hs Hand.size
-      time "ranks" 100 hs fun h => h.ranks.toNat
-      time "cards" 10 hs fun h => h.cards.length
-      time "contains" 100 hs fun h => if h.contains (Card.ofIndex 17) then 1 else 0
-      time "count" 10 hs fun h => h.count .seven
-      time "oak" 10 hs fun h => ((Evaluator.oak h 2).map (·.toFin.val)).getD 13
-      time "flushSuit" 10 hs fun h => ((Evaluator.flushSuit h).map (·.toFin.val)).getD 4
-      time "run" 10 hs fun h => ((Evaluator.run h.ranks.toNat).map (·.toFin.val)).getD 13
-      time "ofMask?" 10 hs fun h => ((Rank.ofMask? h.ranks.toNat).map (·.toFin.val)).getD 13
-      time "ranking" 3 hs fun h => ((Evaluator.ranking? h).map (·.key)).getD 0
-      time "highest" 3 hs fun h => Evaluator.highest h.ranks.toNat 4
-      time "eligible" 3 hs fun h => Evaluator.eligible h (.highCard .two)
-      time "kickers" 3 hs fun h => (Evaluator.kickers h (.highCard .two)).toNat
-      time "strength" 3 hs fun h => ((Strength.of? h).map (·.key)).getD 0
-      time "won" 1 (hs.extract 0 2000) fun h => match h.cards with
+      let sample := hands 100000
+      time "size" 100 sample Hand.size
+      time "ranks" 100 sample fun h => h.ranks.toNat
+      time "cards" 10 sample fun h => h.cards.length
+      time "contains" 100 sample fun h => if h.contains (Card.ofIndex 17) then 1 else 0
+      time "count" 10 sample fun h => h.count .seven
+      time "oak" 10 sample fun h => ((Evaluator.oak h 2).map (·.toFin.val)).getD 13
+      time "flushSuit" 10 sample fun h => ((Evaluator.flushSuit h).map (·.toFin.val)).getD 4
+      time "run" 10 sample fun h => ((Evaluator.run h.ranks.toNat).map (·.toFin.val)).getD 13
+      time "ofMask?" 10 sample fun h => ((Rank.ofMask? h.ranks.toNat).map (·.toFin.val)).getD 13
+      time "ranking" 3 sample fun h => ((Evaluator.ranking? h).map (·.key)).getD 0
+      time "highest" 3 sample fun h => Evaluator.highest h.ranks.toNat 4
+      time "eligible" 3 sample fun h => Evaluator.eligible h (.highCard .two)
+      time "kickers" 3 sample fun h => (Evaluator.kickers h (.highCard .two)).toNat
+      time "strength" 3 sample fun h => ((Strength.of? h).map (·.key)).getD 0
+      time "won" 1 (sample.extract 0 2000) fun h => match h.cards with
         | a :: b :: board => ((Observation.ofHands? (Hand.ofList [a, b]) (Hand.ofList board)).map (·.won)).getD 0
         | _ => 0
-      time "projected" 1 (hs.extract 0 200) fun h => match h.cards with
+      time "projected" 1 (sample.extract 0 200) fun h => match h.cards with
         | a :: b :: _ :: board => ((Observation.ofHands? (Hand.ofList [a, b]) (Hand.ofList board)).map
             fun o => (o.projected * 1000000).floor.toNat).getD 0
         | _ => 0

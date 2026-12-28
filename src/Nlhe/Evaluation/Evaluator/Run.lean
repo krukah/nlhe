@@ -68,10 +68,10 @@ theorem
       testBit_toUInt16,
       Nat.mod_eq_of_lt small
     ]
-    by_cases hi : i < 16
+    by_cases within : i < 16
     · have : i - k.toNat < 16 := by omega
-      simp [hi, this]
-    · simp [hi]
+      simp [within, this]
+    · simp [within]
 
 end Evaluator
 end Nlhe

@@ -107,8 +107,8 @@ theorem
     ∃ p, ofImages? (Vector.ofFn fun i => f (Suit.ofFin i)) = some p ∧ ∀ u, p.map u = f u
   :=
     by
-    obtain ⟨p, hp⟩ := toPerm_bijective.2 (Equiv.ofBijective f (Finite.injective_iff_bijective.mp inj))
-    have maps : ∀ u, p.map u = f u := fun u => congrArg (fun σ : Equiv.Perm Suit => σ u) hp
+    obtain ⟨p, same⟩ := toPerm_bijective.2 (Equiv.ofBijective f (Finite.injective_iff_bijective.mp inj))
+    have maps : ∀ u, p.map u = f u := fun u => congrArg (fun σ : Equiv.Perm Suit => σ u) same
     cases found : ofImages? (Vector.ofFn fun i => f (Suit.ofFin i)) with
     | none =>
       rw [ofImages?, List.find?_eq_none] at found

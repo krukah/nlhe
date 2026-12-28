@@ -15,14 +15,14 @@ def
   :
     Array (List UInt64)
   :=
-    let rec find (fuel lo hi : Nat) : Nat :=
+    let rec find (fuel low high : Nat) : Nat :=
       match fuel with
-      | 0 => lo
+      | 0 => low
       | fuel + 1 =>
-        if lo < hi then
-          let mid := (lo + hi) / 2
-          if keys[mid]! < key then find fuel (mid + 1) hi else find fuel lo mid
-        else lo
+        if low < high then
+          let mid := (low + high) / 2
+          if keys[mid]! < key then find fuel (mid + 1) high else find fuel low mid
+        else low
     let i := find 64 0 keys.size
     if keys[i]? == some key then keys else (keys.extract 0 i).push key ++ keys.extract i keys.size
 

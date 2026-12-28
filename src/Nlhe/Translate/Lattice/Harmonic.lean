@@ -17,25 +17,25 @@ def
   :
     ℚ
   :=
-    let lo := l.scalar b.lo
-    let hi := l.scalar b.hi
-    (hi - x) * (1 + lo) / ((hi - lo) * (1 + x))
+    let low := l.scalar b.low
+    let high := l.scalar b.high
+    (high - x) * (1 + low) / ((high - low) * (1 + x))
 
 /-- Between two nonnegative anchors the lower one's pseudo-harmonic chance is a probability. -/
 theorem
   pharmonic_mem_Icc
     {b        : l.Bracket}
     {x        : ℚ}
-    (nonneg   : 0 ≤ l.scalar b.lo)
-    (above    : l.scalar b.lo ≤ x)
-    (below    : x ≤ l.scalar b.hi)
-    (distinct : l.scalar b.lo < l.scalar b.hi)
+    (nonneg   : 0 ≤ l.scalar b.low)
+    (above    : l.scalar b.low ≤ x)
+    (below    : x ≤ l.scalar b.high)
+    (distinct : l.scalar b.low < l.scalar b.high)
   :
     l.pharmonic b x ∈ Set.Icc 0 1
   :=
     by
     simp only [pharmonic]
-    have den : 0 < (l.scalar b.hi - l.scalar b.lo) * (1 + x) := by nlinarith
+    have den : 0 < (l.scalar b.high - l.scalar b.low) * (1 + x) := by nlinarith
     refine ⟨div_nonneg (by nlinarith) den.le, (div_le_one₀ den).mpr (by nlinarith)⟩
 
 /-- The engine's `harmonic`, given the uniform draw `u ∈ [0, 1)` its generator would make. -/
@@ -47,7 +47,7 @@ def
     l.Anchor
   :=
     let b := l.bracket x
-    if b.IsClamped ∨ u < l.pharmonic b x then b.lo else b.hi
+    if b.IsClamped ∨ u < l.pharmonic b x then b.low else b.high
 
 /-- The more likely side of `harmonic`, for replay: the engine's `phargmax`. -/
 def
@@ -57,7 +57,7 @@ def
     l.Anchor
   :=
     let b := l.bracket x
-    if b.IsClamped ∨ 1 / 2 ≤ l.pharmonic b x then b.lo else b.hi
+    if b.IsClamped ∨ 1 / 2 ≤ l.pharmonic b x then b.low else b.high
 
 end Lattice
 end Nlhe

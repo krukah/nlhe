@@ -9,7 +9,7 @@ private def
   usedBits
   :
     Ranking → UInt16
-  | .twoPair hi lo => 1 <<< hi.toFin.val.toUInt16 ||| 1 <<< lo.toFin.val.toUInt16
+  | .twoPair high low => 1 <<< high.toFin.val.toUInt16 ||| 1 <<< low.toFin.val.toUInt16
   | .highCard r | .onePair r | .fourOAK r | .threeOAK r | .flush r => 1 <<< r.toFin.val.toUInt16
   | _ => 0
 

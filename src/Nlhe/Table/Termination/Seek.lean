@@ -116,7 +116,7 @@ theorem
     ∀ i, 0 < i → i < t + 1 → (g.seatAt (g.ticker + i)).state ≠ .betting
   :=
     by
-    intro i lo hi
+    intro i pos within
     by_cases one : i = 1
     · subst one
       exact idle
@@ -131,13 +131,13 @@ theorem
       ∃ t, 0 < t ∧ (seek (fuel + 1) g).ticker = g.ticker + t
         ∧ ∀ i, 0 < i → i < t → (g.seatAt (g.ticker + i)).state ≠ .betting
   | 0, g => by
-    refine ⟨1, Nat.one_pos, ?_, fun _ lo hi => absurd hi (Nat.not_lt_of_le lo)⟩
+    refine ⟨1, Nat.one_pos, ?_, fun _ pos within => absurd within (Nat.not_lt_of_le pos)⟩
     rw [seek]
     split <;> rfl
   | fuel + 1, g => by
     rw [seek]
     split
-    · exact ⟨1, Nat.one_pos, rfl, fun _ lo hi => absurd hi (Nat.not_lt_of_le lo)⟩
+    · exact ⟨1, Nat.one_pos, rfl, fun _ pos within => absurd within (Nat.not_lt_of_le pos)⟩
     · next idle =>
       obtain ⟨t, pos, tick, clear⟩ := seek_spec fuel { g with ticker := g.ticker + 1 }
       refine ⟨t + 1, Nat.succ_pos t, ?_, clear_succ g idle clear⟩

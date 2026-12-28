@@ -65,9 +65,8 @@ theorem
       Hand.toFinset_inter,
       Hand.toFinset_complement
     ] at this ⊢
-    rw [← Finset.sdiff_eq_inter_compl, Finset.card_sdiff_of_subset (by exact sub)]
-    change _ - (Hand.ofList (d.lowest 2)).toFinset.card = _
-    rw [this]
+    change (d.toHand.toFinset ∩ (Hand.ofList (d.lowest 2)).toFinsetᶜ).card = _
+    rw [← Finset.sdiff_eq_inter_compl, Finset.card_sdiff_of_subset sub, this]
 
 end Deck
 end Nlhe

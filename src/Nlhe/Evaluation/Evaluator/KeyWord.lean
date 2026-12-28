@@ -119,9 +119,9 @@ private theorem
     have b3 := log2_atLeast_lt h 3 0x1FFF
     have b4 := log2_atLeast_lt h 2 ((0x1FFF : UInt16) ^^^ (1 : UInt16) <<< (h.atLeast 2 &&& 0x1FFF).log2)
     unfold keyLowW keyLow
-    rcases hr : run h.ranks.toNat with _ | top
+    rcases found : run h.ranks.toNat with _ | top
     · simp only [
-        runW_eq_zero_of_run hr,
+        runW_eq_zero_of_run found,
         ne_eq,
         not_true_eq_false,
         ↓reduceIte,
@@ -141,8 +141,8 @@ private theorem
         UInt32.toNat_mul,
         UInt32.reduceToNat
       ] <;> omega
-    · simp only [(run_some hr).2, ne_eq, not_false_eq_true, ↓reduceIte]
-      exact toNat_encW_run 4 (by decide) hr
+    · simp only [(run_some found).2, ne_eq, not_false_eq_true, ↓reduceIte]
+      exact toNat_encW_run 4 (by decide) found
 
 private theorem
   flushW_lt
@@ -204,14 +204,14 @@ theorem
     (keyWord h).toNat = keyNat h
   :=
     by
-    rcases hr : run (flushW h).toNat with _ | top
-    · exact toNat_keyWord_none h hr
+    rcases found : run (flushW h).toNat with _ | top
+    · exact toNat_keyWord_none h found
     · unfold keyWord keyNat
       rw [← toNat_flushW]
       dsimp only
-      rw [hr]
-      simp only [(run_some hr).2, ne_eq, not_false_eq_true, ↓reduceIte]
-      exact toNat_encW_run 8 (by decide) hr
+      rw [found]
+      simp only [(run_some found).2, ne_eq, not_false_eq_true, ↓reduceIte]
+      exact toNat_encW_run 8 (by decide) found
 
 end Evaluator
 end Nlhe

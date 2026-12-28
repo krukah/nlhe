@@ -6,18 +6,18 @@ namespace Abstraction
 
 private theorem
   sigma_eq
-    {s   : Street}
-    {t   : Street}
-    (h   : t = s)
-    {v   : Nat}
-    {p   : v < t.nAbstractions}
-    {i   : Fin s.nAbstractions}
-    (hv  : v = i.val)
+    {s      : Street}
+    {t      : Street}
+    (street : t = s)
+    {v      : Nat}
+    {p      : v < t.nAbstractions}
+    {i      : Fin s.nAbstractions}
+    (index  : v = i.val)
   :
     (⟨t, ⟨v, p⟩⟩ : Σ s : Street, Fin s.nAbstractions) = ⟨s, i⟩
   :=
     by
-    subst h hv
+    subst street index
     rfl
 
 /-- Buckets are a street and an index below its count. -/

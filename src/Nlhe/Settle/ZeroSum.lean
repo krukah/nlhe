@@ -27,12 +27,12 @@ theorem
     | nil => cases mem
     | cons a rest ih =>
       have mono : rest.countP p ≤ rest.countP q :=
-        List.countP_mono_left fun y hy => imp y (List.mem_cons_of_mem _ hy)
+        List.countP_mono_left fun y held => imp y (List.mem_cons_of_mem _ held)
       rw [List.countP_cons, List.countP_cons]
       rcases List.mem_cons.mp mem with rfl | tail
       · simp only [yes, no, ↓reduceIte, Bool.false_eq_true]
         omega
-      · have := ih (fun y hy => imp y (List.mem_cons_of_mem _ hy)) tail
+      · have := ih (fun y held => imp y (List.mem_cons_of_mem _ held)) tail
         have head := imp a List.mem_cons_self
         cases pa : p a <;> cases qa : q a <;> simp_all
         omega

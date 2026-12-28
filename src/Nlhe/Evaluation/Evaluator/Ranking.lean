@@ -42,8 +42,8 @@ def
   :=
     do
       let suit ← flushSuit h
-      let hi ← Rank.ofMask? (h.of suit).ranks.toNat
-      pure (.flush hi)
+      let high ← Rank.ofMask? (h.of suit).ranks.toNat
+      pure (.flush high)
 
 def
   straight
@@ -68,10 +68,10 @@ def
   :
     Option Ranking
   :=
-    (oak h 2).map fun hi =>
-      match oak h 2 (some hi) with
-      | some lo => .twoPair hi lo
-      | none => .onePair hi
+    (oak h 2).map fun high =>
+      match oak h 2 (some high) with
+      | some low => .twoPair high low
+      | none => .onePair high
 
 def
   highCard

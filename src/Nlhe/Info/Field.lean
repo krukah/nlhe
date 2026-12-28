@@ -90,11 +90,11 @@ theorem
     a = b
   :=
     by
-    obtain ⟨sa, ha⟩ := a
-    obtain ⟨sb, hb⟩ := b
+    obtain ⟨sa, sizedA⟩ := a
+    obtain ⟨sb, sizedB⟩ := b
     have : ¬2 < n := by omega
-    simp only [this, decide_false, Option.isSome_eq_false_iff, Option.isNone_iff_eq_none] at ha hb
-    subst ha hb
+    simp only [this, decide_false, Option.isSome_eq_false_iff, Option.isNone_iff_eq_none] at sizedA sizedB
+    subst sizedA sizedB
     rfl
 
 /-- At a table of more than two, a field is who is in and who acts. -/

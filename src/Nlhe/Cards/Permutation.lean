@@ -199,15 +199,15 @@ theorem
     p = q
   :=
     by
-    have c := same .c
-    have d := same .d
-    have h := same .h
+    have clubs := same .c
+    have diamonds := same .d
+    have hearts := same .h
     cases p with
     | mk i =>
       cases q with
       | mk j =>
         clear same
-        revert c d h
+        revert clubs diamonds hearts
         revert i j
         decide
 
